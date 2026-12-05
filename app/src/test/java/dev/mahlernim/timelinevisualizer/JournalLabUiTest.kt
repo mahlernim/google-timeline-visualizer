@@ -703,12 +703,15 @@ class JournalLabUiTest {
         }
         fun checkCount(expected: Int) {
             waitUntil { activity.findViewById<View>(R.id.loadingGroup).visibility == View.GONE }
-            JournalDatabase.open(context).use { database ->
+            val database = JournalDatabase.open(context)
+            try {
                 runBlocking {
                     val repo = JournalRepository(database)
                     val journal = requireNotNull(repo.primaryJournal())
                     assertEquals(expected, repo.status(journal.id)?.preservedObservationCount)
                 }
+            } finally {
+                database.close()
             }
         }
 

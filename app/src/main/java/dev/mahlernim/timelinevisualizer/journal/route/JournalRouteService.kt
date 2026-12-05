@@ -295,26 +295,28 @@ class JournalRouteService(
         val endMillis = endExclusive.toEpochMilli()
         onPreparationStage(JournalRoutePreparationStage.PREPARING_DETAILED_ROUTES)
         val detailedRows = repository.activeDetailedObservations(journalId, startMillis, endMillis)
-        val detailed = RawSignalProcessor.process(
-            source = detailedRows.map { row ->
-                RawSignalPoint(
-                    point = GeoPoint(
-                        instant = Instant.ofEpochMilli(row.instantEpochMillis),
-                        latitude = row.latitude,
-                        longitude = row.longitude,
-                    ),
-                    accuracyMeters = row.accuracyMeters,
-                )
-            },
-            maximumAccuracyMeters = maximumAccuracyMeters,
-        ).points
+        val boundaries = repository.mergedFileBoundaries(journalId)
+        val rawPoints = detailedRows.map { row ->
+            RawSignalPoint(
+                point = GeoPoint(
+                    instant = Instant.ofEpochMilli(row.instantEpochMillis),
+                    latitude = row.latitude,
+                    longitude = row.longitude,
+                ),
+                accuracyMeters = row.accuracyMeters,
+            )
+        }
+        val periods = if (boundaries.isEmpty()) listOf(rawPoints) else rawPoints.groupBy {
+            filePeriod(boundaries, it.point.instant)
+        }.values
+        val detailed = periods.flatMap { points -> RawSignalProcessor.process(points, maximumAccuracyMeters).points }
         onPreparationStage(JournalRoutePreparationStage.COMBINING_JOURNEY_HISTORY)
         val boundedSemanticRows = repository.activeSemanticSegments(journalId, startMillis, endMillis)
         val semanticPaths = coverageAwareSemanticPaths(
             expandOverlappingSemanticComponents(journalId, boundedSemanticRows),
         )
         val spans = fuseAcrossFiles(
-            boundaries = repository.mergedFileBoundaries(journalId),
+            boundaries = boundaries,
             semanticPaths = semanticPaths,
             detailedPoints = if (routeDetail == RouteDetail.DETAILED || semanticPaths.isEmpty()) detailed else emptyList(),
             discontinuity = discontinuity,
@@ -342,6 +344,11 @@ class JournalRouteService(
     private fun subtractSafely(value: Long, amount: Long): Long =
         if (amount > 0 && value < Long.MIN_VALUE + amount) Long.MIN_VALUE else value - amount
 
+    private fun filePeriod(boundaries: List<Long>, instant: Instant): Int {
+        val index = boundaries.binarySearch(instant.toEpochMilli())
+        return if (index >= 0) index + 1 else -index - 1
+    }
+
     private fun fuseAcrossFiles(
         boundaries: List<Long>,
         semanticPaths: List<SemanticRoutePath>,
@@ -349,12 +356,8 @@ class JournalRouteService(
         discontinuity: Duration,
     ): List<RouteSpan> {
         if (boundaries.isEmpty()) return JournalRouteFusion.fuseSemanticPaths(semanticPaths, detailedPoints, discontinuity)
-        fun period(instant: Instant): Int {
-            val index = boundaries.binarySearch(instant.toEpochMilli())
-            return if (index >= 0) index + 1 else -index - 1
-        }
-        val paths = semanticPaths.groupBy { period(it.start) }
-        val detail = detailedPoints.groupBy { period(it.instant) }
+        val paths = semanticPaths.groupBy { filePeriod(boundaries, it.start) }
+        val detail = detailedPoints.groupBy { filePeriod(boundaries, it.instant) }
         return buildList {
             for (key in (paths.keys + detail.keys).sorted()) {
                 val spans = JournalRouteFusion.fuseSemanticPaths(paths[key].orEmpty(), detail[key].orEmpty(), discontinuity)
