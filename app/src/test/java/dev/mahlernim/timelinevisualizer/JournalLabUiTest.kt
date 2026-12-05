@@ -666,21 +666,61 @@ class JournalLabUiTest {
     }
 
     @Test
-    fun nonOverlappingUpdateIsBlockedAndLeavesExistingRouteUnchanged() {
+    fun cancellingNonOverlappingUpdateLeavesExistingRouteUnchanged() {
         val first = rawTimeline("first", 37.5, 127.0, "2026-08-01T00:00:00Z")
         val different = rawTimeline("different", 48.8, 2.3, "2026-08-10T00:00:00Z")
         val activity = launchActivity()
-
         activity.importTimeline(Uri.fromFile(first))
         waitForImportedRoute(activity)
         val before = activity.currentJourneyPoints()
         activity.importTimeline(Uri.fromFile(different))
         waitUntil {
-            ShadowDialog.getLatestDialog()?.findViewById<TextView>(android.R.id.message)
-                ?.text == activity.getString(R.string.journal_import_mismatch_message)
+            ShadowDialog.getLatestDialog()?.findViewById<TextView>(android.R.id.button3)?.text ==
+                activity.getString(R.string.journal_replace)
+        }
+        ShadowDialog.getLatestDialog().findViewById<View>(android.R.id.button3).performClick()
+        waitUntil {
+            ShadowDialog.getLatestDialog()?.findViewById<TextView>(android.R.id.message)?.text ==
+                activity.getString(R.string.journal_replace_warning)
+        }
+        ShadowDialog.getLatestDialog().findViewById<View>(android.R.id.button2).performClick()
+        waitUntil { activity.findViewById<View>(R.id.loadingGroup).visibility == View.GONE }
+        assertEquals(before, activity.currentJourneyPoints())
+    }
+
+    @Test
+    fun mergeAndConfirmedReplacementStoreSelectedRecords() {
+        val activity = launchActivity()
+        fun importDay(day: Int) {
+            val source = rawTimeline("day-$day", 37.5, 127.0, "2026-08-${day}T12:00:00Z")
+            activity.importTimeline(Uri.fromFile(source))
+        }
+        fun clickDialogButton(id: Int, label: Int) {
+            waitUntil {
+                ShadowDialog.getLatestDialog()?.findViewById<TextView>(id)?.text == activity.getString(label)
+            }
+            ShadowDialog.getLatestDialog().findViewById<View>(id).performClick()
+        }
+        fun checkCount(expected: Int) {
+            waitUntil { activity.findViewById<View>(R.id.loadingGroup).visibility == View.GONE }
+            JournalDatabase.open(context).use { database ->
+                runBlocking {
+                    val repo = JournalRepository(database)
+                    val journal = requireNotNull(repo.primaryJournal())
+                    assertEquals(expected, repo.status(journal.id)?.preservedObservationCount)
+                }
+            }
         }
 
-        assertEquals(before, activity.currentJourneyPoints())
+        importDay(10)
+        waitForImportedRoute(activity)
+        importDay(15)
+        clickDialogButton(android.R.id.button1, R.string.journal_merge)
+        checkCount(4)
+        importDay(20)
+        clickDialogButton(android.R.id.button3, R.string.journal_replace)
+        clickDialogButton(android.R.id.button1, R.string.journal_replace)
+        checkCount(2)
     }
 
     @Test

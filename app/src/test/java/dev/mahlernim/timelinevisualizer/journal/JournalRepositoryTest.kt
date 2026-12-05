@@ -5,6 +5,9 @@ import androidx.room.Room
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.runBlocking
+import dev.mahlernim.timelinevisualizer.journal.route.JournalRouteService
+import dev.mahlernim.timelinevisualizer.journal.route.RouteSource
+import java.time.Instant
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -454,6 +457,33 @@ class JournalRepositoryTest {
         }
 
         assertNull(repository.journal(journal.id))
+    }
+
+    @Test
+    fun explicitMergeKeepsBothPeriodsAndReplacementIsAtomic() = runBlocking {
+        val original = requireNotNull(repository.journal(JOURNAL_ID))
+        val early = importInput("early", 10_000, listOf(observation(1_000), observation(2_000)))
+        val later = importInput("later", 20_000, listOf(observation(8_000), observation(9_000)))
+            .copy(matchClassification = JournalMatchClassification.EXPLICITLY_APPROVED)
+        repository.import(JOURNAL_ID, early)
+        repository.import(JOURNAL_ID, later)
+        assertEquals(4, dao.observationCount(JOURNAL_ID))
+        assertEquals(listOf(8_000L), repository.mergedFileBoundaries(JOURNAL_ID))
+        val route = JournalRouteService(repository).route(
+            JOURNAL_ID, Instant.EPOCH, Instant.ofEpochMilli(10_000),
+        )
+        assertTrue(route.spans.any { it.source == RouteSource.GAP })
+
+        val replacement = original.copy(id = "replacement", isPrimary = true)
+        val invalid = later.copy(detailedObservations = listOf(observation(8_000, latitude = 95.0)))
+        assertTrue(runCatching { repository.replaceJournalAndImport(JOURNAL_ID, 2, replacement, invalid) }.isFailure)
+        assertEquals(4, dao.observationCount(JOURNAL_ID))
+        assertNull(repository.journal(replacement.id))
+        repository.replaceJournalAndImport(JOURNAL_ID, 2, replacement, later)
+        assertNull(repository.journal(JOURNAL_ID))
+        assertEquals(0, dao.observationCount(JOURNAL_ID))
+        assertEquals(2, dao.observationCount(replacement.id))
+        assertNull(repository.committedImport(replacement.id, early.sourceHash))
     }
 
     private fun importInput(

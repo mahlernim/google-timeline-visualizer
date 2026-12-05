@@ -549,8 +549,11 @@
     <plurals name="journal_detailed_locations_count"><item quantity="one">%d position détaillée</item><item quantity="other">%d positions détaillées</item></plurals>
     <plurals name="journal_preserved_observations_count"><item quantity="one">%d observation détaillée</item><item quantity="other">%d observations détaillées</item></plurals>
     <string name="journal_import_no_changes">Votre carnet de voyage contient déjà des données plus récentes ou identiques. Aucune mise à jour n’était nécessaire.</string>
-    <string name="journal_import_mismatch_title">Il peut s’agir d’un autre carnet de voyage</string>
-    <string name="journal_import_mismatch_message">Ce fichier ne contient pas assez de positions détaillées en commun avec votre carnet de voyage enregistré. Rien n’a été modifié. La Timeline d’une autre personne ne peut pas être ajoutée au même carnet.</string>
+    <string name="journal_import_mismatch_title">Comment importer ce fichier ?</string>
+    <string name="journal_import_mismatch_message">Trop peu de positions détaillées correspondent. Si les deux historiques sont les vôtres, vous pouvez les fusionner ou remplacer le carnet enregistré par ce fichier.\n\nDétails enregistrés  %1$s\nDétails du fichier  %2$s</string>
+    <string name="journal_merge">Fusionner</string>
+    <string name="journal_replace">Remplacer</string>
+    <string name="journal_replace_warning">Les trajets enregistrés dans cette application seront supprimés. Seuls ceux du fichier sélectionné seront conservés. Continuer ?</string>
     <string name="travel_journal">Carnet de voyage</string>
     <string name="journal_setup_title">Configurer votre carnet de voyage</string>
     <string name="journal_setup_summary">Votre carnet conserve le meilleur historique de voyages disponible sur cet appareil.</string>

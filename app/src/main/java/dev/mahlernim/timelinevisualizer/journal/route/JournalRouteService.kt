@@ -313,7 +313,8 @@ class JournalRouteService(
         val semanticPaths = coverageAwareSemanticPaths(
             expandOverlappingSemanticComponents(journalId, boundedSemanticRows),
         )
-        val spans = JournalRouteFusion.fuseSemanticPaths(
+        val spans = fuseAcrossFiles(
+            boundaries = repository.mergedFileBoundaries(journalId),
             semanticPaths = semanticPaths,
             detailedPoints = if (routeDetail == RouteDetail.DETAILED || semanticPaths.isEmpty()) detailed else emptyList(),
             discontinuity = discontinuity,
@@ -340,6 +341,29 @@ class JournalRouteService(
 
     private fun subtractSafely(value: Long, amount: Long): Long =
         if (amount > 0 && value < Long.MIN_VALUE + amount) Long.MIN_VALUE else value - amount
+
+    private fun fuseAcrossFiles(
+        boundaries: List<Long>,
+        semanticPaths: List<SemanticRoutePath>,
+        detailedPoints: List<GeoPoint>,
+        discontinuity: Duration,
+    ): List<RouteSpan> {
+        if (boundaries.isEmpty()) return JournalRouteFusion.fuseSemanticPaths(semanticPaths, detailedPoints, discontinuity)
+        fun period(instant: Instant): Int {
+            val index = boundaries.binarySearch(instant.toEpochMilli())
+            return if (index >= 0) index + 1 else -index - 1
+        }
+        val paths = semanticPaths.groupBy { period(it.start) }
+        val detail = detailedPoints.groupBy { period(it.instant) }
+        return buildList {
+            for (key in (paths.keys + detail.keys).sorted()) {
+                val spans = JournalRouteFusion.fuseSemanticPaths(paths[key].orEmpty(), detail[key].orEmpty(), discontinuity)
+                if (spans.isEmpty()) continue
+                if (isNotEmpty()) add(RouteSpan(last().end, spans.first().start, RouteSource.GAP, emptyList()))
+                addAll(spans)
+            }
+        }
+    }
 
     private fun overlaps(firstStart: Long, firstEnd: Long, secondStart: Long, secondEnd: Long): Boolean =
         firstStart < secondEnd && secondStart < firstEnd

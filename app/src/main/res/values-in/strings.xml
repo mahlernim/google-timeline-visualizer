@@ -378,8 +378,11 @@
         <item quantity="other">%d pengamatan terperinci</item>
     </plurals>
     <string name="journal_import_no_changes">Jurnal Perjalanan Anda sudah berisi data yang lebih baru atau sama. Tidak ada yang perlu diperbarui.</string>
-    <string name="journal_import_mismatch_title">Ini mungkin Jurnal Perjalanan lain</string>
-    <string name="journal_import_mismatch_message">File ini tidak memiliki cukup lokasi terperinci yang sama dengan Jurnal Perjalanan tersimpan Anda. Tidak ada yang diubah. Linimasa orang lain tidak dapat ditambahkan ke Jurnal yang sama.</string>
+    <string name="journal_import_mismatch_title">Bagaimana Anda ingin mengimpor file ini?</string>
+    <string name="journal_import_mismatch_message">Terlalu sedikit lokasi terperinci yang cocok. Jika kedua catatan milik Anda, gabungkan keduanya atau ganti jurnal tersimpan dengan file ini.\n\nDetail tersimpan  %1$s\nDetail file  %2$s</string>
+    <string name="journal_merge">Gabungkan</string>
+    <string name="journal_replace">Ganti</string>
+    <string name="journal_replace_warning">Catatan perjalanan yang tersimpan di aplikasi ini akan dihapus. Hanya catatan dari file yang dipilih yang akan disimpan. Lanjutkan?</string>
     <string name="travel_journal">Jurnal Perjalanan</string>
     <string name="journal_setup_title">Siapkan Jurnal Perjalanan Anda</string>
     <string name="journal_setup_summary">Jurnal Anda menyimpan riwayat perjalanan terbaik yang tersedia di perangkat ini.</string>

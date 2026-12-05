@@ -17,6 +17,12 @@ interface JournalDao {
     @Query("SELECT * FROM journals WHERE isPrimary = 1 ORDER BY createdAtEpochMillis ASC LIMIT 1")
     suspend fun primaryJournal(): JournalEntity?
 
+    @Query("DELETE FROM journals WHERE id = :journalId")
+    suspend fun deleteJournal(journalId: String): Int
+
+    @Query("SELECT * FROM import_batches WHERE journalId = :journalId AND status = 'COMMITTED' ORDER BY importedAtEpochMillis, id")
+    suspend fun committedBatches(journalId: String): List<ImportBatchEntity>
+
     @Update
     suspend fun updateJournal(journal: JournalEntity)
 

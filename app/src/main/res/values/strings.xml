@@ -387,8 +387,11 @@
         <item quantity="other">%d detailed observations</item>
     </plurals>
     <string name="journal_import_no_changes">Your Travel Journal already contains newer or matching data. Nothing needed updating.</string>
-    <string name="journal_import_mismatch_title">This may be a different Travel Journal</string>
-    <string name="journal_import_mismatch_message">This file does not have enough detailed locations in common with your saved Travel Journal. Nothing was changed. A different person’s Timeline cannot be added to the same Journal.</string>
+    <string name="journal_import_mismatch_title">How would you like to import this file?</string>
+    <string name="journal_import_mismatch_message">The files share too few detailed locations to match automatically. Merge them if both are yours, or replace the saved journal with this file.\n\nSaved detail  %1$s\nFile detail  %2$s</string>
+    <string name="journal_merge">Merge</string>
+    <string name="journal_replace">Replace</string>
+    <string name="journal_replace_warning">This will remove the travel records saved in this app and keep only the records in the selected file. Continue?</string>
     <string name="travel_journal">Travel Journal</string>
     <string name="journal_setup_title">Set up your Travel Journal</string>
     <string name="journal_setup_summary">Your Journal keeps the best available journey history on this device.</string>

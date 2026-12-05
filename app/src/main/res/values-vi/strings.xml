@@ -313,8 +313,11 @@
         <item quantity="other">%d quan sát chi tiết đã lưu</item>
     </plurals>
     <string name="journal_import_no_changes">Nhật ký du lịch đã có dữ liệu mới hơn hoặc tương ứng. Không cần cập nhật.</string>
-    <string name="journal_import_mismatch_title">Đây có thể là nhật ký du lịch khác</string>
-    <string name="journal_import_mismatch_message">Tệp này không có đủ vị trí chi tiết chung với nhật ký du lịch đã lưu. Không có gì thay đổi. Không thể thêm Dòng thời gian của người khác vào cùng một nhật ký.</string>
+    <string name="journal_import_mismatch_title">Bạn muốn nhập tệp này như thế nào?</string>
+    <string name="journal_import_mismatch_message">Có quá ít vị trí chi tiết trùng khớp. Nếu cả hai bản ghi đều là của bạn, bạn có thể gộp chúng hoặc thay nhật ký đã lưu bằng tệp này.\n\nChi tiết đã lưu  %1$s\nChi tiết trong tệp  %2$s</string>
+    <string name="journal_merge">Gộp</string>
+    <string name="journal_replace">Thay thế</string>
+    <string name="journal_replace_warning">Các bản ghi hành trình đã lưu trong ứng dụng này sẽ bị xóa. Chỉ các bản ghi trong tệp đã chọn được giữ lại. Tiếp tục?</string>
     <string name="travel_journal">Nhật ký Du lịch</string>
     <string name="journal_setup_title">Thiết lập nhật ký du lịch</string>
     <string name="journal_setup_summary">Nhật ký giữ lịch sử hành trình tốt nhất có trên thiết bị này.</string>

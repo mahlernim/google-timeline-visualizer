@@ -549,8 +549,11 @@
     <plurals name="journal_detailed_locations_count"><item quantity="one">%d local detalhado</item><item quantity="other">%d locais detalhados</item></plurals>
     <plurals name="journal_preserved_observations_count"><item quantity="one">%d observação detalhada</item><item quantity="other">%d observações detalhadas</item></plurals>
     <string name="journal_import_no_changes">Seu diário de viagem já contém dados mais recentes ou correspondentes. Nenhuma atualização foi necessária.</string>
-    <string name="journal_import_mismatch_title">Este pode ser outro diário de viagem</string>
-    <string name="journal_import_mismatch_message">Este arquivo não tem locais detalhados suficientes em comum com seu diário de viagem salvo. Nada foi alterado. A Linha do tempo de outra pessoa não pode ser adicionada ao mesmo diário.</string>
+    <string name="journal_import_mismatch_title">Como você quer importar este arquivo?</string>
+    <string name="journal_import_mismatch_message">Há poucos locais detalhados em comum. Se os dois registros são seus, você pode mesclá-los ou substituir o diário salvo por este arquivo.\n\nDetalhes salvos  %1$s\nDetalhes do arquivo  %2$s</string>
+    <string name="journal_merge">Mesclar</string>
+    <string name="journal_replace">Substituir</string>
+    <string name="journal_replace_warning">Os registros de viagem salvos neste app serão apagados. Apenas os registros do arquivo selecionado serão mantidos. Continuar?</string>
     <string name="travel_journal">Diário de viagem</string>
     <string name="journal_setup_title">Configure seu diário de viagem</string>
     <string name="journal_setup_summary">Seu diário mantém o melhor histórico de viagens disponível neste dispositivo.</string>
