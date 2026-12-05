@@ -560,8 +560,11 @@
     <plurals name="journal_detailed_locations_count"><item quantity="other">상세 위치 %d개</item></plurals>
     <plurals name="journal_preserved_observations_count"><item quantity="other">보존된 상세 관측 %d개</item></plurals>
     <string name="journal_import_no_changes">여행 기록에 같거나 더 최신인 데이터가 이미 있습니다. 업데이트할 내용이 없습니다.</string>
-    <string name="journal_import_mismatch_title">다른 여행 기록일 수 있습니다</string>
-    <string name="journal_import_mismatch_message">이 파일은 저장된 여행 기록과 겹치는 상세 위치가 충분하지 않습니다. 변경된 내용이 없습니다. 다른 사람의 타임라인은 같은 여행 기록에 추가할 수 없습니다.</string>
+    <string name="journal_import_mismatch_title">이 파일을 어떻게 가져올까요?</string>
+    <string name="journal_import_mismatch_message">일치하는 상세 위치가 부족합니다. 두 기록이 모두 본인의 것이면 합칠 수 있습니다. 새 파일만 사용하려면 교체를 선택하세요.\n\n저장된 상세 경로  %1$s\n새 파일의 상세 경로  %2$s</string>
+    <string name="journal_merge">합치기</string>
+    <string name="journal_replace">교체</string>
+    <string name="journal_replace_warning">앱에 저장된 여행 기록을 지우고 선택한 파일의 기록만 남깁니다. 교체할까요?</string>
     <string name="travel_journal">여행 기록</string>
     <string name="journal_setup_title">여행 기록 설정</string>
     <string name="journal_setup_summary">이 기기에 사용 가능한 최적의 이동 기록을 보관합니다.</string>

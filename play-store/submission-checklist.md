@@ -19,7 +19,7 @@
 
 ## Release
 
-- Version name `3.1.1` and version code `66`
+- Version name `3.1.2` and version code `67`
 - Publish this update to production only, preserving testing tracks and countries
 - Upload the signed `playRelease` Android App Bundle
 - On first enrollment, preserve the existing app-signing key so GitHub and Play installs remain update-compatible

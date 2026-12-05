@@ -539,8 +539,11 @@
     <plurals name="journal_detailed_locations_count"><item quantity="other">%d个详细位置</item></plurals>
     <plurals name="journal_preserved_observations_count"><item quantity="other">%d个已保留的详细观测</item></plurals>
     <string name="journal_import_no_changes">旅行记录中已有相同或更新的数据。无需更新。</string>
-    <string name="journal_import_mismatch_title">这可能是另一份旅行记录</string>
-    <string name="journal_import_mismatch_message">此文件与已保存旅行记录共有的详细位置不足。未进行任何更改。无法将其他人的时间轴加入同一份旅行记录。</string>
+    <string name="journal_import_mismatch_title">如何导入此文件？</string>
+    <string name="journal_import_mismatch_message">两个记录中相同的详细位置太少。如果两份记录都属于你，可以将它们合并，或用此文件替换已保存的旅行记录。\n\n已保存的详细路线  %1$s\n文件中的详细路线  %2$s</string>
+    <string name="journal_merge">合并</string>
+    <string name="journal_replace">替换</string>
+    <string name="journal_replace_warning">这将删除保存在此应用中的旅行记录，只保留所选文件中的记录。要继续吗？</string>
     <string name="travel_journal">旅行记录</string>
     <string name="journal_setup_title">设置旅行记录</string>
     <string name="journal_setup_summary">旅行记录会在此设备上保留现有最佳行程历史。</string>

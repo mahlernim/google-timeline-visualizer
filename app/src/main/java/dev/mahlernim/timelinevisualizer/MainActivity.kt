@@ -184,6 +184,7 @@ import dev.mahlernim.timelinevisualizer.trips.TripCoverage
 import dev.mahlernim.timelinevisualizer.trips.TripCoverageCalculator
 import dev.mahlernim.timelinevisualizer.trips.ProjectTitleMode
 import dev.mahlernim.timelinevisualizer.trips.RecapPeriodRules
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -1871,49 +1872,68 @@ class MainActivity : AppCompatActivity() {
                         )
                     } ?: error("Timeline document is unavailable")
                 }
-                val journal = existing ?: JournalEntity(
-                    id = UUID.randomUUID().toString(),
-                    name = getString(R.string.timeline_data),
-                    isPrimary = true,
-                    createdAtEpochMillis = System.currentTimeMillis(),
-                    reminderEnabled = canPostJournalReminders(),
-                )
-                val classified = if (existing == null) {
-                    adapted
-                } else {
+                var choice = JournalImportChoice.MERGE
+                var previousBatchCount = 0
+                var classification = JournalMatchClassification.NEW_JOURNAL
+                if (existing != null) {
                     showJournalImportStage(R.string.journal_import_checking)
-                    val committed = withContext(Dispatchers.IO) {
-                        journalRepository.committedImport(journal.id, adapted.sourceHash)
+                    val duplicate = withContext(Dispatchers.IO) {
+                        journalRepository.committedImport(existing.id, adapted.sourceHash) != null
                     }
-                    if (committed != null) {
+                    if (duplicate) {
                         showJournalDuplicateResult()
                         return@launch
-                    } else {
-                        val likelySame = withContext(Dispatchers.IO) {
-                            journalRepository.hasLikelySameDetailedIdentity(journal.id, adapted.detailedObservations)
+                    }
+                    val likelySame = withContext(Dispatchers.IO) {
+                        journalRepository.hasLikelySameDetailedIdentity(existing.id, adapted.detailedObservations)
+                    }
+                    classification = JournalMatchClassification.LIKELY_SAME
+                    if (!likelySame) {
+                        val (saved, count) = withContext(Dispatchers.IO) {
+                            journalRepository.status(existing.id) to journalRepository.committedImportCount(existing.id)
                         }
-                        if (!likelySame) {
-                            showJournalMismatch()
-                            return@launch
+                        previousBatchCount = count
+                        val message = getString(
+                            R.string.journal_import_mismatch_message,
+                            formatJournalRange(saved?.detailedStartEpochMillis, saved?.detailedEndEpochMillis),
+                            formatJournalRange(
+                                adapted.detailedObservations.minOfOrNull { it.instantEpochMillis },
+                                adapted.detailedObservations.maxOfOrNull { it.instantEpochMillis },
+                            ),
+                        )
+                        choice = chooseJournalImport(message)
+                        if (choice == JournalImportChoice.CANCEL) return@launch
+                        classification = if (choice == JournalImportChoice.REPLACE) {
+                            JournalMatchClassification.NEW_JOURNAL
+                        } else {
+                            JournalMatchClassification.EXPLICITLY_APPROVED
                         }
-                        adapted.copy(matchClassification = JournalMatchClassification.LIKELY_SAME)
                     }
                 }
+                val journal = existing?.takeUnless { choice == JournalImportChoice.REPLACE } ?: JournalEntity(
+                    id = UUID.randomUUID().toString(),
+                    name = existing?.name ?: getString(R.string.timeline_data),
+                    isPrimary = true,
+                    createdAtEpochMillis = System.currentTimeMillis(),
+                    reminderEnabled = existing?.reminderEnabled ?: canPostJournalReminders(),
+                )
                 showJournalImportStage(R.string.journal_import_saving)
+                val classified = adapted.copy(matchClassification = classification)
                 val result = withContext(Dispatchers.IO) {
-                    if (existing == null) {
-                        journalRepository.createJournalAndImport(journal, classified) { processed, total ->
-                            runOnUiThread { showJournalSaveProgress(processed, total) }
-                        }
-                    } else {
-                        journalRepository.import(journal.id, classified) { processed, total ->
-                            runOnUiThread { showJournalSaveProgress(processed, total) }
-                        }
+                    val progress: (Int, Int) -> Unit = { processed, total ->
+                        runOnUiThread { showJournalSaveProgress(processed, total) }
+                    }
+                    when {
+                        existing == null -> journalRepository.createJournalAndImport(journal, classified, progress)
+                        choice == JournalImportChoice.REPLACE -> journalRepository.replaceJournalAndImport(
+                            existing.id, previousBatchCount, journal, classified, progress,
+                        )
+                        else -> journalRepository.import(journal.id, classified, progress)
                     }
                 }
                 showJournalImportStage(R.string.journal_import_updating)
                 refreshJournalAfterImport(journal.id, result)
-                showJournalImportResult(result, previousJournal = existing)
+                showJournalImportResult(result, previousJournal = existing?.takeIf { it.id == journal.id })
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Throwable) {
@@ -1927,12 +1947,34 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun showJournalMismatch() {
-        MaterialAlertDialogBuilder(this)
+    private enum class JournalImportChoice { MERGE, REPLACE, CANCEL }
+
+    private suspend fun chooseJournalImport(message: String): JournalImportChoice {
+        val selected = CompletableDeferred<JournalImportChoice>()
+        val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.journal_import_mismatch_title)
-            .setMessage(R.string.journal_import_mismatch_message)
-            .setPositiveButton(R.string.done, null)
+            .setMessage(message)
+            .setPositiveButton(R.string.journal_merge) { _, _ -> selected.complete(JournalImportChoice.MERGE) }
+            .setNeutralButton(R.string.journal_replace) { _, _ -> selected.complete(JournalImportChoice.REPLACE) }
+            .setNegativeButton(R.string.cancel, null)
+            .setOnDismissListener { selected.complete(JournalImportChoice.CANCEL) }
             .show()
+        val choice = try { selected.await() } finally { dialog.dismiss() }
+        if (choice != JournalImportChoice.REPLACE) return choice
+
+        val confirmed = CompletableDeferred<Boolean>()
+        val confirmation = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.journal_replace)
+            .setMessage(R.string.journal_replace_warning)
+            .setPositiveButton(R.string.journal_replace) { _, _ -> confirmed.complete(true) }
+            .setNegativeButton(R.string.cancel, null)
+            .setOnDismissListener { confirmed.complete(false) }
+            .show()
+        return try {
+            if (confirmed.await()) JournalImportChoice.REPLACE else JournalImportChoice.CANCEL
+        } finally {
+            confirmation.dismiss()
+        }
     }
 
     private fun loadJournalIfNeeded() {

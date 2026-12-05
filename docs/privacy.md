@@ -23,8 +23,7 @@ The selected JSON file is not copied into app storage. After a successful import
 the app saves useful journey history from that file in an app-private Travel Journal
 database. The Journal can accumulate detailed locations and semantic Timeline
 history across later imports so older route detail remains available on the device.
-The app also records import provenance needed to reject duplicate or mismatched
-files. This database is more sensitive than one Timeline export because it can
+The app records which files have already been imported to detect duplicates. If detailed locations do not establish a match, you can merge your records or confirm replacement of the saved Journal with the new file. This database is more sensitive than one Timeline export because it can
 consolidate movement history over time. It is excluded from Android cloud backup
 and device transfer.
 

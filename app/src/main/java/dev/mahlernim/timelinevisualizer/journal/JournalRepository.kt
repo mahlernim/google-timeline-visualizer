@@ -95,6 +95,22 @@ class JournalRepository(
         import(journal.id, input, onProgress)
     }
 
+    suspend fun committedImportCount(journalId: String): Int = dao.committedImportCount(journalId)
+
+    suspend fun replaceJournalAndImport(
+        previousId: String,
+        expectedBatchCount: Int,
+        replacement: JournalEntity,
+        input: JournalImport,
+        onProgress: (Int, Int) -> Unit = { _, _ -> },
+    ): JournalImportResult = database.withTransaction {
+        require(replacement.id != previousId && replacement.isPrimary)
+        check(dao.primaryJournal()?.id == previousId && dao.committedImportCount(previousId) == expectedBatchCount)
+        require(input.detailedObservations.isNotEmpty() || input.semanticSegments.isNotEmpty())
+        check(dao.deleteJournal(previousId) == 1)
+        createJournalAndImport(replacement, input, onProgress)
+    }
+
     suspend fun journal(journalId: String): JournalEntity? = dao.journal(journalId)
 
     suspend fun primaryJournal(): JournalEntity? = dao.primaryJournal()
@@ -177,6 +193,26 @@ class JournalRepository(
         val matches = detailedOverlapCount(journalId, candidates)
         val requiredMatches = minOf(3, (sampleCount + 3) / 4)
         return matches >= requiredMatches
+    }
+
+    /** Start of each separate period represented by the merged files, excluding the first. */
+    suspend fun mergedFileBoundaries(journalId: String): List<Long> {
+        val batches = dao.committedBatches(journalId)
+        if (batches.none { it.matchClassification == JournalMatchClassification.EXPLICITLY_APPROVED.name }) {
+            return emptyList()
+        }
+        val ranges = batches.mapNotNull { batch ->
+            val start = listOfNotNull(batch.detailedStartEpochMillis, batch.semanticStartEpochMillis).minOrNull()
+            val end = listOfNotNull(batch.detailedEndEpochMillis, batch.semanticEndEpochMillis).maxOrNull()
+            if (start == null || end == null) null else start..end
+        }.sortedBy { it.first }
+        var coveredThrough = ranges.firstOrNull()?.last ?: return emptyList()
+        return buildList {
+            for (range in ranges.drop(1)) {
+                if (range.first > coveredThrough) add(range.first)
+                coveredThrough = maxOf(coveredThrough, range.last)
+            }
+        }
     }
 
     suspend fun activeDetailedObservations(

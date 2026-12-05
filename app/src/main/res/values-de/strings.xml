@@ -547,8 +547,11 @@
     <plurals name="journal_detailed_locations_count"><item quantity="one">%d detaillierter Standort</item><item quantity="other">%d detaillierte Standorte</item></plurals>
     <plurals name="journal_preserved_observations_count"><item quantity="one">%d detaillierte Beobachtung</item><item quantity="other">%d detaillierte Beobachtungen</item></plurals>
     <string name="journal_import_no_changes">Dein Reisetagebuch enthält bereits neuere oder übereinstimmende Daten. Keine Aktualisierung war erforderlich.</string>
-    <string name="journal_import_mismatch_title">Dies könnte ein anderes Reisetagebuch sein</string>
-    <string name="journal_import_mismatch_message">Diese Datei hat nicht genügend detaillierte Standorte mit deinem gespeicherten Reisetagebuch gemeinsam. Es wurde nichts geändert. Die Timeline einer anderen Person kann nicht demselben Reisetagebuch hinzugefügt werden.</string>
+    <string name="journal_import_mismatch_title">Wie möchtest du diese Datei importieren?</string>
+    <string name="journal_import_mismatch_message">Zu wenige genaue Standorte stimmen überein. Wenn beide Aufzeichnungen dir gehören, kannst du sie zusammenführen oder das gespeicherte Reisetagebuch durch diese Datei ersetzen.\n\nGespeicherte Standortdaten  %1$s\nStandortdaten der Datei  %2$s</string>
+    <string name="journal_merge">Zusammenführen</string>
+    <string name="journal_replace">Ersetzen</string>
+    <string name="journal_replace_warning">Die in dieser App gespeicherten Reiseaufzeichnungen werden gelöscht. Nur die Daten der ausgewählten Datei bleiben erhalten. Fortfahren?</string>
     <string name="travel_journal">Reisetagebuch</string>
     <string name="journal_setup_title">Reisetagebuch einrichten</string>
     <string name="journal_setup_summary">Dein Reisetagebuch bewahrt den bestmöglichen Reiseverlauf auf diesem Gerät.</string>

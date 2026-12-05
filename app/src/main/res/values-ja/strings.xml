@@ -546,8 +546,11 @@
     <plurals name="journal_detailed_locations_count"><item quantity="other">詳細な位置情報%d件</item></plurals>
     <plurals name="journal_preserved_observations_count"><item quantity="other">保存済みの詳細な観測%d件</item></plurals>
     <string name="journal_import_no_changes">旅の記録には、同じデータまたはより新しいデータがすでに含まれています。更新は不要でした。</string>
-    <string name="journal_import_mismatch_title">別の旅の記録の可能性があります</string>
-    <string name="journal_import_mismatch_message">このファイルには、保存済みの旅の記録と共通する詳細な位置情報が十分にありません。変更はありません。別の人のタイムラインを同じ旅の記録に追加することはできません。</string>
+    <string name="journal_import_mismatch_title">このファイルをどう読み込みますか？</string>
+    <string name="journal_import_mismatch_message">一致する詳細な位置情報が足りません。両方とも自分の記録なら結合できます。新しいファイルだけを使う場合は置き換えてください。\n\n保存済みの詳細経路  %1$s\nファイルの詳細経路  %2$s</string>
+    <string name="journal_merge">結合</string>
+    <string name="journal_replace">置き換え</string>
+    <string name="journal_replace_warning">アプリに保存した旅の記録を削除し、選んだファイルの記録だけを残します。置き換えますか？</string>
     <string name="travel_journal">旅の記録</string>
     <string name="journal_setup_title">旅の記録を設定</string>
     <string name="journal_setup_summary">この端末で利用できる最良の移動履歴を保存します。</string>
