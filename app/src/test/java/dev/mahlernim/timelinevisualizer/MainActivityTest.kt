@@ -1877,6 +1877,7 @@ class MainActivityTest {
     @Config(sdk = [35], qualifiers = "w320dp-h640dp-port-xxhdpi")
     fun exportTrayUsesNavigationInsetOnlyWhileBottomNavigationIsHidden() {
         val activity = launchActivity()
+        waitUntil { activity.findViewById<View>(R.id.bottomNavigation).visibility == View.VISIBLE }
         val root = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
         val tray = activity.findViewById<View>(R.id.exportStatusTray)
         val baseBottomMargin = (tray.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin
