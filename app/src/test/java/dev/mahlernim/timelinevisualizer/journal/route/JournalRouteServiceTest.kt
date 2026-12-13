@@ -99,6 +99,20 @@ class JournalRouteServiceTest {
     }
 
     @Test
+    fun nextDayReturnRemovesSpikeFromCachedPreviousDay() = runBlocking {
+        val end = point(1440, 0.0).instant
+        repository.import(JOURNAL_ID, importInput("base", minute(1440),
+            listOf(observation(1437, 1.0), observation(1439, 2.0))))
+        assertEquals(2, service.route(JOURNAL_ID, BASE, end).timeline.points.size)
+        repository.import(JOURNAL_ID, importInput("return", minute(1450),
+            listOf(observation(1441, 1.0))))
+        val cached = service.route(JOURNAL_ID, BASE, end)
+        val fresh = service.route(JOURNAL_ID, BASE, end, maximumAccuracyMeters = null)
+        assertEquals(listOf(1.0), fresh.timeline.points.map(GeoPoint::latitude))
+        assertEquals(fresh.timeline.points, cached.timeline.points)
+    }
+
+    @Test
     fun simplifiedRouteFallsBackToDetailedHistoryWhenSemanticHistoryIsMissing() = runBlocking {
         repository.import(
             JOURNAL_ID,
@@ -721,7 +735,7 @@ class JournalRouteServiceTest {
             importInput(
                 hash = "outside-change",
                 importedAt = minute(200),
-                observations = listOf(observation(40, 4.0)),
+                observations = listOf(observation(60, 4.0)),
             ),
         )
         val stages = mutableListOf<JournalRoutePreparationStage>()
