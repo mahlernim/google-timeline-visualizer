@@ -353,3 +353,16 @@ def test_shared_platform_parity_fixture():
     assert [point["lat"] for point in points] == expected["latitudes"]
     assert points[0]["dt"].isoformat().replace("+00:00", "Z") == expected["firstInstant"]
     assert points[-1]["dt"].isoformat().replace("+00:00", "Z") == expected["lastInstant"]
+
+
+def test_mixed_zones_preserve_order_but_check_absolute_coverage_independently():
+    visit = {"startTime": "2026-01-01T10:00:00Z", "endTime": "2026-01-01T11:00:00Z",
+             "visit": {"topCandidate": {"placeLocation": "35,129"}}}
+    path = {"timelinePath": [
+        {"time": "2026-01-01T12:00:00Z", "point": "36,129"},
+        {"time": "2026-01-01T10:30:00Z", "point": "37,129"},
+        {"time": "2026-01-01T10:20:00", "point": "38,129"},
+        {"time": "2026-01-01T10:00:00Z", "point": "39,129"},
+        {"time": "2026-01-01T09:59:00Z", "point": "40,129"},
+    ]}
+    assert [p["lat"] for p in extract_timeline_points([visit, path])] == [35, 36, 38, 40]
