@@ -48,34 +48,98 @@ export class RawSignalStream {
   }
 }
 
-export interface IndexedRawPoint { point: RawSignalPoint; index: number }
-export const compareRaw = (a: IndexedRawPoint, b: IndexedRawPoint): number =>
-  a.point.instant.getTime() - b.point.instant.getTime() || a.index - b.index;
+// Keep only one sorted batch of objects and one small read window per run.
+// Blobs belong to this import worker. No object URLs, database or durable files.
+const RUN_SIZE = 10_000;
+const FIELDS = 5;
+const PAGE_BYTES = 256 * FIELDS * Float64Array.BYTES_PER_ELEMENT;
 
-/** Keep the earliest batch in a max heap, even when the source file is unordered. */
-export class RawBatch {
-  private heap: IndexedRawPoint[] = [];
-  constructor(private capacity = 10_000) {}
-  push(value: IndexedRawPoint): void {
-    if (this.heap.length < this.capacity) {
-      let index = this.heap.length;
-      this.heap.push(value);
-      while (index > 0) {
-        const parent = (index - 1) >> 1;
-        if (compareRaw(this.heap[parent], value) >= 0) break;
-        this.heap[index] = this.heap[parent]; index = parent;
+class RunCursor {
+  private page: Float64Array = new Float64Array();
+  private offset = 0;
+  private index = 0;
+  constructor(private data: Blob, private order: number) {}
+
+  async refill(): Promise<boolean> {
+    if (this.offset >= this.data.size) return false;
+    const bytes = await this.data.slice(this.offset, this.offset + PAGE_BYTES).arrayBuffer();
+    this.page = new Float64Array(bytes);
+    this.offset += bytes.byteLength;
+    this.index = 0;
+    return true;
+  }
+
+  earlierThan(other: RunCursor): boolean {
+    const delta = this.page[this.index] - other.page[other.index];
+    return delta === 0 ? this.order < other.order : delta < 0;
+  }
+
+  consume(processor: RawSignalStream): boolean {
+    const i = this.index;
+    const date = this.page[i + 4];
+    const digits = date < 0 ? undefined : String(date).padStart(8, '0');
+    processor.push({
+      instant: new Date(this.page[i]), latitude: this.page[i + 1], longitude: this.page[i + 2],
+      accuracyMeters: this.page[i + 3], timeZoneMissing: date !== -1,
+      recordedDate: digits && digits.slice(0, 4) + '-' + digits.slice(4, 6) + '-' + digits.slice(6),
+    });
+    this.index += FIELDS;
+    return this.index < this.page.length;
+  }
+}
+
+function siftDown(heap: RunCursor[], root: number): void {
+  while (root * 2 + 1 < heap.length) {
+    let child = root * 2 + 1;
+    if (child + 1 < heap.length && heap[child + 1].earlierThan(heap[child])) child++;
+    if (!heap[child].earlierThan(heap[root])) break;
+    [heap[root], heap[child]] = [heap[child], heap[root]];
+    root = child;
+  }
+}
+
+/** Stable k-way merge. Source batch order breaks timestamp ties across runs. */
+export class RawRuns {
+  private pending: RawSignalPoint[] = [];
+  private runs: RunCursor[] = [];
+
+  push(point: RawSignalPoint): void {
+    this.pending.push(point);
+    if (this.pending.length === RUN_SIZE) this.flush();
+  }
+
+  private flush(): void {
+    if (!this.pending.length) return;
+    this.pending.sort((a, b) => a.instant.getTime() - b.instant.getTime());
+    const values = new Float64Array(this.pending.length * FIELDS);
+    let i = 0;
+    for (const point of this.pending) {
+      values[i++] = point.instant.getTime();
+      values[i++] = point.latitude;
+      values[i++] = point.longitude;
+      values[i++] = point.accuracyMeters;
+      values[i++] = point.recordedDate ? Number(point.recordedDate.replaceAll('-', ''))
+        : point.timeZoneMissing ? -2 : -1;
+    }
+    this.runs.push(new RunCursor(new Blob([values]), this.runs.length));
+    this.pending = [];
+  }
+
+  async merge(processor: RawSignalStream, signal?: AbortSignal): Promise<void> {
+    this.flush();
+    const heap = this.runs;
+    for (const run of heap) {
+      signal?.throwIfAborted();
+      await run.refill();
+    }
+    for (let i = (heap.length >> 1) - 1; i >= 0; i--) siftDown(heap, i);
+    while (heap.length) {
+      signal?.throwIfAborted();
+      if (!heap[0].consume(processor) && !await heap[0].refill()) {
+        const last = heap.pop()!;
+        if (heap.length) heap[0] = last;
       }
-      this.heap[index] = value;
-    } else if (compareRaw(value, this.heap[0]) < 0) {
-      let index = 0;
-      while (index * 2 + 1 < this.heap.length) {
-        let child = index * 2 + 1;
-        if (child + 1 < this.heap.length && compareRaw(this.heap[child + 1], this.heap[child]) > 0) child += 1;
-        if (compareRaw(value, this.heap[child]) >= 0) break;
-        this.heap[index] = this.heap[child]; index = child;
-      }
-      this.heap[index] = value;
+      siftDown(heap, 0);
     }
   }
-  sorted(): IndexedRawPoint[] { return this.heap.sort(compareRaw); }
 }

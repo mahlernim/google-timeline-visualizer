@@ -5,8 +5,7 @@ import {
   pointDateKey, TimelineParseError,
 } from './timeline';
 import type { ParsedTimelineSegment, TimeInterval } from './timeline';
-import { RawSignalStream, RawBatch, compareRaw } from './raw-stream';
-import type { IndexedRawPoint } from './raw-stream';
+import { RawSignalStream, RawRuns } from './raw-stream';
 import type { GeoPoint } from './types';
 import { ImportError, MAX_SELECTED_POINTS } from './import-types';
 import type { TimelineScan, RangeRequest, ImportResult, TimelineIndex } from './import-types';
@@ -260,31 +259,20 @@ async function extractRaw(file: Blob, range: RangeRequest, signal?: AbortSignal,
       previousTime = point.instant.getTime();
       if (ordered) processor.push(point);
     }
-  }, signal, progress);
+  }, signal, (fraction) => progress?.(fraction / 2));
   if (!ordered) {
     points = [];
     uniqueSelected = 0;
     processor = new RawSignalStream(range.accuracy, emit, unique);
-    let cursor: IndexedRawPoint | null = null;
-    // Unordered exports need extra passes rather than an unbounded in-memory sort.
-    // Stable record indices preserve duplicate/tied-timestamp behavior across batches.
-    while (true) {
-      const batch = new RawBatch();
-      let index = 0;
-      let eligible = 0;
-      await records(file, (kind, value) => {
-        if (kind !== 'raw') return;
-        for (const point of parseRawSignalsJson({ rawSignals: [value] })) {
-          const item = { point, index: index++ };
-          if (!cursor || compareRaw(item, cursor) > 0) { batch.push(item); eligible += 1; }
-        }
-      }, signal, progress);
-      const sorted = batch.sorted();
-      for (const item of sorted) processor.push(item.point);
-      if (sorted.length === eligible) break;
-      cursor = sorted.at(-1)!;
-    }
+    const runs = new RawRuns();
+    await records(file, (kind, value) => {
+      if (kind !== 'raw') return;
+      for (const point of parseRawSignalsJson({ rawSignals: [value] })) runs.push(point);
+    }, signal, (fraction) => progress?.(0.5 + fraction * 0.45));
+    await runs.merge(processor, signal);
   }
+  signal?.throwIfAborted();
+  progress?.(1);
   processor.finish();
   return { points, rejected: Math.max(0, uniqueSelected - points.length) };
 }
