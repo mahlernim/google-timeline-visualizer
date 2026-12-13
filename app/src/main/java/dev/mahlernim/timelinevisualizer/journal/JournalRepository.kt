@@ -520,27 +520,7 @@ class JournalRepository(
                 }
                 merged
             }
-        var changedStart: Long? = null
-        var changedEnd: Long? = null
-        for (segment in incoming) {
-            var cursor = segment.startEpochMillis
-            for (interval in covered) {
-                if (interval.second < cursor || interval.first > segment.endEpochMillis) continue
-                if (interval.first > cursor) {
-                    changedStart = minOfNullable(changedStart, cursor)
-                    changedEnd = maxOfNullable(changedEnd, minOf(segment.endEpochMillis, interval.first))
-                }
-                cursor = maxOf(cursor, interval.second)
-            }
-            if (cursor < segment.endEpochMillis || (cursor == segment.endEpochMillis && covered.none {
-                    cursor in it.first..it.second
-                })
-            ) {
-                changedStart = minOfNullable(changedStart, cursor)
-                changedEnd = maxOfNullable(changedEnd, segment.endEpochMillis)
-            }
-        }
-        return changedStart?.let { it to requireNotNull(changedEnd) }
+        return uncoveredBounds(incoming, covered)
     }
 
     /** Bounds the symmetric difference between an incoming semantic export and the preferred one. */
@@ -658,4 +638,30 @@ class JournalRepository(
         val placeId: String?,
         val geometryJson: String?,
     )
+}
+
+/** Coverage must be sorted and merged. Only the outermost uncovered edges
+ * affect invalidation, even when the segment spans many interior gaps.
+ */
+internal fun uncoveredBounds(
+    incoming: List<SemanticSegmentInput>,
+    covered: List<Pair<Long, Long>>,
+): Pair<Long, Long>? {
+    fun containing(time: Long): Pair<Long, Long>? {
+        val index = covered.binarySearchBy(time) { it.first }
+        val interval = covered.getOrNull(if (index >= 0) index else -index - 2)
+        return interval?.takeIf { time <= it.second }
+    }
+
+    var first: Long? = null
+    var last: Long? = null
+    for (segment in incoming) {
+        val left = containing(segment.startEpochMillis)
+        if (left != null && left.second >= segment.endEpochMillis) continue
+        val start = left?.second ?: segment.startEpochMillis
+        val end = containing(segment.endEpochMillis)?.first ?: segment.endEpochMillis
+        first = minOf(first ?: start, start)
+        last = maxOf(last ?: end, end)
+    }
+    return first?.let { it to requireNotNull(last) }
 }
