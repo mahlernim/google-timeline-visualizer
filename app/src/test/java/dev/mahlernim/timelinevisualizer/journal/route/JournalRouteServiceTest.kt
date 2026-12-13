@@ -773,6 +773,26 @@ class JournalRouteServiceTest {
     }
 
     @Test
+    fun unrelatedDirtyRangeDoesNotDecodeDistantChunks() = runBlocking {
+        repository.import(JOURNAL_ID, importInput("wide", minute(2000),
+            listOf(observation(0, 1.0), observation(10, 1.1), observation(1440, 2.0))))
+        service.route(JOURNAL_ID, BASE, point(1500, 0.0).instant)
+        repository.import(JOURNAL_ID, importInput("new", minute(3000), listOf(observation(1450, 2.1))))
+        // A full cache read would decode this distant chunk and trigger reconstruction.
+        val rows = database.openHelper.writableDatabase.compileStatement(
+            "UPDATE route_projection_chunks SET formatVersion = -1 WHERE startEpochMillis >= ?",
+        ).use { statement ->
+            statement.bindLong(1, minute(1440))
+            statement.executeUpdateDelete()
+        }
+        assertEquals(true, rows > 0)
+        val stages = mutableListOf<JournalRoutePreparationStage>()
+        val selected = service.route(JOURNAL_ID, BASE, point(11, 0.0).instant, onPreparationStage = stages::add)
+        assertEquals(listOf(1.0, 1.1), selected.timeline.points.map(GeoPoint::latitude))
+        assertEquals(emptyList<JournalRoutePreparationStage>(), stages)
+    }
+
+    @Test
     fun dirtyChangeInsideCachedRangeRebuildsAndPersistsTheWindow() = runBlocking {
         repository.import(
             JOURNAL_ID,
