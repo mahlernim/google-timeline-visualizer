@@ -37,7 +37,7 @@ export function parseCoordinate(value: unknown): [number, number] | null {
     .replaceAll('°', '')
     .replaceAll(' ', '');
   const parts = cleaned.split(',');
-  if (parts.length < 2) return null;
+  if (parts.length < 2 || !parts[0].trim() || !parts[1].trim()) return null;
 
   let latitude = Number(parts[0]);
   let longitude = Number(parts[1]);
@@ -313,6 +313,7 @@ export function parseRawSignalsJson(data: unknown): RawSignalPoint[] {
     const position = signal.position;
     const coordinate = parseCoordinate(position.LatLng ?? position.latLng);
     const parsedTime = parseInstant(position.timestamp);
+    if (typeof position.accuracyMeters === 'string' && !position.accuracyMeters.trim()) continue;
     const accuracy = typeof position.accuracyMeters === 'string'
       ? Number(position.accuracyMeters)
       : position.accuracyMeters;
