@@ -362,6 +362,7 @@
     </plurals>
     <string name="journal_import_added_timeline">Your Travel Journal grew with the available Timeline history.</string>
     <string name="journal_import_duplicate">This Timeline file is already in your Travel Journal. Nothing was changed.</string>
+    <string name="journal_import_saved_refresh_failed">Your Timeline was saved, but the app could not finish updating. Reopen the app to see your changes.</string>
     <string name="journal_import_failed_preserved">This Timeline file could not be added. Your saved Travel Journal was not changed.</string>
     <string name="journal_import_checking">Checking your Travel Journal</string>
     <string name="journal_import_saving">Saving new detail</string>

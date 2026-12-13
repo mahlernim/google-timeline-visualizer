@@ -356,6 +356,7 @@
     </plurals>
     <string name="journal_import_added_timeline">Jurnal Perjalanan Anda bertambah dengan riwayat Linimasa yang tersedia.</string>
     <string name="journal_import_duplicate">File Linimasa ini sudah ada di Jurnal Perjalanan Anda. Tidak ada yang diubah.</string>
+    <string name="journal_import_saved_refresh_failed">Linimasa telah disimpan. Buka kembali aplikasi untuk melihat perubahan.</string>
     <string name="journal_import_failed_preserved">File Linimasa ini tidak dapat ditambahkan. Jurnal Perjalanan tersimpan Anda tidak diubah.</string>
     <string name="journal_import_checking">Memeriksa Jurnal Perjalanan Anda</string>
     <string name="journal_import_saving">Menyimpan detail baru</string>

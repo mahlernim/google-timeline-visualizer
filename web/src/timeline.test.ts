@@ -14,6 +14,16 @@ import {
 } from './timeline';
 
 describe('parseCoordinate', () => {
+  it('distinguishes blank numeric fields from genuine zeroes', () => {
+    for (const value of ['geo:,129', '35, ', ',', '35,\t']) expect(parseCoordinate(value)).toBeNull();
+    expect(parseCoordinate('0,0')).toEqual([0, 0]);
+    const rawSignals = ['', '  ', '0'].map((accuracyMeters) => ({
+      position: { LatLng: '0,0', timestamp: '2026-01-01T00:00:00Z', accuracyMeters },
+    }));
+    expect(parseRawSignalsJson({ rawSignals: rawSignals.slice(0, 2) })).toEqual([]);
+    expect(parseRawSignalsJson({ rawSignals }).at(0)?.accuracyMeters).toBe(0);
+  });
+
   it('supports iOS, geo, object, and E7 coordinate forms', () => {
     expect(parseCoordinate('37.5°, 127.0°')).toEqual([37.5, 127]);
     expect(parseCoordinate('geo:37.5,127?z=12')).toEqual([37.5, 127]);

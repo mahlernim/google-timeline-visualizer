@@ -757,18 +757,15 @@ def extract_timeline_points(
         elif end > merged_intervals[-1][1]:
             merged_intervals[-1][1] = end
 
-    interval_index = 0
+    # Mixed wall times preserve source order, so absolute timestamps can move backwards.
+    interval_starts = [start for start, _ in merged_intervals]
     for point in _ordered_timeline_points(standalone_path_points):
         timestamp = point['dt']
         if point.get('time_zone_missing', False):
             canonical_points.append(point)
             continue
-        while interval_index < len(merged_intervals) and merged_intervals[interval_index][1] < timestamp:
-            interval_index += 1
-        covered = (
-            interval_index < len(merged_intervals)
-            and merged_intervals[interval_index][0] <= timestamp <= merged_intervals[interval_index][1]
-        )
+        interval_index = bisect.bisect_right(interval_starts, timestamp) - 1
+        covered = interval_index >= 0 and timestamp <= merged_intervals[interval_index][1]
         if not covered:
             canonical_points.append(point)
 

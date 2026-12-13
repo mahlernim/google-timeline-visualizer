@@ -16,7 +16,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.provider.OpenableColumns
 import android.text.InputType
 import android.text.format.Formatter
 import android.util.Log
@@ -102,14 +101,16 @@ import dev.mahlernim.timelinevisualizer.export.describe
 import dev.mahlernim.timelinevisualizer.journal.JournalDatabase
 import dev.mahlernim.timelinevisualizer.journal.JournalEntity
 import dev.mahlernim.timelinevisualizer.journal.JournalImportResult
-import dev.mahlernim.timelinevisualizer.journal.JournalMatchClassification
 import dev.mahlernim.timelinevisualizer.journal.JournalOnboardingStore
 import dev.mahlernim.timelinevisualizer.journal.JournalRepository
+import dev.mahlernim.timelinevisualizer.journal.importer.JournalImportCoordinator
+import dev.mahlernim.timelinevisualizer.journal.importer.deliverJournalImport
+import dev.mahlernim.timelinevisualizer.journal.importer.journalStatusDetail
+import dev.mahlernim.timelinevisualizer.journal.importer.timelineDisplayName
+import dev.mahlernim.timelinevisualizer.journal.importer.timelineFileSize
 import dev.mahlernim.timelinevisualizer.journal.JournalEntryDestination
 import dev.mahlernim.timelinevisualizer.journal.JournalSetupNavigation
 import dev.mahlernim.timelinevisualizer.journal.JournalStatusSnapshot
-import dev.mahlernim.timelinevisualizer.journal.inclusiveCalendarDayCount
-import dev.mahlernim.timelinevisualizer.journal.importer.TimelineJournalImportAdapter
 import dev.mahlernim.timelinevisualizer.journal.onboarding.JournalOnboardingAdapter
 import dev.mahlernim.timelinevisualizer.journal.onboarding.JournalOnboardingIllustration
 import dev.mahlernim.timelinevisualizer.journal.onboarding.JournalOnboardingPages
@@ -184,7 +185,6 @@ import dev.mahlernim.timelinevisualizer.trips.TripCoverage
 import dev.mahlernim.timelinevisualizer.trips.TripCoverageCalculator
 import dev.mahlernim.timelinevisualizer.trips.ProjectTitleMode
 import dev.mahlernim.timelinevisualizer.trips.RecapPeriodRules
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -195,7 +195,6 @@ import java.text.DateFormatSymbols
 import java.text.DateFormat
 import java.text.NumberFormat
 import java.util.Date
-import java.util.UUID
 import java.util.Locale
 import java.time.YearMonth
 import java.time.Instant
@@ -257,7 +256,6 @@ class MainActivity : AppCompatActivity() {
     private val journalDatabase by journalDatabaseDelegate
     private val journalRepository by lazy { JournalRepository(journalDatabase) }
     private val journalRouteService by lazy { JournalRouteService(journalRepository) }
-    private val journalImportAdapter by lazy { TimelineJournalImportAdapter() }
     private val journalOnboardingStore by lazy { JournalOnboardingStore(applicationContext) }
     private val presetRepository by lazy { PresetRepository(applicationContext) }
     private val tripsStore by lazy { TripsStore(applicationContext) }
@@ -1844,136 +1842,38 @@ class MainActivity : AppCompatActivity() {
         setTimelineLoading(true, R.string.opening_timeline)
         importJob = lifecycleScope.launch {
             try {
-                val sourceSize = timelineFileSize(uri)
-                showJournalImportStage(R.string.reading_timeline, bytesRead = 0L, totalBytes = sourceSize)
-                val existing = withContext(Dispatchers.IO) { journalRepository.primaryJournal() }
-                journalImportIsInitial = existing == null
-                updateSettingsImportButton(loading = true)
-                val adapted = withContext(Dispatchers.IO) {
-                    contentResolver.openInputStream(uri)?.buffered()?.use { input ->
-                        journalImportAdapter.adapt(
-                            input = input,
-                            sourceName = timelineDisplayName(uri),
-                            importedAtEpochMillis = System.currentTimeMillis(),
-                            matchClassification = if (existing == null) {
-                                JournalMatchClassification.NEW_JOURNAL
-                            } else {
-                                JournalMatchClassification.UNCERTAIN
+                deliverJournalImport(
+                    save = {
+                        JournalImportCoordinator(
+                            this@MainActivity,
+                            journalRepository,
+                            onInitial = { initial ->
+                                journalImportIsInitial = initial
+                                updateSettingsImportButton(loading = true)
                             },
-                            onBytesRead = { bytesRead ->
-                                runOnUiThread {
-                                    showJournalImportStage(
-                                        R.string.reading_timeline,
-                                        bytesRead = bytesRead,
-                                        totalBytes = sourceSize,
-                                    )
-                                }
-                            },
-                        )
-                    } ?: error("Timeline document is unavailable")
-                }
-                var choice = JournalImportChoice.MERGE
-                var previousBatchCount = 0
-                var classification = JournalMatchClassification.NEW_JOURNAL
-                if (existing != null) {
-                    showJournalImportStage(R.string.journal_import_checking)
-                    val duplicate = withContext(Dispatchers.IO) {
-                        journalRepository.committedImport(existing.id, adapted.sourceHash) != null
-                    }
-                    if (duplicate) {
-                        showJournalDuplicateResult()
-                        return@launch
-                    }
-                    val likelySame = withContext(Dispatchers.IO) {
-                        journalRepository.hasLikelySameDetailedIdentity(existing.id, adapted.detailedObservations)
-                    }
-                    classification = JournalMatchClassification.LIKELY_SAME
-                    if (!likelySame) {
-                        val (saved, count) = withContext(Dispatchers.IO) {
-                            journalRepository.status(existing.id) to journalRepository.committedImportCount(existing.id)
-                        }
-                        previousBatchCount = count
-                        val message = getString(
-                            R.string.journal_import_mismatch_message,
-                            formatJournalRange(saved?.detailedStartEpochMillis, saved?.detailedEndEpochMillis),
-                            formatJournalRange(
-                                adapted.detailedObservations.minOfOrNull { it.instantEpochMillis },
-                                adapted.detailedObservations.maxOfOrNull { it.instantEpochMillis },
-                            ),
-                        )
-                        choice = chooseJournalImport(message)
-                        if (choice == JournalImportChoice.CANCEL) return@launch
-                        classification = if (choice == JournalImportChoice.REPLACE) {
-                            JournalMatchClassification.NEW_JOURNAL
+                            onStage = ::showJournalImportStage,
+                            onProgress = ::showJournalSaveProgress,
+                        ).save(uri, canPostJournalReminders())
+                    },
+                    refresh = { saved ->
+                        if (saved.result is JournalImportResult.AlreadyImported) {
+                            showJournalDuplicateResult()
                         } else {
-                            JournalMatchClassification.EXPLICITLY_APPROVED
+                            showJournalImportStage(R.string.journal_import_updating)
+                            refreshJournalAfterImport(saved.journalId, saved.result)
+                            showJournalImportResult(saved.result, saved.previousJournal)
                         }
-                    }
-                }
-                val journal = existing?.takeUnless { choice == JournalImportChoice.REPLACE } ?: JournalEntity(
-                    id = UUID.randomUUID().toString(),
-                    name = existing?.name ?: getString(R.string.timeline_data),
-                    isPrimary = true,
-                    createdAtEpochMillis = System.currentTimeMillis(),
-                    reminderEnabled = existing?.reminderEnabled ?: canPostJournalReminders(),
+                    },
+                    onFailure = { message, error ->
+                        Log.e(TAG, getString(message), error)
+                        Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
+                    },
                 )
-                showJournalImportStage(R.string.journal_import_saving)
-                val classified = adapted.copy(matchClassification = classification)
-                val result = withContext(Dispatchers.IO) {
-                    val progress: (Int, Int) -> Unit = { processed, total ->
-                        runOnUiThread { showJournalSaveProgress(processed, total) }
-                    }
-                    when {
-                        existing == null -> journalRepository.createJournalAndImport(journal, classified, progress)
-                        choice == JournalImportChoice.REPLACE -> journalRepository.replaceJournalAndImport(
-                            existing.id, previousBatchCount, journal, classified, progress,
-                        )
-                        else -> journalRepository.import(journal.id, classified, progress)
-                    }
-                }
-                showJournalImportStage(R.string.journal_import_updating)
-                refreshJournalAfterImport(journal.id, result)
-                showJournalImportResult(result, previousJournal = existing?.takeIf { it.id == journal.id })
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Throwable) {
-                Log.e(TAG, "Travel Journal import failed", error)
-                Snackbar.make(binding.root, R.string.journal_import_failed_preserved, Snackbar.LENGTH_LONG).show()
             } finally {
                 setTimelineLoading(false)
                 journalImportIsInitial = null
                 importJob = null
             }
-        }
-    }
-
-    private enum class JournalImportChoice { MERGE, REPLACE, CANCEL }
-
-    private suspend fun chooseJournalImport(message: String): JournalImportChoice {
-        val selected = CompletableDeferred<JournalImportChoice>()
-        val dialog = MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.journal_import_mismatch_title)
-            .setMessage(message)
-            .setPositiveButton(R.string.journal_merge) { _, _ -> selected.complete(JournalImportChoice.MERGE) }
-            .setNeutralButton(R.string.journal_replace) { _, _ -> selected.complete(JournalImportChoice.REPLACE) }
-            .setNegativeButton(R.string.cancel, null)
-            .setOnDismissListener { selected.complete(JournalImportChoice.CANCEL) }
-            .show()
-        val choice = try { selected.await() } finally { dialog.dismiss() }
-        if (choice != JournalImportChoice.REPLACE) return choice
-
-        val confirmed = CompletableDeferred<Boolean>()
-        val confirmation = MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.journal_replace)
-            .setMessage(R.string.journal_replace_warning)
-            .setPositiveButton(R.string.journal_replace) { _, _ -> confirmed.complete(true) }
-            .setNegativeButton(R.string.cancel, null)
-            .setOnDismissListener { confirmed.complete(false) }
-            .show()
-        return try {
-            if (confirmed.await()) JournalImportChoice.REPLACE else JournalImportChoice.CANCEL
-        } finally {
-            confirmation.dismiss()
         }
     }
 
@@ -2521,27 +2421,6 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun timelineDisplayName(uri: Uri): String {
-        val queried = runCatching {
-            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-                if (cursor.moveToFirst()) cursor.getString(0) else null
-            }
-        }.getOrNull()
-        return queried?.takeIf { it.isNotBlank() }
-            ?: uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
-            ?: "Timeline.json"
-    }
-
-    private fun timelineFileSize(uri: Uri): Long? = runCatching {
-        contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
-            if (cursor.moveToFirst()) {
-                cursor.getColumnIndex(OpenableColumns.SIZE)
-                    .takeIf { it >= 0 && !cursor.isNull(it) }
-                    ?.let(cursor::getLong)
-            } else null
-        }
-    }.getOrNull()?.takeIf { it >= 0L }
-
     private fun showJournalDuplicateResult() {
         showJournalGrowthDialog(
             title = getString(R.string.journal_up_to_date_title),
@@ -2713,38 +2592,6 @@ class MainActivity : AppCompatActivity() {
         settingsScreen.journalReminderSwitch.isChecked = enabled
         updatingJournalReminderSwitch = false
     }
-
-    private fun formatJournalDate(epochMillis: Long): String =
-        DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(epochMillis))
-
-    private fun formatJournalRange(startEpochMillis: Long?, endEpochMillis: Long?): String =
-        if (startEpochMillis == null || endEpochMillis == null) {
-            getString(R.string.timeline_range_unavailable)
-        } else {
-            getString(
-                R.string.timeline_raw_points_available,
-                formatJournalDate(startEpochMillis),
-                formatJournalDate(endEpochMillis),
-            )
-        }
-
-    private fun formatJournalCoverageDays(startEpochMillis: Long?, endEpochMillis: Long?): String {
-        val dayCount = inclusiveCalendarDayCount(startEpochMillis, endEpochMillis)
-        return resources.getQuantityString(R.plurals.journal_coverage_days, dayCount, dayCount)
-    }
-
-    private fun journalStatusDetail(status: JournalStatusSnapshot): String = getString(
-        R.string.journal_status_detail,
-        formatJournalRange(status.detailedStartEpochMillis, status.detailedEndEpochMillis),
-        formatJournalCoverageDays(status.detailedStartEpochMillis, status.detailedEndEpochMillis),
-        NumberFormat.getIntegerInstance().format(status.preservedObservationCount),
-        formatJournalRange(status.journal.semanticStartEpochMillis, status.journal.semanticEndEpochMillis),
-        formatJournalCoverageDays(status.journal.semanticStartEpochMillis, status.journal.semanticEndEpochMillis),
-        NumberFormat.getIntegerInstance().format(status.semanticEntryCount),
-        DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(
-            Date(status.lastSuccessfulImportAtEpochMillis ?: status.journal.createdAtEpochMillis),
-        ),
-    )
 
     private fun updateTimelineSettingsCard() {
         if (!::settingsScreen.isInitialized) return

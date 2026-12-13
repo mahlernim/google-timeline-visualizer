@@ -530,6 +530,7 @@
     <plurals name="journal_import_added"><item quantity="other">旅の記録に詳細な位置情報が%d件追加されました。</item></plurals>
     <string name="journal_import_added_timeline">利用可能なタイムライン履歴が旅の記録に追加されました。</string>
     <string name="journal_import_duplicate">このタイムライン ファイルはすでに旅の記録に含まれています。変更はありません。</string>
+    <string name="journal_import_saved_refresh_failed">タイムラインは保存されました。アプリを開き直して変更内容をご確認ください。</string>
     <string name="journal_import_failed_preserved">このタイムライン ファイルを追加できませんでした。保存済みの旅の記録は変更されていません。</string>
     <string name="journal_import_checking">旅の記録を確認しています</string>
     <string name="journal_import_saving">新しい詳細を保存しています</string>

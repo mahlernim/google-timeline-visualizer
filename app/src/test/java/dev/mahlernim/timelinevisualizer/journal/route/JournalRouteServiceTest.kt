@@ -99,6 +99,40 @@ class JournalRouteServiceTest {
     }
 
     @Test
+    fun nextDayReturnRemovesSpikeFromCachedPreviousDay() = runBlocking {
+        val end = point(1440, 0.0).instant
+        repository.import(JOURNAL_ID, importInput("base", minute(1440),
+            listOf(observation(1437, 1.0), observation(1439, 2.0))))
+        assertEquals(2, service.route(JOURNAL_ID, BASE, end).timeline.points.size)
+        repository.import(JOURNAL_ID, importInput("return", minute(1450),
+            listOf(observation(1441, 1.0))))
+        val cached = service.route(JOURNAL_ID, BASE, end)
+        val fresh = service.route(JOURNAL_ID, BASE, end, maximumAccuracyMeters = null)
+        assertEquals(listOf(1.0), fresh.timeline.points.map(GeoPoint::latitude))
+        assertEquals(fresh.timeline.points, cached.timeline.points)
+    }
+
+    @Test
+    fun simplifiedRouteKeepsUncoveredDaysAndIgnoresContextOnlyPaths() = runBlocking {
+        repository.import(
+            JOURNAL_ID,
+            importInput(
+                hash = "partial",
+                importedAt = minute(2000),
+                observations = listOf(observation(-1, 0.5), observation(5, 1.0), observation(20, 2.0), observation(1440, 3.0)),
+                semantic = listOf(semantic(0, 10, listOf(point(0, 9.0), point(10, 9.1)))),
+            ),
+        )
+        suspend fun simplified(from: Long, until: Long) = service.route(
+            JOURNAL_ID, point(from, 0.0).instant, point(until, 0.0).instant,
+            routeDetail = RouteDetail.SIMPLIFIED,
+        ).timeline.points.map(GeoPoint::latitude)
+
+        assertEquals(listOf(0.5, 9.0, 9.1, 2.0, 3.0), simplified(-1, 1441))
+        assertEquals(listOf(2.0), simplified(11, 21))
+    }
+
+    @Test
     fun simplifiedRouteFallsBackToDetailedHistoryWhenSemanticHistoryIsMissing() = runBlocking {
         repository.import(
             JOURNAL_ID,
@@ -721,7 +755,7 @@ class JournalRouteServiceTest {
             importInput(
                 hash = "outside-change",
                 importedAt = minute(200),
-                observations = listOf(observation(40, 4.0)),
+                observations = listOf(observation(60, 4.0)),
             ),
         )
         val stages = mutableListOf<JournalRoutePreparationStage>()
@@ -736,6 +770,26 @@ class JournalRouteServiceTest {
         assertEquals(listOf(1.0, 1.1, 1.2), cached.timeline.points.map(GeoPoint::latitude))
         assertEquals(emptyList<JournalRoutePreparationStage>(), stages)
         assertEquals("DIRTY", database.journalDao().routeProjectionState(JOURNAL_ID)?.buildStatus)
+    }
+
+    @Test
+    fun unrelatedDirtyRangeDoesNotDecodeDistantChunks() = runBlocking {
+        repository.import(JOURNAL_ID, importInput("wide", minute(2000),
+            listOf(observation(0, 1.0), observation(10, 1.1), observation(1440, 2.0))))
+        service.route(JOURNAL_ID, BASE, point(1500, 0.0).instant)
+        repository.import(JOURNAL_ID, importInput("new", minute(3000), listOf(observation(1450, 2.1))))
+        // A full cache read would decode this distant chunk and trigger reconstruction.
+        val rows = database.openHelper.writableDatabase.compileStatement(
+            "UPDATE route_projection_chunks SET formatVersion = -1 WHERE startEpochMillis >= ?",
+        ).use { statement ->
+            statement.bindLong(1, minute(1440))
+            statement.executeUpdateDelete()
+        }
+        assertEquals(true, rows > 0)
+        val stages = mutableListOf<JournalRoutePreparationStage>()
+        val selected = service.route(JOURNAL_ID, BASE, point(11, 0.0).instant, onPreparationStage = stages::add)
+        assertEquals(listOf(1.0, 1.1), selected.timeline.points.map(GeoPoint::latitude))
+        assertEquals(emptyList<JournalRoutePreparationStage>(), stages)
     }
 
     @Test

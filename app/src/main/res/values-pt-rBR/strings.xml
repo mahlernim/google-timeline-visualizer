@@ -533,6 +533,7 @@
     <plurals name="journal_import_added"><item quantity="one">O diário de viagem cresceu com %d local detalhado.</item><item quantity="other">O diário de viagem cresceu com %d locais detalhados.</item></plurals>
     <string name="journal_import_added_timeline">Seu diário de viagem cresceu com o histórico disponível da Linha do tempo.</string>
     <string name="journal_import_duplicate">Este arquivo da Linha do tempo já está no seu diário de viagem. Nada foi alterado.</string>
+    <string name="journal_import_saved_refresh_failed">Sua linha do tempo foi salva. Abra o app novamente para ver as alterações.</string>
     <string name="journal_import_failed_preserved">Não foi possível adicionar este arquivo da Linha do tempo. Seu diário de viagem salvo não foi alterado.</string>
     <string name="journal_import_checking">Verificando seu diário de viagem</string>
     <string name="journal_import_saving">Salvando novos detalhes</string>

@@ -291,6 +291,7 @@
     </plurals>
     <string name="journal_import_added_timeline">Nhật ký du lịch của bạn đã có thêm lịch sử Dòng thời gian khả dụng.</string>
     <string name="journal_import_duplicate">Tệp Dòng thời gian này đã có trong nhật ký du lịch. Không có gì thay đổi.</string>
+    <string name="journal_import_saved_refresh_failed">Dòng thời gian đã được lưu. Hãy mở lại ứng dụng để xem các thay đổi.</string>
     <string name="journal_import_failed_preserved">Không thể thêm tệp Dòng thời gian này. Nhật ký du lịch đã lưu không bị thay đổi.</string>
     <string name="journal_import_checking">Đang kiểm tra nhật ký du lịch</string>
     <string name="journal_import_saving">Đang lưu chi tiết mới</string>

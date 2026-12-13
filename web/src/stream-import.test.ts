@@ -84,10 +84,25 @@ describe('streamed Timeline import', () => {
     const range = { ...all, raw: true, start: '2026-01-10', end: '2026-01-13' };
     const parsed = parseRawSignalsJson(data);
     const expected = selectDateRange(processRawSignals(parsed, 100).points, range.start, range.end);
-    const actual = await extractTimeline(blob(data), range);
+    const source = blob(data);
+    const slices = vi.spyOn(source, 'slice');
+    const actual = await extractTimeline(source, range);
+    const bytes = slices.mock.results.reduce((total, result) => total + result.value.size, 0);
+    expect(bytes).toBeLessThanOrEqual(2 * source.size);
     expect(actual.points).toEqual(expected);
     expect(actual.rejected).toBe(selectDateRange(parsed, range.start, range.end).length - expected.length);
   });
+  it('keeps wall dates and source order across equal timestamps in separate runs', async () => {
+    const rawSignals = Array.from({ length: 10_002 }, (_, index) => ({ position: {
+      timestamp: index === 1 ? '2026-01-02T00:01:00' : '2026-01-01T23:59:00',
+      LatLng: index === 10_000 ? '37,129' : '35,129', accuracyMeters: index === 10_001 ? 1 : 5,
+    } }));
+    const data = { rawSignals };
+    const result = await extractTimeline(blob(data), { ...all, raw: true });
+    expect(result.points).toEqual(processRawSignals(parseRawSignalsJson(data), 100).points);
+    expect(result.points[0].recordedDate).toBe('2026-01-01');
+  });
+
   it('refuses oversized selections without returning truncated output', async () => {
     const data = Array.from({ length: 50_001 }, () => activity('2026-01-01'));
     await expect(extractTimeline(blob(data), all)).rejects.toMatchObject({ code: 'rangeTooLarge' });

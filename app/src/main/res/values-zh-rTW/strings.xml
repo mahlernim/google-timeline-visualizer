@@ -523,6 +523,7 @@
     <plurals name="journal_import_added"><item quantity="other">旅行記錄新增了%d個詳細位置。</item></plurals>
     <string name="journal_import_added_timeline">旅行記錄已加入現有的時間軸歷史。</string>
     <string name="journal_import_duplicate">此時間軸檔案已在旅行記錄中。未進行任何變更。</string>
+    <string name="journal_import_saved_refresh_failed">時間軸已儲存。請重新開啟應用程式以查看變更。</string>
     <string name="journal_import_failed_preserved">無法加入此時間軸檔案。已儲存的旅行記錄未變更。</string>
     <string name="journal_import_checking">正在檢查旅行記錄</string>
     <string name="journal_import_saving">正在儲存新細節</string>

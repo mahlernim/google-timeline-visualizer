@@ -103,30 +103,32 @@ class JournalRouteService(
             startMillis <= cachedEnd && endMillis >= cachedStart
         } == true
         val canExtendStoredRoute = cachedRangeTouchesRequest && cacheMatchesAlgorithm && cacheIsCurrent
-        val dirtyDoesNotAffectRequest = state?.buildStatus == "DIRTY" &&
-            state.dirtyStartEpochMillis != null && state.dirtyEndEpochMillis != null &&
-            !overlaps(
-                startMillis,
-                endMillis,
-                state.dirtyStartEpochMillis,
-                incrementSafely(state.dirtyEndEpochMillis),
-            )
-        val mayUseStoredRoute = cachedRangeContainsRequest && cacheMatchesAlgorithm && (
-                cacheIsCurrent || dirtyDoesNotAffectRequest ||
-                    (state?.buildStatus == "DIRTY" &&
-                        state.dirtyStartEpochMillis != null && state.dirtyEndEpochMillis != null)
-            )
-        // Gate BLOB decoding behind cheap state checks. In particular, migrated lifetime caches
-        // from older algorithms are never decoded for a small selected range.
-        val previous = if (mayUseStoredRoute) {
-            val readWholeProjection = state?.buildStatus == "DIRTY"
+        val contextMillis = discontinuity.toMillis()
+        val dirty = if (state?.buildStatus == "DIRTY" &&
+            state.dirtyStartEpochMillis != null && state.dirtyEndEpochMillis != null
+        ) state.dirtyStartEpochMillis..state.dirtyEndEpochMillis else null
+        // A return just outside the selection can remove a spike inside it.
+        val dirtyDoesNotAffectRequest = dirty != null && !overlaps(
+            subtractSafely(startMillis, contextMillis),
+            addSafely(endMillis, contextMillis),
+            dirty.first,
+            incrementSafely(dirty.last),
+        )
+        val canReadSlice = cacheIsCurrent || dirtyDoesNotAffectRequest
+        // Only splice changes fully contained in the stored range. If a change
+        // crosses either edge, rebuild with context and store the actual bounds.
+        val canPatch = dirty != null && !canReadSlice && cachedRangeContainsRequest && cacheMatchesAlgorithm &&
+            dirty.first >= requireNotNull(state?.projectionStartEpochMillis) &&
+            dirty.last < requireNotNull(state?.projectionEndExclusiveEpochMillis)
+        val previous = if (cachedRangeContainsRequest && cacheMatchesAlgorithm && (canReadSlice || canPatch)) {
+            val readWholeProjection = canPatch
             val readStart = if (readWholeProjection) {
-                Instant.ofEpochMilli(requireNotNull(state.projectionStartEpochMillis))
+                Instant.ofEpochMilli(requireNotNull(state?.projectionStartEpochMillis))
             } else {
                 start
             }
             val readEnd = if (readWholeProjection) {
-                Instant.ofEpochMilli(requireNotNull(state.projectionEndExclusiveEpochMillis))
+                Instant.ofEpochMilli(requireNotNull(state?.projectionEndExclusiveEpochMillis))
             } else {
                 endExclusive
             }
@@ -134,10 +136,7 @@ class JournalRouteService(
         } else {
             null
         }
-        if (
-            previous != null && cachedRangeContainsRequest && cacheMatchesAlgorithm &&
-            (cacheIsCurrent || dirtyDoesNotAffectRequest)
-        ) {
+        if (previous != null && canReadSlice) {
             return attachCameraEpisodes(
                 journalId,
                 start,
@@ -146,15 +145,12 @@ class JournalRouteService(
             )
         }
 
-        val rebuilt = if (
-            state != null && previous != null &&
-            cachedRangeContainsRequest && cacheMatchesAlgorithm &&
-            state.dirtyStartEpochMillis != null && state.dirtyEndEpochMillis != null
-        ) {
-            val cachedStart = requireNotNull(state.projectionStartEpochMillis)
-            val cachedEnd = requireNotNull(state.projectionEndExclusiveEpochMillis)
-            val dirtyStart = maxOf(cachedStart, state.dirtyStartEpochMillis)
-            val dirtyEndExclusive = minOf(cachedEnd, incrementSafely(state.dirtyEndEpochMillis))
+        val patching = canPatch && previous != null
+        val rebuilt = if (previous != null && dirty != null && state != null) {
+            val cachedStart = requireNotNull(state?.projectionStartEpochMillis)
+            val cachedEnd = requireNotNull(state?.projectionEndExclusiveEpochMillis)
+            val dirtyStart = dirty.first
+            val dirtyEndExclusive = incrementSafely(dirty.last)
             val (refreshStart, refreshEnd) = previous.expandedRefreshWindow(
                 Instant.ofEpochMilli(dirtyStart),
                 Instant.ofEpochMilli(dirtyEndExclusive),
@@ -204,13 +200,13 @@ class JournalRouteService(
                 algorithmVersion = PROJECTION_ALGORITHM_VERSION,
                 route = rebuilt,
                 projectionStartEpochMillis = when {
-                    cachedRangeContainsRequest && cacheMatchesAlgorithm -> requireNotNull(state.projectionStartEpochMillis)
-                    canExtendStoredRoute -> minOf(requireNotNull(state.projectionStartEpochMillis), startMillis)
+                    patching -> requireNotNull(state?.projectionStartEpochMillis)
+                    canExtendStoredRoute -> minOf(requireNotNull(state?.projectionStartEpochMillis), startMillis)
                     else -> startMillis
                 },
                 projectionEndExclusiveEpochMillis = when {
-                    cachedRangeContainsRequest && cacheMatchesAlgorithm -> requireNotNull(state.projectionEndExclusiveEpochMillis)
-                    canExtendStoredRoute -> maxOf(requireNotNull(state.projectionEndExclusiveEpochMillis), endMillis)
+                    patching -> requireNotNull(state?.projectionEndExclusiveEpochMillis)
+                    canExtendStoredRoute -> maxOf(requireNotNull(state?.projectionEndExclusiveEpochMillis), endMillis)
                     else -> endMillis
                 },
             )
@@ -318,7 +314,8 @@ class JournalRouteService(
         val spans = fuseAcrossFiles(
             boundaries = boundaries,
             semanticPaths = semanticPaths,
-            detailedPoints = if (routeDetail == RouteDetail.DETAILED || semanticPaths.isEmpty()) detailed else emptyList(),
+            detailedPoints = detailed,
+            preferSemantic = routeDetail == RouteDetail.SIMPLIFIED,
             discontinuity = discontinuity,
         )
         val flattened = spans.asSequence()
@@ -353,14 +350,17 @@ class JournalRouteService(
         boundaries: List<Long>,
         semanticPaths: List<SemanticRoutePath>,
         detailedPoints: List<GeoPoint>,
+        preferSemantic: Boolean,
         discontinuity: Duration,
     ): List<RouteSpan> {
-        if (boundaries.isEmpty()) return JournalRouteFusion.fuseSemanticPaths(semanticPaths, detailedPoints, discontinuity)
+        if (boundaries.isEmpty()) return JournalRouteFusion.fuseSemanticPaths(semanticPaths, detailedPoints, discontinuity, preferSemantic)
         val paths = semanticPaths.groupBy { filePeriod(boundaries, it.start) }
         val detail = detailedPoints.groupBy { filePeriod(boundaries, it.instant) }
         return buildList {
             for (key in (paths.keys + detail.keys).sorted()) {
-                val spans = JournalRouteFusion.fuseSemanticPaths(paths[key].orEmpty(), detail[key].orEmpty(), discontinuity)
+                val spans = JournalRouteFusion.fuseSemanticPaths(
+                    paths[key].orEmpty(), detail[key].orEmpty(), discontinuity, preferSemantic,
+                )
                 if (spans.isEmpty()) continue
                 if (isNotEmpty()) add(RouteSpan(last().end, spans.first().start, RouteSource.GAP, emptyList()))
                 addAll(spans)
@@ -910,7 +910,7 @@ class JournalRouteService(
     }
 
     private companion object {
-        const val PROJECTION_ALGORITHM_VERSION = 3
+        const val PROJECTION_ALGORITHM_VERSION = 4
         const val LEGACY_FLATTENED_PARSER_VERSION = 1
         const val LEGACY_PATH_KIND = "TIMELINE_PATH"
         const val STRUCTURED_PATH_KIND = "PATH"

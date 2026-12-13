@@ -533,6 +533,7 @@
     <plurals name="journal_import_added"><item quantity="one">Le carnet de voyage s’est enrichi de %d position détaillée.</item><item quantity="other">Le carnet de voyage s’est enrichi de %d positions détaillées.</item></plurals>
     <string name="journal_import_added_timeline">Votre carnet de voyage s’est enrichi de l’historique Timeline disponible.</string>
     <string name="journal_import_duplicate">Ce fichier Timeline figure déjà dans votre carnet de voyage. Rien n’a été modifié.</string>
+    <string name="journal_import_saved_refresh_failed">Votre chronologie a été enregistrée. Rouvrez l’application pour voir les modifications.</string>
     <string name="journal_import_failed_preserved">Ce fichier Timeline n’a pas pu être ajouté. Votre carnet de voyage enregistré n’a pas été modifié.</string>
     <string name="journal_import_checking">Vérification de votre carnet de voyage</string>
     <string name="journal_import_saving">Enregistrement des nouveaux détails</string>

@@ -533,6 +533,7 @@
     <plurals name="journal_import_added"><item quantity="one">El diario de viaje creció con %d ubicación detallada.</item><item quantity="other">El diario de viaje creció con %d ubicaciones detalladas.</item></plurals>
     <string name="journal_import_added_timeline">Tu diario de viaje creció con el historial de Timeline disponible.</string>
     <string name="journal_import_duplicate">Este archivo de Timeline ya está en tu diario de viaje. No se cambió nada.</string>
+    <string name="journal_import_saved_refresh_failed">Se ha guardado tu cronología. Vuelve a abrir la aplicación para ver los cambios.</string>
     <string name="journal_import_failed_preserved">No se pudo añadir este archivo de Timeline. Tu diario de viaje guardado no cambió.</string>
     <string name="journal_import_checking">Comprobando tu diario de viaje</string>
     <string name="journal_import_saving">Guardando nuevos detalles</string>
