@@ -113,6 +113,26 @@ class JournalRouteServiceTest {
     }
 
     @Test
+    fun simplifiedRouteKeepsUncoveredDaysAndIgnoresContextOnlyPaths() = runBlocking {
+        repository.import(
+            JOURNAL_ID,
+            importInput(
+                hash = "partial",
+                importedAt = minute(2000),
+                observations = listOf(observation(-1, 0.5), observation(5, 1.0), observation(20, 2.0), observation(1440, 3.0)),
+                semantic = listOf(semantic(0, 10, listOf(point(0, 9.0), point(10, 9.1)))),
+            ),
+        )
+        suspend fun simplified(from: Long, until: Long) = service.route(
+            JOURNAL_ID, point(from, 0.0).instant, point(until, 0.0).instant,
+            routeDetail = RouteDetail.SIMPLIFIED,
+        ).timeline.points.map(GeoPoint::latitude)
+
+        assertEquals(listOf(0.5, 9.0, 9.1, 2.0, 3.0), simplified(-1, 1441))
+        assertEquals(listOf(2.0), simplified(11, 21))
+    }
+
+    @Test
     fun simplifiedRouteFallsBackToDetailedHistoryWhenSemanticHistoryIsMissing() = runBlocking {
         repository.import(
             JOURNAL_ID,

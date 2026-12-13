@@ -64,12 +64,17 @@ object JournalRouteFusion {
         semanticPaths: List<SemanticRoutePath>,
         detailedPoints: List<GeoPoint>,
         discontinuity: Duration = DEFAULT_DISCONTINUITY,
+        preferSemantic: Boolean = false,
     ): List<RouteSpan> {
         require(!discontinuity.isNegative && !discontinuity.isZero)
         val normalizedPaths = semanticPaths.mapNotNull { path ->
             normalize(path.points).takeIf { it.isNotEmpty() }?.let { path.copy(points = it) }
         }
-        val detailedIslands = splitDetailedIslands(resolveDetailedConflicts(detailedPoints), discontinuity)
+        val detailedIslands = splitDetailedIslands(
+            resolveDetailedConflicts(detailedPoints),
+            discontinuity,
+            if (preferSemantic) normalizedPaths.sortedBy { it.points.first().instant } else emptyList(),
+        )
         if (normalizedPaths.isEmpty()) return detailedOnlySpans(detailedIslands)
 
         val semanticNodeCount = normalizedPaths.size
@@ -175,12 +180,23 @@ object JournalRouteFusion {
     private fun splitDetailedIslands(
         points: List<GeoPoint>,
         discontinuity: Duration,
+        preferredPaths: List<SemanticRoutePath>,
     ): List<DetailedIsland> {
         if (points.isEmpty()) return emptyList()
         val islands = mutableListOf<MutableList<GeoPoint>>()
+        // Split even when a short summary lies entirely between two GPS readings.
+        // Otherwise a single detailed island would suppress that summary during fusion.
+        var nextPath = 0
+        var coveredThrough = Instant.MIN
         points.forEach { point ->
+            while (nextPath < preferredPaths.size && preferredPaths[nextPath].points.first().instant <= point.instant) {
+                coveredThrough = maxOf(coveredThrough, preferredPaths[nextPath++].points.last().instant)
+            }
+            if (point.instant <= coveredThrough) return@forEach
             val current = islands.lastOrNull()
-            if (current == null || Duration.between(current.last().instant, point.instant) > discontinuity) {
+            if (current == null || current.last().instant <= coveredThrough ||
+                Duration.between(current.last().instant, point.instant) > discontinuity
+            ) {
                 islands += mutableListOf(point)
             } else {
                 current += point

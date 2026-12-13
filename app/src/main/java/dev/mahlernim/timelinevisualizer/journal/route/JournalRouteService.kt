@@ -314,7 +314,8 @@ class JournalRouteService(
         val spans = fuseAcrossFiles(
             boundaries = boundaries,
             semanticPaths = semanticPaths,
-            detailedPoints = if (routeDetail == RouteDetail.DETAILED || semanticPaths.isEmpty()) detailed else emptyList(),
+            detailedPoints = detailed,
+            preferSemantic = routeDetail == RouteDetail.SIMPLIFIED,
             discontinuity = discontinuity,
         )
         val flattened = spans.asSequence()
@@ -349,14 +350,17 @@ class JournalRouteService(
         boundaries: List<Long>,
         semanticPaths: List<SemanticRoutePath>,
         detailedPoints: List<GeoPoint>,
+        preferSemantic: Boolean,
         discontinuity: Duration,
     ): List<RouteSpan> {
-        if (boundaries.isEmpty()) return JournalRouteFusion.fuseSemanticPaths(semanticPaths, detailedPoints, discontinuity)
+        if (boundaries.isEmpty()) return JournalRouteFusion.fuseSemanticPaths(semanticPaths, detailedPoints, discontinuity, preferSemantic)
         val paths = semanticPaths.groupBy { filePeriod(boundaries, it.start) }
         val detail = detailedPoints.groupBy { filePeriod(boundaries, it.instant) }
         return buildList {
             for (key in (paths.keys + detail.keys).sorted()) {
-                val spans = JournalRouteFusion.fuseSemanticPaths(paths[key].orEmpty(), detail[key].orEmpty(), discontinuity)
+                val spans = JournalRouteFusion.fuseSemanticPaths(
+                    paths[key].orEmpty(), detail[key].orEmpty(), discontinuity, preferSemantic,
+                )
                 if (spans.isEmpty()) continue
                 if (isNotEmpty()) add(RouteSpan(last().end, spans.first().start, RouteSource.GAP, emptyList()))
                 addAll(spans)
