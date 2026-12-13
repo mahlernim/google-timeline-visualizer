@@ -1843,6 +1843,7 @@ class MainActivity : AppCompatActivity() {
         journalImportIsInitial = null
         setTimelineLoading(true, R.string.opening_timeline)
         importJob = lifecycleScope.launch {
+            var saved = false
             try {
                 val sourceSize = timelineFileSize(uri)
                 showJournalImportStage(R.string.reading_timeline, bytesRead = 0L, totalBytes = sourceSize)
@@ -1931,14 +1932,17 @@ class MainActivity : AppCompatActivity() {
                         else -> journalRepository.import(journal.id, classified, progress)
                     }
                 }
+                saved = result is JournalImportResult.Committed
                 showJournalImportStage(R.string.journal_import_updating)
                 refreshJournalAfterImport(journal.id, result)
                 showJournalImportResult(result, previousJournal = existing?.takeIf { it.id == journal.id })
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Throwable) {
-                Log.e(TAG, "Travel Journal import failed", error)
-                Snackbar.make(binding.root, R.string.journal_import_failed_preserved, Snackbar.LENGTH_LONG).show()
+                Log.e(TAG, if (saved) "Travel Journal refresh failed" else "Travel Journal import failed", error)
+                val message = if (saved) R.string.journal_import_saved_refresh_failed
+                    else R.string.journal_import_failed_preserved
+                Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
             } finally {
                 setTimelineLoading(false)
                 journalImportIsInitial = null

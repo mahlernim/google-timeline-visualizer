@@ -544,6 +544,7 @@
     <plurals name="journal_import_added"><item quantity="other">여행 기록에 상세 위치 %d개가 추가되었습니다.</item></plurals>
     <string name="journal_import_added_timeline">사용 가능한 타임라인 기록이 여행 기록에 추가되었습니다.</string>
     <string name="journal_import_duplicate">이 타임라인 파일은 이미 여행 기록에 있습니다. 변경된 내용이 없습니다.</string>
+    <string name="journal_import_saved_refresh_failed">타임라인은 저장되었지만 앱에서 변경 사항을 모두 반영하지 못했습니다. 앱을 다시 열어 확인해 주세요.</string>
     <string name="journal_import_failed_preserved">이 타임라인 파일을 추가할 수 없습니다. 저장된 여행 기록은 변경되지 않았습니다.</string>
     <string name="journal_import_checking">여행 기록 확인 중</string>
     <string name="journal_import_saving">새로운 상세 정보 저장 중</string>
