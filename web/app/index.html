@@ -8,6 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="description" data-i18n-attr="content:appDescription" content="Create a travel animation privately from a Google Maps Timeline export." />
     <meta name="google-adsense-account" content="ca-pub-4628399954212784" />
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4628399954212784" crossorigin="anonymous"></script>
     <link rel="canonical" href="https://ahn-lab.org/google-timeline-visualizer/app/" />
     <meta property="og:title" content="The original Timeline Visualizer" />
     <meta property="og:description" content="Create a private journey video from your Google Maps Timeline." />
@@ -27,6 +28,7 @@
     <title data-i18n="appName">Timeline Visualizer</title>
   </head>
   <body>
+    <div class="app-layout">
     <main class="shell">
       <header class="app-header">
         <a class="brand" href="../">Timeline Visualizer</a>
@@ -249,15 +251,28 @@
         <button id="cancel-button" class="secondary" type="button" data-flow="cancel" hidden>Cancel</button>
       </div>
       </form>
-      <footer>
+    </main>
+    <aside class="ad-rail" aria-label="Advertisement">
+      <div class="ad-rail-card">
+        <p class="ad-label">Advertisement</p>
+        <ins class="adsbygoogle"
+             style="display:block"
+             data-ad-client="ca-pub-4628399954212784"
+             data-ad-slot="4483519845"
+             data-ad-format="auto"
+             data-full-width-responsive="true"></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      </div>
+    </aside>
+    <footer class="app-footer">
         <a href="https://carto.com/" target="_blank" rel="noopener noreferrer"><img src="../carto-logo.svg" alt="CARTO" width="82" height="32"></a>
         <p data-i18n="footerNoAccount">No account, location permission, or Timeline upload is required.</p>
         <p data-i18n="footerMapAttribution">Map data © OpenStreetMap contributors and © CARTO.</p>
         <p class="original-credit" data-flow="originalCredit">The original Timeline Visualizer by mahlerlab</p>
         <nav class="footer-links"><a href="https://github.com/mahlernim/google-timeline-visualizer/discussions" target="_blank" rel="noopener noreferrer" data-flow="feedback">Feedback &amp; suggestions</a><a href="https://github.com/mahlernim/google-timeline-visualizer">GitHub</a></nav>
         <p><a href="../third-party-notices.txt" data-i18n="footerThirdPartyNotices">Third-party notices</a></p>
-      </footer>
-    </main>
+    </footer>
+    </div>
     <dialog id="raw-only-dialog" aria-labelledby="raw-only-heading">
       <form method="dialog" class="dialog-card">
         <h2 id="raw-only-heading" data-i18n="rawOnlyDialogTitle">Only raw location data found</h2>
