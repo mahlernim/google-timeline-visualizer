@@ -1,6 +1,6 @@
 # Timeline Visualizer web app privacy
 
-**Effective date:** October 5, 2026
+**Effective date:** December 20, 2026
 
 **Developer:** MahlerLab
 
@@ -49,26 +49,27 @@ this information under its privacy notice and data-processing agreement.
 
 ## Advertising status and consent
 
-Production advertising is not currently active in the web app. The page does not
-load an AdSense advertising script or request an advertisement.
+The web landing page and web app display manual Google AdSense advertisements in
+clearly labeled advertisement slots. Auto ads are not enabled.
 
-The site is prepared for a possible future AdSense release. Before advertising is
-enabled, the site will use a Google-certified consent management platform where
-required. The consent message will explain advertising cookies or local storage,
-personalized and non-personalized advertising choices, and how to withdraw or
-change a choice. Declining advertising consent will not prevent use of the video
-creation workflow.
+The site uses a Google-certified consent management platform (CMP) where
+required, including for visitors in the EEA, UK, and Switzerland. The consent
+message explains advertising cookies or local storage, personalized and
+non-personalized advertising choices, and how to withdraw or change a choice.
+Declining advertising consent does not prevent use of the video creation
+workflow.
 
-If advertising is enabled, Google and its advertising partners may receive normal
-web request information such as an IP address, user agent, page URL, and consent
-signals. They may use cookies or local storage for advertising, frequency limits,
-fraud prevention, and measurement according to the user's consent and applicable
-law. The application will not add Timeline file contents, route coordinates,
-selected dates, titles, video frames, or generated media to advertising requests.
+When advertising is served, Google and its advertising partners may receive
+normal web request information such as an IP address, user agent, page URL, and
+consent signals. They may use cookies or local storage for advertising,
+frequency limits, fraud prevention, and measurement according to the user's
+consent and applicable law. The application never adds Timeline file contents,
+route coordinates, selected dates, titles, video frames, or generated media to
+advertising requests.
 
 Users can review or change personalized advertising choices through
-[Google's My Ad Center](https://myadcenter.google.com/) and, after advertising is
-enabled, through the consent controls displayed on the site.
+[Google's My Ad Center](https://myadcenter.google.com/) and through the consent
+controls displayed on the site.
 
 ## Browser storage
 
