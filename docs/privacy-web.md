@@ -1,6 +1,6 @@
 # Timeline Visualizer web app privacy
 
-**Effective date:** December 20, 2026
+**Effective date:** December 21, 2026
 
 **Developer:** MahlerLab
 
@@ -24,9 +24,14 @@ The public site is hosted with GitHub Pages and served through Cloudflare. Norma
 web requests expose standard network information such as the IP address, user
 agent, requested page, and request timing to those hosting providers.
 
-The hosted site uses Cloudflare Web Analytics to measure aggregate site traffic.
-Timeline file contents, route coordinates, selected dates, titles, video frames,
-and generated media are not added to analytics events by the application.
+The hosted site uses Cloudflare Web Analytics and Google Analytics 4 to measure
+aggregate site traffic. Google Analytics 4 is configured with Google Signals and
+ad personalization signals disabled, a dedicated cookie prefix (`tlv`), and
+query strings stripped from reported page URLs and referrers. Timeline file
+contents, route coordinates, selected dates, titles, video frames, and generated
+media are never sent to analytics. You can opt out by restricting cookies in
+your browser settings or using the
+[Google Analytics Opt-out Browser Add-on](https://tools.google.com/dlpage/gaoptout).
 
 ## Map requests
 
