@@ -6,6 +6,37 @@
   <meta name="theme-color" content="#fff7fa">
   <meta name="description" content="Turn your Google Maps Timeline into a private journey video. Try the lightweight web preview or use the Android app.">
   <meta name="google-adsense-account" content="ca-pub-4628399954212784">
+  <script>
+    (function () {
+      if (location.hostname === "localhost" || location.hostname === "127.0.0.1") return;
+      function cleanUrl(value) {
+        if (!value) return "";
+        try {
+          var url = new URL(value, location.origin);
+          return url.origin + url.pathname;
+        } catch (error) {
+          return "";
+        }
+      }
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { window.dataLayer.push(arguments); }
+      window.gtag = gtag;
+      gtag("js", new Date());
+      gtag("config", "G-TWMTXZ388P", {
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+        cookie_domain: location.hostname,
+        cookie_prefix: "tlv",
+        cookie_flags: "SameSite=Lax;Secure",
+        page_location: cleanUrl(location.href),
+        page_referrer: cleanUrl(document.referrer)
+      });
+      var script = document.createElement("script");
+      script.async = true;
+      script.src = "https://www.googletagmanager.com/gtag/js?id=G-TWMTXZ388P";
+      document.head.appendChild(script);
+    })();
+  </script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4628399954212784" crossorigin="anonymous"></script>
   <link rel="canonical" href="https://ahn-lab.org/google-timeline-visualizer/">
   <meta property="og:title" content="The original Timeline Visualizer">
