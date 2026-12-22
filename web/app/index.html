@@ -89,8 +89,9 @@
       <form id="settings-form" autocomplete="off">
       <section id="step-import" class="card" data-panel="0">
         <h2 tabindex="-1" data-i18n="fileCardTitle">Timeline file</h2>
+        <p id="in-app-banner" class="in-app-banner" role="status" hidden data-i18n="inAppBrowserHint">For reliable file selection and MP4 saving, open this page in Safari.</p>
         <p data-i18n="fileCardIntro">Choose your exported Timeline file. The file stays on this device, and only map resources are requested from the map provider.</p>
-        <details class="help-panel">
+        <details id="export-help" class="help-panel">
           <summary data-flow="exportHelpTitle">How to get your Timeline file</summary>
           <div class="help-platforms" role="group" aria-labelledby="export-help-label">
             <span id="export-help-label" class="sr-only" data-flow="exportHelpTitle">How to get your Timeline file</span>
@@ -116,7 +117,7 @@
           </ol>
             <a id="google-guide-ios" href="https://support.google.com/maps/answer/6258979?co=GENIE.Platform%3DiOS" target="_blank" rel="noopener noreferrer" data-flow="googleGuide">Google’s export guide</a>
           </div>
-          <p data-flow="exportFileHint">Choose the exported JSON file below. On a computer, first transfer it from your phone.</p>
+          <p id="export-file-hint" data-flow="exportFileHint">Choose the exported JSON file below. On a computer, first transfer it from your phone.</p>
         </details>
         <div class="source-actions">
           <label id="file-picker" class="file-button">
@@ -173,6 +174,13 @@
             <option value="landscape" data-i18n="aspectLandscape">Landscape</option>
           </select>
         </label>
+        <label id="simple-quality-field"><span data-i18n="qualityLabel">Video quality</span>
+          <select id="quality-simple" aria-describedby="format-warning">
+            <option value="480" data-i18n="qualityLight">480p · 15 fps (Light)</option>
+            <option value="720" data-i18n="qualityHd">720p · 30 fps (HD)</option>
+            <option value="1080" data-i18n="qualityFullHd">1080p · 30 fps (Full HD)</option>
+          </select>
+        </label>
         <label id="simple-duration-field"><span data-i18n="durationLabel">Duration</span>
           <select id="duration-simple">
             <option value="15" data-i18n="durationSeconds" data-i18n-count="15" selected>15 seconds</option>
@@ -225,7 +233,7 @@
         </label>
         <label>
           <span data-i18n="resolutionLabel">Resolution</span>
-          <select id="resolution" aria-describedby="format-warning"><option value="480">480p</option><option value="720">720p</option><option value="1024">1024p</option><option value="1920">1920p</option></select>
+          <select id="resolution" aria-describedby="format-warning"><option value="480">480p</option><option value="720">720p</option><option value="1024">1024p</option><option value="1080">1080p</option><option value="1920">1920p</option></select>
           <span class="field-help" data-flow="resolutionHelp">Resolution is the short edge. Larger formats take longer and produce larger files.</span>
         </label>
         <label>
@@ -273,6 +281,7 @@
           <button id="share-button" type="button" data-i18n="shareButton">Share video</button>
           <a id="download-link" class="button secondary" download="timeline-journey.mp4" data-i18n="downloadButton">Download MP4</a>
         </div>
+        <p id="homescreen-hint" class="status" hidden data-i18n="addToHomeScreenHint">To keep this app on your iPhone, use Safari’s Share menu and choose Add to Home Screen.</p>
       </section>
       <div id="workflow-status-slot"><div id="workflow-status" class="workflow-status" role="status" aria-live="polite">
         <p id="progress-label"></p><progress id="export-progress" aria-labelledby="progress-label" value="0" max="1" hidden></progress>

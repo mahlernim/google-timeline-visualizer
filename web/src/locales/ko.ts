@@ -194,4 +194,13 @@ export const ko: Strings = {
   hintSelectWiderPeriod: '서로 다른 위치가 두 곳 이상 포함된 기간을 선택하세요.',
   warnFormatLockedExporting: '동영상을 만드는 중에는 동영상 형식을 변경할 수 없습니다.',
   warnFormatLockedPreparing: '지도를 준비하는 중에는 동영상 형식을 변경할 수 없습니다.',
+
+  inAppBrowserHint: '안정적인 파일 선택과 MP4 저장을 위해 Safari에서 이 페이지를 열어 주세요.',
+  exportFileHintIos: '아래에서 파일 앱에 저장한 JSON 파일을 선택하세요.',
+  qualityLabel: '영상 화질',
+  qualityLight: '480p · 15 fps (가볍게)',
+  qualityHd: '720p · 30 fps (HD)',
+  qualityFullHd: '1080p · 30 fps (Full HD)',
+  rangeTooLargeIos: '선택한 데이터가 브라우저에서 처리하기에 너무 큽니다. 날짜 범위를 줄여 다시 시도하세요.',
+  errorNoEncoderIos: '이 브라우저에서는 MP4 동영상을 만들 수 없습니다. H.264를 지원하는 최신 Safari에서 열어 주세요.',
 };

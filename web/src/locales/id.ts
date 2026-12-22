@@ -152,4 +152,13 @@ export const id: Strings = {
   hintSelectWiderPeriod: 'Pilih periode dengan setidaknya dua lokasi berbeda.',
   warnFormatLockedExporting: 'Format video tidak dapat diubah saat video dibuat.',
   warnFormatLockedPreparing: 'Format video tidak dapat diubah saat peta disiapkan.',
+
+  inAppBrowserHint: 'Agar pemilihan file dan penyimpanan MP4 berjalan lancar, buka halaman ini di Safari.',
+  exportFileHintIos: 'Pilih file JSON hasil ekspor dari aplikasi File di bawah ini.',
+  qualityLabel: 'Kualitas video',
+  qualityLight: '480p · 15 fps (Ringan)',
+  qualityHd: '720p · 30 fps (HD)',
+  qualityFullHd: '1080p · 30 fps (Full HD)',
+  rangeTooLargeIos: 'Pilihan ini terlalu besar untuk browser. Pilih rentang tanggal yang lebih singkat lalu coba lagi.',
+  errorNoEncoderIos: 'Browser ini tidak dapat membuat video MP4. Buka halaman ini di Safari terbaru yang mendukung H.264.',
   };

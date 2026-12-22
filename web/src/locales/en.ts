@@ -200,4 +200,13 @@ export const en: Strings = {
   hintSelectWiderPeriod: 'Select a period containing at least two different locations.',
   warnFormatLockedExporting: 'Video format cannot change while a video is being created.',
   warnFormatLockedPreparing: 'Video format cannot change while the map is being prepared.',
+
+  inAppBrowserHint: 'For reliable file selection and MP4 saving, open this page in Safari.',
+  exportFileHintIos: 'Choose the exported JSON file from the Files app below.',
+  qualityLabel: 'Video quality',
+  qualityLight: '480p · 15 fps (Light)',
+  qualityHd: '720p · 30 fps (HD)',
+  qualityFullHd: '1080p · 30 fps (Full HD)',
+  rangeTooLargeIos: 'This selection is too large for the browser. Choose a shorter date range and try again.',
+  errorNoEncoderIos: 'This browser cannot create MP4 video. Open this page in an up-to-date Safari browser with H.264 support.',
 };

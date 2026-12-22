@@ -21,13 +21,20 @@ figcaption{font-size:12px;color:#806b74;margin:12px 3px 0}
 #share-status{font-size:12px;color:#806b74;margin:6px 0 0}
 #share-url{width:100%;margin-top:6px;padding:7px;border:1px solid #dbc7d1;border-radius:6px}
 .android-options{border-top:1px solid #ecdfe5;padding-top:18px}
-.android-options h2{font-size:13px;font-weight:650;color:#806b74;margin:0 0 9px}
+#android-disclosure{margin-top:0}
+#android-disclosure>summary{font-size:13px;font-weight:650;color:#806b74;cursor:pointer;list-style:none}
+#android-disclosure>summary::-webkit-details-marker{display:none}
+#android-disclosure[open]>summary{margin-bottom:9px}
+[data-platform=ios] #android-disclosure>summary{display:inline-flex;align-items:center;gap:6px;padding:6px 0;font-size:13px;color:#806b74;text-decoration:underline;text-underline-offset:3px}
+[data-platform=ios] #android-disclosure>summary::after{content:'▸';font-size:11px;display:inline-block;transition:transform .15s ease}
+[data-platform=ios] #android-disclosure[open]>summary::after{transform:rotate(90deg)}
+.ios-highlight{margin:10px 0 0;padding:10px 12px;border:1px solid #ebd4de;border-radius:12px;background:#fff;color:#4f3a43;font-size:13px;max-width:430px}
 .android-links{display:flex;flex-wrap:wrap;gap:8px 17px;font-size:14px;font-weight:550}
-.android-options details{margin-top:8px;color:#806b74;font-size:12px}
-.android-options details summary{cursor:pointer}.android-options details p{font-size:12px}
+.android-options details details{margin-top:8px;color:#806b74;font-size:12px}
+.android-options details details summary{cursor:pointer}.android-options details details p{font-size:12px}
 .recommended{display:none}
 [data-platform=android] .android-options{border-top:0;padding-top:0}
-[data-platform=android] .android-options h2{display:none}
+[data-platform=android] #android-disclosure>summary{display:none}
 [data-platform=android] .recommended{display:block;margin:0 0 10px;font-size:12px}
 [data-platform=android] .android-links a{border:1px solid #dbc7d1;border-radius:9px;text-decoration:none;padding:9px 12px;background:#fff}
 [data-platform=android] .open-web{background:#ffe1ed;color:#8c003b;border:1px solid #bd4c7c;padding:11px 16px;font-size:14px}

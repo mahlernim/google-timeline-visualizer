@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { validateWebSettings } from './web-settings';
+import {
+  defaultSimpleQuality,
+  formatSimpleModeSummary,
+  resolveSimpleQuality,
+  validateWebSettings,
+} from './web-settings';
 import { buildVideoFormat, estimatedOutputBytes, MAX_OUTPUT_BYTES } from './video-format';
 
 describe('web preset validation', () => {
-  it('supports the requested intermediate sizes and rejects values outside the menus', () => {
-    for (const size of [480, 720, 1024, 1920]) for (const fps of [15, 30, 60]) {
+  it('supports standard 1080p alongside existing sizes and rejects values outside the menus', () => {
+    for (const size of [480, 720, 1024, 1080, 1920]) for (const fps of [15, 30, 60]) {
       for (const seconds of [15, 20, 30, 45, 60]) expect(validateWebSettings(size, fps, seconds)).toBe(true);
       for (const aspect of ['square', 'landscape', 'portrait'] as const) {
         const format = buildVideoFormat(aspect, size, fps);
@@ -13,12 +18,29 @@ describe('web preset validation', () => {
         expect(format.height % 2).toBe(0);
       }
     }
-    expect(validateWebSettings(1080, 30, 15)).toBe(false);
+    expect(validateWebSettings(900, 30, 15)).toBe(false);
     expect(validateWebSettings(480, 120, 15)).toBe(false);
     expect(validateWebSettings(480, 15, 300)).toBe(false);
     expect(validateWebSettings(NaN, 15, 15)).toBe(false);
   });
-  it('keeps the output limit active for expensive presets', () => {
+
+  it('defaults iOS to 720p at 30 fps and non-iOS to 480p at 15 fps', () => {
+    expect(defaultSimpleQuality(true)).toBe('720');
+    expect(defaultSimpleQuality(false)).toBe('480');
+
+    expect(resolveSimpleQuality('480')).toEqual({ preset: '480', resolution: 480, frameRate: 15 });
+    expect(resolveSimpleQuality('720')).toEqual({ preset: '720', resolution: 720, frameRate: 30 });
+    expect(resolveSimpleQuality('1080')).toEqual({ preset: '1080', resolution: 1080, frameRate: 30 });
+    expect(resolveSimpleQuality('invalid')).toEqual({ preset: '480', resolution: 480, frameRate: 15 });
+
+    expect(formatSimpleModeSummary('Quick settings', resolveSimpleQuality('720'))).toBe('Quick settings · 720p · 30 fps');
+  });
+
+  it('keeps common HD and Full HD presets within the output limit while guarding expensive ones', () => {
+    expect(estimatedOutputBytes(buildVideoFormat('square', 720, 30), 15)).toBeLessThan(MAX_OUTPUT_BYTES);
+    expect(estimatedOutputBytes(buildVideoFormat('portrait', 720, 30), 30)).toBeLessThan(MAX_OUTPUT_BYTES);
+    expect(estimatedOutputBytes(buildVideoFormat('portrait', 1080, 30), 15)).toBeLessThan(MAX_OUTPUT_BYTES);
+    expect(estimatedOutputBytes(buildVideoFormat('portrait', 1080, 30), 30)).toBeLessThan(MAX_OUTPUT_BYTES);
     expect(estimatedOutputBytes(buildVideoFormat('portrait', 1920, 60), 60)).toBeGreaterThan(MAX_OUTPUT_BYTES);
     expect(estimatedOutputBytes(buildVideoFormat('square', 480, 15), 15)).toBeLessThan(MAX_OUTPUT_BYTES);
   });

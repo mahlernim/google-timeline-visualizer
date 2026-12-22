@@ -2,7 +2,7 @@ import './landing.css';
 import { activeLocale, readLanguagePreference, writeLanguagePreference, isLanguagePreference } from './language';
 import { populateLanguageSelect } from './language-select';
 import { applyFlowStrings, flowText } from './flow-i18n';
-import { preferAndroid, mayAutoplay, platformLayout, isInAppBrowser, isStandaloneDisplay } from './device';
+import { mayAutoplay, platformLayout, landingPresentation, isInAppBrowser, isStandaloneDisplay } from './device';
 import { trackEvent } from './analytics';
 import type { LandingCta } from './analytics';
 import { shareApp, SHARE_URL } from './share-app';
@@ -17,6 +17,9 @@ const choices = document.getElementById('choices')!;
 const shareButton = document.getElementById('share-app') as HTMLButtonElement;
 const shareStatus = document.getElementById('share-status')!;
 const shareUrl = document.getElementById('share-url') as HTMLInputElement;
+const androidDisclosure = document.getElementById('android-disclosure') as HTMLDetailsElement;
+const iosHighlight = document.getElementById('ios-highlight')!;
+const webHint = document.getElementById('web-hint')!;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } }).connection;
 let preference = readLanguagePreference();
@@ -60,12 +63,15 @@ shareButton.addEventListener('click', async () => {
     shareButton.disabled = false;
   }
 });
-text();
-const androidFirst = preferAndroid(navigator.userAgent, navigator.maxTouchPoints);
 const layout = platformLayout(navigator.userAgent, navigator.maxTouchPoints);
+const presentation = landingPresentation(layout);
 const inApp = isInAppBrowser(navigator.userAgent, isStandaloneDisplay());
-document.documentElement.dataset.platform = androidFirst ? 'android' : 'web';
-if (androidFirst) choices.replaceChildren(android, web); else choices.replaceChildren(web, android);
+document.documentElement.dataset.platform = presentation.datasetPlatform;
+if (presentation.androidFirst) choices.replaceChildren(android, web); else choices.replaceChildren(web, android);
+androidDisclosure.open = presentation.androidDisclosureOpen;
+iosHighlight.hidden = !presentation.showIosHighlight;
+webHint.dataset.flow = presentation.webHintKey;
+text();
 trackEvent('landing_view', { platform_layout: layout, is_in_app_browser: inApp });
 function bindCta(selector: string, cta: LandingCta): void {
   document.querySelector(selector)?.addEventListener('click', () => {

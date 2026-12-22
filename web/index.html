@@ -70,7 +70,8 @@
       <div id="choices" class="choices">
         <div id="web-option" class="web-option">
           <a class="open-web" href="/google-timeline-visualizer/app/"><span data-flow="openWeb">Open web app</span><span aria-hidden="true">→</span></a>
-          <p data-flow="webHint">A lightweight preview for your browser. No installation needed.</p>
+          <p id="web-hint" data-flow="webHint">A lightweight preview for your browser. No installation needed.</p>
+          <p id="ios-highlight" class="ios-highlight" hidden data-flow="iosHighlight">Create HD 720p or 1080p videos on iPhone and iPad. Your Timeline stays on your device.</p>
           <div class="share-app-control">
             <button id="share-app" type="button">Share app</button>
             <p id="share-status" role="status"></p>
@@ -78,14 +79,16 @@
           </div>
         </div>
         <section id="android-options" class="android-options" aria-label="Android">
-          <h2 data-flow="androidTitle">Also on Android</h2>
-          <p class="recommended" data-flow="recommended">Recommended on Android for better performance</p>
-          <div class="android-links">
-            <a href="https://play.google.com/store/apps/details?id=dev.mahlernim.timelinevisualizer" data-flow="playTesting">Get it on Google Play</a>
-            <a id="apk-link" href="__APK_URL__" data-flow="downloadApk">Download APK</a>
-          </div>
-          <details><summary data-flow="androidHelp">Want to join open testing? No invitation required.</summary>
-            <p><a href="https://play.google.com/apps/testing/dev.mahlernim.timelinevisualizer" data-flow="enrolled">Join Google Play open testing</a></p>
+          <details id="android-disclosure" open>
+            <summary data-flow="androidTitle">Also on Android</summary>
+            <p class="recommended" data-flow="recommended">Recommended on Android for better performance</p>
+            <div class="android-links">
+              <a href="https://play.google.com/store/apps/details?id=dev.mahlernim.timelinevisualizer" data-flow="playTesting">Get it on Google Play</a>
+              <a id="apk-link" href="__APK_URL__" data-flow="downloadApk">Download APK</a>
+            </div>
+            <details><summary data-flow="androidHelp">Want to join open testing? No invitation required.</summary>
+              <p><a href="https://play.google.com/apps/testing/dev.mahlernim.timelinevisualizer" data-flow="enrolled">Join Google Play open testing</a></p>
+            </details>
           </details>
         </section>
       </div>

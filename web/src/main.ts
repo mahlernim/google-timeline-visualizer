@@ -13,7 +13,16 @@ import type { TimelineScan, RangeRequest } from './import-types';
 import { AppError, VectorMapError } from './errors';
 import { cumulativeDistances } from './geo';
 import { populateLanguageSelect } from './language-select';
-import { DEFAULT_RAW_ACCURACY, validateWebSettings } from './web-settings';
+import {
+  DEFAULT_RAW_ACCURACY,
+  validateWebSettings,
+  defaultSimpleQuality,
+  resolveSimpleQuality,
+  isSimpleQualityPreset,
+  formatSimpleModeSummary,
+  selectNoEncoderKey,
+} from './web-settings';
+import { createBrowserExportWakeLock } from './wake-lock';
 import { frameAtElapsedSeconds } from './animation';
 import { isIosDevice, platformLayout, isInAppBrowser, isStandaloneDisplay } from './device';
 import {
@@ -48,6 +57,7 @@ const aspect = el<HTMLSelectElement>('aspect-ratio');
 const resolution = el<HTMLSelectElement>('resolution');
 const frameRate = el<HTMLSelectElement>('frame-rate');
 const duration = el<HTMLSelectElement>('duration');
+const simpleQuality = el<HTMLSelectElement>('quality-simple');
 const simpleDuration = el<HTMLSelectElement>('duration-simple');
 const title = el<HTMLInputElement>('video-title');
 const consent = el<HTMLInputElement>('map-consent');
@@ -97,7 +107,10 @@ const QUICK_PREVIEW_SECONDS = 8;
 const workflowStatus = el('workflow-status');
 const errorMessage = el('error-message');
 const layout = platformLayout(navigator.userAgent, navigator.maxTouchPoints);
-const inApp = isInAppBrowser(navigator.userAgent, isStandaloneDisplay());
+const ios = isIosDevice(navigator.userAgent, navigator.maxTouchPoints);
+const standalone = isStandaloneDisplay();
+const inApp = isInAppBrowser(navigator.userAgent, standalone);
+const helpPanel = el<HTMLDetailsElement>('export-help');
 const exportTracker = createExportAnalyticsTracker();
 let helpPlatform: 'android' | 'ios' = 'android';
 function currentMapStyle(): MapStyleValue {
@@ -126,8 +139,15 @@ function setHelpPlatform(ios: boolean): void {
 }
 el('help-android').addEventListener('click', () => setHelpPlatform(false));
 el('help-ios').addEventListener('click', () => setHelpPlatform(true));
-setHelpPlatform(isIosDevice(navigator.userAgent, navigator.maxTouchPoints));
-document.querySelector<HTMLDetailsElement>('.help-panel')?.addEventListener('toggle', (event) => {
+setHelpPlatform(ios);
+el('in-app-banner').hidden = !(ios && inApp);
+if (ios) {
+  const fileHint = el('export-file-hint');
+  fileHint.removeAttribute('data-flow');
+  fileHint.setAttribute('data-i18n', 'exportFileHintIos');
+}
+helpPanel.open = ios;
+helpPanel.addEventListener('toggle', (event) => {
   if ((event.currentTarget as HTMLDetailsElement).open) {
     trackEvent('export_help_open', { help_platform: helpPlatform });
   }
@@ -157,9 +177,14 @@ function resetSource(): void {
 }
 
 function currentDuration(): number { return Number(advanced.checked ? duration.value : simpleDuration.value); }
+function currentSimpleQuality() { return resolveSimpleQuality(simpleQuality.value); }
 function currentFormat() {
-  return buildVideoFormat(aspect.value as VideoAspectRatio, advanced.checked ? Number(resolution.value) : 480,
-    advanced.checked ? Number(frameRate.value) : 15);
+  const simple = currentSimpleQuality();
+  return buildVideoFormat(
+    aspect.value as VideoAspectRatio,
+    advanced.checked ? Number(resolution.value) : simple.resolution,
+    advanced.checked ? Number(frameRate.value) : simple.frameRate,
+  );
 }
 function currentCamera(): CameraMovement { return advanced.checked ? camera.value as CameraMovement : 'steady'; }
 function range(): RangeRequest {
@@ -207,6 +232,7 @@ function releaseResult(): void {
   resultVideo.load();
   resultVideo.hidden = true;
   resultActions.hidden = true;
+  el('homescreen-hint').hidden = true;
   download.removeAttribute('href');
   if (resultUrl) URL.revokeObjectURL(resultUrl);
   resultUrl = null;
@@ -223,7 +249,9 @@ function fail(error: unknown): void {
     'malformed-json': 'errorMalformedJson', 'legacy-format': 'errorLegacyFormat',
     'unsupported-format': 'errorUnsupportedFormat', 'no-usable-locations': 'errorNoUsableLocations',
   };
-  if (['rangeTooLarge', 'invalidDates', 'invalidSettings', 'importFailed', 'outputTooLarge'].includes(code)) {
+  if (code === 'rangeTooLarge' && ios) {
+    errorText = () => i18n.t('rangeTooLargeIos');
+  } else if (['rangeTooLarge', 'invalidDates', 'invalidSettings', 'importFailed', 'outputTooLarge'].includes(code)) {
     errorText = () => f(code as FlowKey);
   } else if (parseKeys[code]) errorText = () => i18n.t(parseKeys[code]);
   else if (error instanceof VectorMapError) errorText = () => f('vectorFailed');
@@ -268,8 +296,12 @@ function refresh(): void {
   share.hidden = !resultFile || typeof navigator.share !== 'function'
     || (typeof navigator.canShare === 'function' && !navigator.canShare({ files: [resultFile] }));
   el('advanced-fields').hidden = !advanced.checked;
-  el('mode-summary').textContent = advanced.checked ? f('advanced') : f('simpleHint');
+  el('mode-summary').textContent = advanced.checked
+    ? f('advanced')
+    : formatSimpleModeSummary(f('simpleHint'), currentSimpleQuality());
+  el('simple-quality-field').hidden = advanced.checked;
   el('simple-duration-field').hidden = advanced.checked;
+  el('homescreen-hint').hidden = !(ios && !standalone && resultFile !== null);
   el('month-range-fields').classList.toggle('hidden', exact.checked);
   el('exact-date-fields').classList.toggle('hidden', !exact.checked);
   el('raw-signals-row').classList.toggle('hidden', !scan?.hasRaw);
@@ -401,6 +433,7 @@ async function load(fileToRead: Blob, name: string): Promise<void> {
     if (raw.checked) advanced.checked = true;
     exact.checked = false;
     populateDates(true);
+    helpPanel.open = false;
     el('file-status').textContent = [name, scan.firstDate, scan.lastDate].join(' · ');
     if (raw.checked) {
       rawDialog.showModal();
@@ -415,7 +448,8 @@ function validSettings(): boolean {
   if (exact.checked) fields.push(startDate, endDate);
   if (advanced.checked) fields.push(duration, resolution, frameRate);
   for (const field of fields) if (!field.reportValidity()) return false;
-  if (!validateWebSettings(advanced.checked ? Number(resolution.value) : 480, advanced.checked ? Number(frameRate.value) : 15, currentDuration())) { fail(new ImportError('invalidSettings')); return false; }
+  const simple = currentSimpleQuality();
+  if (!validateWebSettings(advanced.checked ? Number(resolution.value) : simple.resolution, advanced.checked ? Number(frameRate.value) : simple.frameRate, currentDuration())) { fail(new ImportError('invalidSettings')); return false; }
   const selected = range();
   if (!selected.start || !selected.end || selected.start > selected.end) { fail(new ImportError('invalidDates')); return false; }
   return true;
@@ -472,7 +506,9 @@ next.addEventListener('click', async () => {
       }
       compatibilityText = () => statusKey === 'errorFormatUnsupported'
         ? i18n.t('errorFormatUnsupported', { width: format.width, height: format.height, fps: format.frameRate })
-        : i18n.t(statusKey);
+        : statusKey === 'errorNoEncoder'
+          ? i18n.t(selectNoEncoderKey(ios))
+          : i18n.t(statusKey);
       el('compatibility-status').textContent = compatibilityText();
       statusText = () => '';
     });
@@ -530,9 +566,9 @@ createButton.addEventListener('click', async () => {
     exportCanvas.width = format.width;
     exportCanvas.height = format.height;
     let journey: PreparedJourney | null = null;
-    let wakeLock: WakeLockSentinel | null = null;
+    const wakeLock = createBrowserExportWakeLock();
     try {
-      wakeLock = await navigator.wakeLock?.request('screen').catch(() => null) ?? null;
+      await wakeLock.acquire();
       signal.throwIfAborted();
       journey = await renderer.prepareJourney(points, format, currentCamera(), durationSeconds, signal, undefined, style);
       const blob = await videoEncoder.createJourneyMp4(exportCanvas, journey, {
@@ -558,7 +594,7 @@ createButton.addEventListener('click', async () => {
       renderer.releaseJourney(journey);
       exportCanvas.width = 1;
       exportCanvas.height = 1;
-      await wakeLock?.release().catch(() => undefined);
+      await wakeLock.release();
     }
   }, (error) => {
     exportTracker.fail(error);
@@ -594,9 +630,14 @@ form.addEventListener('input', () => {
   refresh();
 });
 advanced.addEventListener('change', () => {
-  if (advanced.checked) duration.value = simpleDuration.value;
-  else {
+  if (advanced.checked) {
+    const simple = currentSimpleQuality();
+    duration.value = simpleDuration.value;
+    resolution.value = String(simple.resolution);
+    frameRate.value = String(simple.frameRate);
+  } else {
     simpleDuration.value = duration.value;
+    if (isSimpleQualityPreset(resolution.value)) simpleQuality.value = resolution.value;
     raw.checked = !scan?.hasSemantic && !!scan?.hasRaw;
   }
   populateDates();
@@ -637,9 +678,20 @@ download.addEventListener('click', () => {
 document.addEventListener('visibilitychange', () => { if (document.hidden && step === 2 && busy) stop('visibility_hidden'); });
 window.addEventListener('languagechange', localize);
 window.addEventListener('pagehide', () => { stop('pagehide'); releaseResult(); resetSource(); points = []; });
-window.addEventListener('pageshow', (event) => { if (event.persisted) { step = 0; form.reset(); unitSelect.value = unitPreference; advanced.checked = false; localize(); } });
-// Browsers may restore form values, including 4K settings. A fresh session always starts light.
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) {
+    step = 0;
+    form.reset();
+    simpleQuality.value = defaultSimpleQuality(ios);
+    unitSelect.value = unitPreference;
+    advanced.checked = false;
+    helpPanel.open = ios;
+    localize();
+  }
+});
+// Browsers may restore form values, including 4K settings. A fresh session starts with its platform default.
 form.reset();
+simpleQuality.value = defaultSimpleQuality(ios);
 advanced.checked = false;
 language.value = languagePreference;
 unitSelect.value = unitPreference;

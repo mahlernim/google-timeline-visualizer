@@ -234,6 +234,16 @@ export interface Strings {
   hintSelectWiderPeriod: string;
   warnFormatLockedExporting: string;
   warnFormatLockedPreparing: string;
+
+  // --- iOS-tailored experience and simple quality presets ---
+  inAppBrowserHint: string;
+  exportFileHintIos: string;
+  qualityLabel: string;
+  qualityLight: string;
+  qualityHd: string;
+  qualityFullHd: string;
+  rangeTooLargeIos: string;
+  errorNoEncoderIos: string;
 }
 
 export type StringKey = keyof Strings;

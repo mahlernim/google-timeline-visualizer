@@ -36,6 +36,42 @@ export function isInAppBrowser(userAgent: string, standalone = false): boolean {
   return false;
 }
 
+export interface LandingPresentation {
+  datasetPlatform: 'android' | 'ios' | 'web';
+  androidFirst: boolean;
+  androidDisclosureOpen: boolean;
+  showIosHighlight: boolean;
+  webHintKey: 'webHint' | 'iosWebHint';
+}
+
+export function landingPresentation(layout: PlatformLayout): LandingPresentation {
+  if (layout === 'android') {
+    return {
+      datasetPlatform: 'android',
+      androidFirst: true,
+      androidDisclosureOpen: true,
+      showIosHighlight: false,
+      webHintKey: 'webHint',
+    };
+  }
+  if (layout === 'ios') {
+    return {
+      datasetPlatform: 'ios',
+      androidFirst: false,
+      androidDisclosureOpen: false,
+      showIosHighlight: true,
+      webHintKey: 'iosWebHint',
+    };
+  }
+  return {
+    datasetPlatform: 'web',
+    androidFirst: false,
+    androidDisclosureOpen: true,
+    showIosHighlight: false,
+    webHintKey: 'webHint',
+  };
+}
+
 export function mayAutoplay(reducedMotion: boolean, saveData: boolean): boolean {
   return !reducedMotion && !saveData;
 }

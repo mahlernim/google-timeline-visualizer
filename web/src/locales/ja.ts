@@ -192,4 +192,13 @@ export const ja: Strings = {
   hintSelectWiderPeriod: '異なる位置情報が2件以上含まれる期間を選択してください。',
   warnFormatLockedExporting: '動画の作成中は動画形式を変更できません。',
   warnFormatLockedPreparing: '地図の準備中は動画形式を変更できません。',
+
+  inAppBrowserHint: 'ファイルの選択とMP4の保存を安定して行うため、Safariでこのページを開いてください。',
+  exportFileHintIos: '下で「ファイル」アプリに保存したJSONファイルを選んでください。',
+  qualityLabel: '画質',
+  qualityLight: '480p · 15 fps（軽量）',
+  qualityHd: '720p · 30 fps（HD）',
+  qualityFullHd: '1080p · 30 fps（フルHD）',
+  rangeTooLargeIos: '選択したデータはブラウザで処理するには大きすぎます。期間を短くして再試行してください。',
+  errorNoEncoderIos: 'このブラウザではMP4動画を作成できません。H.264対応の最新Safariで開いてください。',
 };
