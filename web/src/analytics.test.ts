@@ -1,0 +1,217 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  classifyExportError,
+  classifyImportError,
+  classifyPreviewError,
+  createExportAnalyticsTracker,
+  fileSizeBucket,
+  isAnalyticsHost,
+  outputSizeBucket,
+  sanitizeEventParams,
+  trackEvent,
+} from './analytics';
+import type { AnalyticsEmit, AnalyticsEventName, ExportFormatMeta } from './analytics';
+import { AppError, VectorMapError } from './errors';
+import { ImportError } from './import-types';
+
+const MIB = 1024 * 1024;
+
+const BASE_META: ExportFormatMeta = {
+  aspect_ratio: 'portrait',
+  resolution: 1080,
+  frame_rate: 30,
+  duration_seconds: 60,
+};
+
+const LOWER_META: ExportFormatMeta = {
+  aspect_ratio: 'square',
+  resolution: 480,
+  frame_rate: 15,
+  duration_seconds: 15,
+};
+
+describe('web funnel analytics', () => {
+  it('enables analytics only outside localhost hosts', () => {
+    expect(isAnalyticsHost('ahn-lab.org')).toBe(true);
+    expect(isAnalyticsHost('localhost')).toBe(false);
+    expect(isAnalyticsHost('127.0.0.1')).toBe(false);
+    expect(isAnalyticsHost('[::1]')).toBe(false);
+    expect(isAnalyticsHost('')).toBe(false);
+  });
+
+  it('no-ops safely on localhost, when gtag is missing, or when gtag throws', () => {
+    const gtag = vi.fn();
+    expect(trackEvent('export_download', {}, { hostname: 'localhost', gtag })).toBe(false);
+    expect(trackEvent('export_download', {}, { hostname: 'ahn-lab.org', gtag: undefined })).toBe(false);
+    expect(gtag).not.toHaveBeenCalled();
+
+    const throwing = vi.fn(() => { throw new Error('blocked'); });
+    expect(trackEvent('export_download', {}, { hostname: 'ahn-lab.org', gtag: throwing })).toBe(false);
+    expect(throwing).toHaveBeenCalledTimes(1);
+  });
+
+  it('strips unexpected or sensitive keys from event payloads', () => {
+    const unsafe = {
+      has_semantic: true,
+      has_raw: false,
+      file_size_bucket: '1-10mb',
+      fileName: 'MyTrip.json',
+      title: 'Home to Work',
+      coords: '37.5665,126.9780',
+      dates: '2026-01-01..2026-12-31',
+      message: 'raw error details',
+    } as unknown as Parameters<typeof sanitizeEventParams<'timeline_import_success'>>[1];
+
+    expect(sanitizeEventParams('timeline_import_success', unsafe)).toEqual({
+      has_semantic: true,
+      has_raw: false,
+      file_size_bucket: '1-10mb',
+    });
+
+    const gtag = vi.fn();
+    expect(trackEvent('timeline_import_success', unsafe, { hostname: 'ahn-lab.org', gtag })).toBe(true);
+    expect(gtag).toHaveBeenCalledWith('event', 'timeline_import_success', {
+      has_semantic: true,
+      has_raw: false,
+      file_size_bucket: '1-10mb',
+    });
+  });
+
+  it('buckets file and output sizes coarsely', () => {
+    expect(fileSizeBucket(500 * 1024)).toBe('<1mb');
+    expect(fileSizeBucket(MIB)).toBe('1-10mb');
+    expect(fileSizeBucket(10 * MIB)).toBe('10-50mb');
+    expect(fileSizeBucket(50 * MIB)).toBe('50-200mb');
+    expect(fileSizeBucket(200 * MIB)).toBe('200mb+');
+
+    expect(outputSizeBucket(4 * MIB)).toBe('<5mb');
+    expect(outputSizeBucket(5 * MIB)).toBe('5-16mb');
+    expect(outputSizeBucket(16 * MIB)).toBe('16-32mb');
+    expect(outputSizeBucket(32 * MIB)).toBe('32-64mb');
+    expect(outputSizeBucket(64 * MIB)).toBe('64mb+');
+  });
+
+  it('classifies errors strictly against allowlists', () => {
+    expect(classifyImportError(new ImportError('rangeTooLarge'))).toBe('rangeTooLarge');
+    expect(classifyImportError(new AppError('errorTooFewPoints', 'detail'))).toBe('errorTooFewPoints');
+    expect(classifyImportError(new Error('sensitive file path /Users/me/Timeline.json'))).toBe('unknown');
+
+    expect(classifyExportError(new Error('outputTooLarge'))).toBe('outputTooLarge');
+    expect(classifyExportError(new VectorMapError())).toBe('vectorFailed');
+    expect(classifyExportError(new AppError('errorNoEncoder', 'no encoder'))).toBe('errorNoEncoder');
+    expect(classifyExportError(new AppError('errorEncoderOutput', 'invalid mp4'))).toBe('errorEncoderOutput');
+    expect(classifyExportError(new AppError('errorCanvasUnavailable', 'no context'))).toBe('errorCanvasUnavailable');
+    expect(classifyExportError(new AppError('errorAspectRatio', 'aspect mismatch'))).toBe('errorAspectRatio');
+    expect(classifyExportError(new AppError('errorPreviewFailed', 'map failed'))).toBe('errorPreviewFailed');
+    expect(classifyExportError(new AppError('errorTooFewPoints', 'too few'))).toBe('errorTooFewPoints');
+    expect(classifyExportError(new Error('errorVideoFailed'))).toBe('unknown');
+    expect(classifyExportError(new Error('unexpected encoder stack trace'))).toBe('unknown');
+
+    expect(classifyPreviewError(new VectorMapError())).toBe('vectorFailed');
+    expect(classifyPreviewError(new AppError('errorCanvasUnavailable', 'no context'))).toBe('errorCanvasUnavailable');
+    expect(classifyPreviewError(new AppError('errorAspectRatio', 'aspect mismatch'))).toBe('errorAspectRatio');
+    expect(classifyPreviewError(new AppError('errorPreviewFailed', 'boom'))).toBe('errorPreviewFailed');
+    expect(classifyPreviewError(new AppError('errorTooFewPoints', 'too few'))).toBe('errorTooFewPoints');
+    expect(classifyPreviewError(new Error('raw error text'))).toBe('unknown');
+  });
+
+  it('preserves step on timeline_import_error and strips forbidden fields', () => {
+    const unsafe = {
+      error_code: 'rangeTooLarge',
+      step: 1,
+      fileName: 'Trip.json',
+      coords: '37.5,127.0',
+    } as unknown as Parameters<typeof sanitizeEventParams<'timeline_import_error'>>[1];
+
+    expect(sanitizeEventParams('timeline_import_error', unsafe)).toEqual({
+      error_code: 'rangeTooLarge',
+      step: 1,
+    });
+  });
+
+  it('records oversized block followed by lower-resolution retry without counting an export error', () => {
+    const events: Array<{ event: AnalyticsEventName; params: Record<string, unknown> }> = [];
+    const emit: AnalyticsEmit = (event, params) => {
+      events.push({ event, params: { ...params } });
+      return true;
+    };
+    const tracker = createExportAnalyticsTracker(emit);
+
+    tracker.blocked('outputTooLarge', BASE_META);
+    tracker.start({ ...LOWER_META, map_style: 'vector' });
+    tracker.complete(8 * MIB);
+
+    expect(events.filter((e) => e.event === 'export_blocked')).toHaveLength(1);
+    expect(events.filter((e) => e.event === 'export_start')).toHaveLength(1);
+    expect(events.filter((e) => e.event === 'export_complete')).toHaveLength(1);
+    expect(events.filter((e) => e.event === 'export_error')).toHaveLength(0);
+    expect(events[0].params.block_reason).toBe('outputTooLarge');
+    expect(events[2].params.output_size_bucket).toBe('5-16mb');
+  });
+
+  it('separates blocked encoder states from export_start and export_error', () => {
+    const events: Array<{ event: AnalyticsEventName; params: Record<string, unknown> }> = [];
+    const tracker = createExportAnalyticsTracker((event, params) => {
+      events.push({ event, params: { ...params } });
+      return true;
+    });
+
+    tracker.blocked('errorNoEncoder', LOWER_META);
+    tracker.blocked('errorFormatUnsupported', BASE_META);
+
+    expect(events.map((e) => e.event)).toEqual(['export_blocked', 'export_blocked']);
+    expect(events.map((e) => e.params.block_reason)).toEqual(['errorNoEncoder', 'errorFormatUnsupported']);
+  });
+
+  it('distinguishes cancel reasons and omits export_cancel on pagehide', () => {
+    const events: Array<{ event: AnalyticsEventName; params: Record<string, unknown> }> = [];
+    const tracker = createExportAnalyticsTracker((event, params) => {
+      events.push({ event, params: { ...params } });
+      return true;
+    });
+
+    for (const reason of ['cancel_button', 'back', 'step_nav', 'map_style_change', 'new_file'] as const) {
+      tracker.start({ ...LOWER_META, map_style: 'vector' });
+      tracker.stop(reason);
+    }
+
+    const cancels = events.filter((e) => e.event === 'export_cancel');
+    expect(cancels.map((e) => e.params.cancel_reason)).toEqual([
+      'cancel_button',
+      'back',
+      'step_nav',
+      'map_style_change',
+      'new_file',
+    ]);
+
+    events.length = 0;
+    tracker.start({ ...LOWER_META, map_style: 'raster' });
+    tracker.stop('pagehide');
+    expect(events.map((e) => e.event)).toEqual(['export_start']);
+  });
+
+  it('settles each export attempt at most once', () => {
+    const events: AnalyticsEventName[] = [];
+    const tracker = createExportAnalyticsTracker((event) => {
+      events.push(event);
+      return true;
+    });
+
+    tracker.start({ ...LOWER_META, map_style: 'vector' });
+    tracker.complete(10 * MIB);
+    tracker.stop('back');
+    tracker.stop('pagehide');
+    tracker.fail(new Error('late error'));
+
+    expect(events).toEqual(['export_start', 'export_complete']);
+  });
+
+  it('documents workflow events accurately in docs/privacy-web.md', () => {
+    const privacy = readFileSync(new URL('../../docs/privacy-web.md', import.meta.url), 'utf8').replace(/\s+/g, ' ');
+    expect(privacy).toContain('**Effective date:** December 22, 2026');
+    expect(privacy).toContain('workflow events that contain no Timeline data');
+    expect(privacy).toContain('random browser identifier stored in the `tlv` cookie');
+    expect(privacy).not.toMatch(/anonymous\s+(workflow|analytics|events)/i);
+  });
+});
