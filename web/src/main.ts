@@ -1,12 +1,12 @@
 import './style.css';
 import './workflow.css';
-import { createI18n, activeLocale, formattingLocale, readLanguagePreference, writeLanguagePreference, isLanguagePreference } from './i18n';
+import { createI18n, activeLocale, formattingLocale, googleExportGuideUrl, readLanguagePreference, writeLanguagePreference, isLanguagePreference } from './i18n';
 import type { I18n, TextKey } from './i18n';
 import { applyStrings, syncDocumentLang } from './i18n-dom';
 import { applyFlowStrings, flowText } from './flow-i18n';
 import type { FlowKey } from './flow-i18n';
 import { readDistanceUnitPreference, writeDistanceUnitPreference, resolveDistanceUnit, isDistanceUnitPreference } from './distance-unit';
-import { buildVideoFormat, createFormatProbe, estimatedOutputBytes, MAX_OUTPUT_BYTES } from './video-format';
+import { buildVideoFormat, compatibilityStatusKey, createFormatProbe, estimatedOutputBytes, MAX_OUTPUT_BYTES } from './video-format';
 import type { VideoAspectRatio, ResolvedVideoFormat } from './video-format';
 import { ImportError } from './import-types';
 import type { TimelineScan, RangeRequest } from './import-types';
@@ -271,6 +271,8 @@ function localize(): void {
   syncDocumentLang(i18n);
   applyStrings(document, i18n);
   applyFlowStrings(document, i18n.locale);
+  el<HTMLAnchorElement>('google-guide-android').href = googleExportGuideUrl('Android', i18n.locale);
+  el<HTMLAnchorElement>('google-guide-ios').href = googleExportGuideUrl('iOS', i18n.locale);
   populateLanguageSelect(language, languagePreference, languages());
   populateDates();
   const resolved = distanceUnit();
@@ -404,8 +406,10 @@ next.addEventListener('click', async () => {
       const codec = await probe(format);
       if (!current()) return;
       supportedFormat = codec ? { ...format, codec } : null;
-      compatibilityText = () => codec ? i18n.t('compatibilityFull')
-        : i18n.t('errorFormatUnsupported', { width: format.width, height: format.height, fps: format.frameRate });
+      const statusKey = compatibilityStatusKey(codec);
+      compatibilityText = () => statusKey === 'errorFormatUnsupported'
+        ? i18n.t('errorFormatUnsupported', { width: format.width, height: format.height, fps: format.frameRate })
+        : i18n.t(statusKey);
       el('compatibility-status').textContent = compatibilityText();
       statusText = () => '';
     });

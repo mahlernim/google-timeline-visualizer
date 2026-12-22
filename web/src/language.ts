@@ -223,3 +223,7 @@ export function formattingLocale(
   }
   return resolved;
 }
+
+export function googleExportGuideUrl(platform: 'Android' | 'iOS', locale: LocaleTag): string {
+  return `https://support.google.com/maps/answer/6258979?co=GENIE.Platform%3D${platform}&hl=${encodeURIComponent(locale)}`;
+}

@@ -24,6 +24,7 @@ export const FLOW_STRINGS = {
     "androidHelp": "Want to join open testing? No invitation required.",
     "enrolled": "Join Google Play open testing",
     "privacy": "Privacy",
+    "advertisement": "Advertisement",
     "language": "Language",
     "system": "System default",
     "home": "Home",
@@ -89,6 +90,7 @@ export const FLOW_STRINGS = {
     "androidHelp": "공개 테스트에 참여하고 싶으신가요? 초대는 필요하지 않습니다.",
     "enrolled": "Google Play 공개 테스트 참여",
     "privacy": "개인정보 보호",
+    "advertisement": "광고",
     "language": "언어",
     "system": "시스템 기본값",
     "home": "홈",
@@ -154,6 +156,7 @@ export const FLOW_STRINGS = {
     "androidHelp": "オープンテストに参加しますか？招待は不要です。",
     "enrolled": "Google Play のオープンテストに参加",
     "privacy": "プライバシー",
+    "advertisement": "広告",
     "language": "言語",
     "system": "システムの既定",
     "home": "ホーム",
@@ -219,6 +222,7 @@ export const FLOW_STRINGS = {
     "androidHelp": "想加入公开测试吗？无需邀请。",
     "enrolled": "加入 Google Play 公开测试",
     "privacy": "隐私",
+    "advertisement": "广告",
     "language": "语言",
     "system": "系统默认",
     "home": "首页",
@@ -284,6 +288,7 @@ export const FLOW_STRINGS = {
     "androidHelp": "想加入公開測試嗎？無需邀請。",
     "enrolled": "加入 Google Play 公開測試",
     "privacy": "隱私權",
+    "advertisement": "廣告",
     "language": "語言",
     "system": "系統預設",
     "home": "首頁",
@@ -349,6 +354,7 @@ export const FLOW_STRINGS = {
     "androidHelp": "¿Quieres unirte a las pruebas abiertas? No necesitas invitación.",
     "enrolled": "Unirse a las pruebas abiertas de Google Play",
     "privacy": "Privacidad",
+    "advertisement": "Publicidad",
     "language": "Idioma",
     "system": "Predeterminado del sistema",
     "home": "Inicio",
@@ -414,6 +420,7 @@ export const FLOW_STRINGS = {
     "androidHelp": "Vous souhaitez rejoindre le test ouvert ? Aucune invitation n’est nécessaire.",
     "enrolled": "Rejoindre le test ouvert Google Play",
     "privacy": "Confidentialité",
+    "advertisement": "Publicité",
     "language": "Langue",
     "system": "Langue du système",
     "home": "Accueil",
@@ -479,6 +486,7 @@ export const FLOW_STRINGS = {
     "androidHelp": "Möchtest du dem Open-Test beitreten? Keine Einladung erforderlich.",
     "enrolled": "Google Play Open-Test beitreten",
     "privacy": "Datenschutz",
+    "advertisement": "Werbung",
     "language": "Sprache",
     "system": "Systemstandard",
     "home": "Startseite",
@@ -544,6 +552,7 @@ export const FLOW_STRINGS = {
     "androidHelp": "Quer participar do teste aberto? Não é necessário convite.",
     "enrolled": "Participar do teste aberto do Google Play",
     "privacy": "Privacidade",
+    "advertisement": "Publicidade",
     "language": "Idioma",
     "system": "Padrão do sistema",
     "home": "Início",
@@ -594,4 +603,5 @@ export type FlowKey = keyof typeof FLOW_STRINGS.en;
 export function flowText(locale: LocaleTag, key: FlowKey): string { return FLOW_STRINGS[locale][key]; }
 export function applyFlowStrings(root: ParentNode, locale: LocaleTag): void {
   for (const node of root.querySelectorAll<HTMLElement>('[data-flow]')) node.textContent = flowText(locale, node.dataset.flow as FlowKey);
+  for (const node of root.querySelectorAll<HTMLElement>('[data-flow-aria]')) node.setAttribute('aria-label', flowText(locale, node.dataset.flowAria as FlowKey));
 }

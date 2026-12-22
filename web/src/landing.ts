@@ -26,6 +26,7 @@ let manuallyStarted = false;
 function text(): void {
   locale = activeLocale(preference, navigator.languages ?? [navigator.language]);
   document.documentElement.lang = locale;
+  document.querySelector('meta[name="description"]')?.setAttribute('content', flowText(locale, 'heroBody'));
   applyFlowStrings(document, locale);
   language.setAttribute('aria-label', flowText(locale, 'language'));
   populateLanguageSelect(language, preference, navigator.languages ?? [navigator.language]);

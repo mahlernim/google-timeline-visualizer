@@ -22,6 +22,7 @@ export const flowVi = {
   androidHelp: "Muốn tham gia thử nghiệm mở? Không cần lời mời.",
   enrolled: "Tham gia thử nghiệm mở trên Google Play",
   privacy: "Quyền riêng tư",
+  advertisement: "Quảng cáo",
   language: "Ngôn ngữ",
   system: "Mặc định hệ thống",
   home: "Trang chủ",
