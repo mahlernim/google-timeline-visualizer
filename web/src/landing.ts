@@ -2,7 +2,9 @@ import './landing.css';
 import { activeLocale, readLanguagePreference, writeLanguagePreference, isLanguagePreference } from './language';
 import { populateLanguageSelect } from './language-select';
 import { applyFlowStrings, flowText } from './flow-i18n';
-import { preferAndroid, mayAutoplay } from './device';
+import { preferAndroid, mayAutoplay, platformLayout, isInAppBrowser, isStandaloneDisplay } from './device';
+import { trackEvent } from './analytics';
+import type { LandingCta } from './analytics';
 import { shareApp, SHARE_URL } from './share-app';
 import { SHARE_STRINGS } from './share-i18n';
 
@@ -60,8 +62,21 @@ shareButton.addEventListener('click', async () => {
 });
 text();
 const androidFirst = preferAndroid(navigator.userAgent, navigator.maxTouchPoints);
+const layout = platformLayout(navigator.userAgent, navigator.maxTouchPoints);
+const inApp = isInAppBrowser(navigator.userAgent, isStandaloneDisplay());
 document.documentElement.dataset.platform = androidFirst ? 'android' : 'web';
 if (androidFirst) choices.replaceChildren(android, web); else choices.replaceChildren(web, android);
+trackEvent('landing_view', { platform_layout: layout, is_in_app_browser: inApp });
+function bindCta(selector: string, cta: LandingCta): void {
+  document.querySelector(selector)?.addEventListener('click', () => {
+    trackEvent('landing_cta', { cta, platform_layout: layout });
+  });
+}
+bindCta('.open-web', 'open_web');
+bindCta('a[href*="play.google.com/store/apps/details"]', 'play_store');
+bindCta('#apk-link', 'apk_download');
+bindCta('a[href*="play.google.com/apps/testing"]', 'open_testing');
+bindCta('#share-app', 'share_app');
 function attachVideo(): void {
   if (!video.getAttribute('src')) video.src = import.meta.env.BASE_URL + 'demo-mahlerlab.mp4';
 }
@@ -78,6 +93,7 @@ const observer = new IntersectionObserver(([entry]) => { visible = entry.isInter
 requestAnimationFrame(() => observer.observe(video));
 toggle.addEventListener('click', () => {
   if (!video.paused) { manuallyPaused = true; video.pause(); return; }
+  trackEvent('landing_cta', { cta: 'demo_play', platform_layout: layout });
   manuallyPaused = false;
   autoplayBlocked = false;
   manuallyStarted = true;

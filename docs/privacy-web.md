@@ -25,12 +25,17 @@ web requests expose standard network information such as the IP address, user
 agent, requested page, and request timing to those hosting providers.
 
 The hosted site uses Cloudflare Web Analytics and Google Analytics 4 to measure
-aggregate site traffic. Google Analytics 4 is configured with Google Signals and
-ad personalization signals disabled, a dedicated cookie prefix (`tlv`), and
-query strings stripped from reported page URLs and referrers. Timeline file
-contents, route coordinates, selected dates, titles, video frames, and generated
-media are never sent to analytics. You can opt out by restricting cookies in
-your browser settings or using the
+aggregate site traffic and workflow events. Google Analytics 4 is configured
+with Google Signals and ad personalization signals disabled, a dedicated cookie
+prefix (`tlv`), and query strings stripped from reported page URLs and
+referrers. The web app also sends workflow events that contain no Timeline data
+or personal details, linked to a random browser identifier stored in the `tlv`
+cookie (such as workflow step transitions, button clicks, coarse file-size
+buckets, selected export dimensions, and enumerated compatibility or error
+codes). Timeline file names, file contents, route coordinates, selected dates,
+titles, video frames, raw error messages, and generated media are never sent to
+analytics. You can opt out by restricting cookies in your browser settings or
+using the
 [Google Analytics Opt-out Browser Add-on](https://tools.google.com/dlpage/gaoptout).
 
 ## Map requests

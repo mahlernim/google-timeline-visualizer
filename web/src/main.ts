@@ -15,6 +15,12 @@ import { cumulativeDistances } from './geo';
 import { populateLanguageSelect } from './language-select';
 import { DEFAULT_RAW_ACCURACY, validateWebSettings } from './web-settings';
 import { frameAtElapsedSeconds } from './animation';
+import { isIosDevice, platformLayout, isInAppBrowser, isStandaloneDisplay } from './device';
+import {
+  trackEvent, fileSizeBucket, classifyImportError, classifyPreviewError,
+  createExportAnalyticsTracker,
+} from './analytics';
+import type { StopReason, ExportFormatMeta, MapStyleValue } from './analytics';
 import type { CameraMovement, GeoPoint, PreparedJourney } from './types';
 import type { OverlayText } from './renderer';
 
@@ -90,8 +96,29 @@ const probe = createFormatProbe();
 const QUICK_PREVIEW_SECONDS = 8;
 const workflowStatus = el('workflow-status');
 const errorMessage = el('error-message');
+const layout = platformLayout(navigator.userAgent, navigator.maxTouchPoints);
+const inApp = isInAppBrowser(navigator.userAgent, isStandaloneDisplay());
+const exportTracker = createExportAnalyticsTracker();
+let helpPlatform: 'android' | 'ios' = 'android';
+function currentMapStyle(): MapStyleValue {
+  return mapStyle.value === 'raster' ? 'raster' : 'vector';
+}
+function formatMeta(format: { aspectRatio: VideoAspectRatio; shortEdge: number; frameRate: number }, durationSeconds: number): ExportFormatMeta {
+  return {
+    aspect_ratio: format.aspectRatio,
+    resolution: format.shortEdge,
+    frame_rate: format.frameRate,
+    duration_seconds: durationSeconds,
+  };
+}
+function emitStepView(target: number): void {
+  if (target === 0 || target === 1 || target === 2 || target === 3) {
+    trackEvent('step_view', { step: target, platform_layout: layout, is_in_app_browser: inApp });
+  }
+}
 
 function setHelpPlatform(ios: boolean): void {
+  helpPlatform = ios ? 'ios' : 'android';
   el('guide-android').hidden = ios;
   el('guide-ios').hidden = !ios;
   el('help-android').setAttribute('aria-pressed', String(!ios));
@@ -99,8 +126,12 @@ function setHelpPlatform(ios: boolean): void {
 }
 el('help-android').addEventListener('click', () => setHelpPlatform(false));
 el('help-ios').addEventListener('click', () => setHelpPlatform(true));
-setHelpPlatform(/iPad|iPhone|iPod/i.test(navigator.userAgent)
-  || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+setHelpPlatform(isIosDevice(navigator.userAgent, navigator.maxTouchPoints));
+document.querySelector<HTMLDetailsElement>('.help-panel')?.addEventListener('toggle', (event) => {
+  if ((event.currentTarget as HTMLDetailsElement).open) {
+    trackEvent('export_help_open', { help_platform: helpPlatform });
+  }
+});
 
 function moveTo(node: HTMLElement, parent: HTMLElement): void {
   if (node.parentElement !== parent) parent.append(node);
@@ -293,7 +324,8 @@ function localize(): void {
   );
   refresh();
 }
-function stop(): void {
+function stop(reason: StopReason = 'cancel_button'): void {
+  exportTracker.stop(reason);
   generation += 1;
   controller?.abort();
   if (!busy) controller = null;
@@ -302,7 +334,11 @@ function stop(): void {
   statusText = () => f('paused');
   refresh();
 }
-async function job(label: FlowKey, work: (signal: AbortSignal, current: () => boolean) => Promise<void>): Promise<void> {
+async function job(
+  label: FlowKey,
+  work: (signal: AbortSignal, current: () => boolean) => Promise<void>,
+  onError?: (error: unknown) => void,
+): Promise<void> {
   controller?.abort();
   const id = ++generation;
   const ownController = new AbortController();
@@ -314,14 +350,23 @@ async function job(label: FlowKey, work: (signal: AbortSignal, current: () => bo
   refresh();
   const current = () => id === generation && !ownController.signal.aborted;
   try { await work(ownController.signal, current); }
-  catch (error) { if (current()) { ownController.abort(); releasePreview(); if (step === 0 && !scan) resetSource(); statusText = () => ''; fail(error); } }
+  catch (error) {
+    if (current()) {
+      ownController.abort();
+      releasePreview();
+      if (step === 0 && !scan) resetSource();
+      statusText = () => '';
+      onError?.(error);
+      fail(error);
+    }
+  }
   finally {
     if (controller === ownController) { busy = false; controller = null; refresh(); }
   }
 }
-function showStep(target: number): void {
+function showStep(target: number, stopReason: StopReason = 'step_nav'): void {
   if (target < step) {
-    stop();
+    stop(stopReason);
     releaseResult();
     supportedFormat = null;
     if (target <= 1) { points = []; distance = 0; }
@@ -331,9 +376,10 @@ function showStep(target: number): void {
   errorText = null;
   refresh();
   focusStep();
+  emitStepView(step);
 }
 async function load(fileToRead: Blob, name: string): Promise<void> {
-  stop();
+  stop('new_file');
   releaseResult();
   scan = null;
   points = [];
@@ -346,6 +392,11 @@ async function load(fileToRead: Blob, name: string): Promise<void> {
     const message = await runImport({ file: fileToRead }, signal, updateProgress);
     if (!current() || message.kind !== 'scan') return;
     scan = message.scan;
+    trackEvent('timeline_import_success', {
+      has_semantic: scan.hasSemantic,
+      has_raw: scan.hasRaw,
+      file_size_bucket: fileSizeBucket(fileToRead.size),
+    });
     raw.checked = !scan.hasSemantic && scan.hasRaw;
     if (raw.checked) advanced.checked = true;
     exact.checked = false;
@@ -355,6 +406,8 @@ async function load(fileToRead: Blob, name: string): Promise<void> {
       rawDialog.showModal();
     } else { showStep(1); }
     statusText = () => '';
+  }, (error) => {
+    trackEvent('timeline_import_error', { error_code: classifyImportError(error) });
   });
 }
 function validSettings(): boolean {
@@ -389,6 +442,8 @@ next.addEventListener('click', async () => {
       if (points.length < 2 || distance <= 0) throw new AppError('errorTooFewPoints', 'Select a wider period.');
       showStep(2);
       localize();
+    }, (error) => {
+      trackEvent('timeline_import_error', { error_code: classifyImportError(error) });
     });
   } else if (step === 2 && requireConsent()) {
     releasePreview();
@@ -396,17 +451,25 @@ next.addEventListener('click', async () => {
     supportedFormat = null;
     await job('working', async (signal, current) => {
       const format = currentFormat();
+      const durationSeconds = currentDuration();
+      const meta = formatMeta(format, durationSeconds);
       el('compatibility-status').textContent = '';
       compatibilityText = () => '';
       el('export-settings').textContent = format.width + ' × ' + format.height + ' · ' + format.frameRate + ' fps · '
-        + i18n.t('durationSeconds', { count: currentDuration() });
-      if (estimatedOutputBytes(format, currentDuration()) > MAX_OUTPUT_BYTES) throw new Error('outputTooLarge');
+        + i18n.t('durationSeconds', { count: durationSeconds });
+      if (estimatedOutputBytes(format, durationSeconds) > MAX_OUTPUT_BYTES) {
+        exportTracker.blocked('outputTooLarge', meta);
+        throw new Error('outputTooLarge');
+      }
       encoder = await import('./video');
       signal.throwIfAborted();
       const codec = await probe(format);
       if (!current()) return;
       supportedFormat = codec ? { ...format, codec } : null;
       const statusKey = compatibilityStatusKey(codec);
+      if (statusKey !== 'compatibilityFull') {
+        exportTracker.blocked(statusKey, meta);
+      }
       compatibilityText = () => statusKey === 'errorFormatUnsupported'
         ? i18n.t('errorFormatUnsupported', { width: format.width, height: format.height, fps: format.frameRate })
         : i18n.t(statusKey);
@@ -418,6 +481,9 @@ next.addEventListener('click', async () => {
 previewButton.addEventListener('click', async () => {
   if (!requireConsent()) return;
   releasePreview();
+  const previewStyle = currentMapStyle();
+  const previewAspect = aspect.value as VideoAspectRatio;
+  trackEvent('preview_start', { map_style: previewStyle, aspect_ratio: previewAspect });
   await job('working', async (signal, current) => {
     renderer = await import('./renderer');
     signal.throwIfAborted();
@@ -428,7 +494,7 @@ previewButton.addEventListener('click', async () => {
     canvas.height = size.height;
     canvas.style.setProperty('--preview-aspect', String(format.width / format.height));
     canvas.hidden = false;
-    prepared = await renderer.prepareJourney(points, size, currentCamera(), currentDuration(), signal, undefined, mapStyle.value === 'raster' ? 'raster' : 'vector');
+    prepared = await renderer.prepareJourney(points, size, currentCamera(), currentDuration(), signal, undefined, previewStyle);
     const text = overlay();
     const frames = QUICK_PREVIEW_SECONDS * 15;
     for (let frame = 0; frame <= frames; frame += 1) {
@@ -442,15 +508,21 @@ previewButton.addEventListener('click', async () => {
     }
     renderer.releaseJourney(prepared);
     prepared = null;
+    trackEvent('preview_complete', { map_style: previewStyle, aspect_ratio: previewAspect });
     statusText = () => i18n.t('progressPreviewComplete');
+  }, (error) => {
+    trackEvent('preview_error', { map_style: previewStyle, error_code: classifyPreviewError(error) });
   });
 });
 createButton.addEventListener('click', async () => {
   if (!supportedFormat || !encoder || !requireConsent()) return;
   const format = supportedFormat;
   const videoEncoder = encoder;
+  const durationSeconds = currentDuration();
+  const style = currentMapStyle();
   releaseResult();
   releasePreview();
+  exportTracker.start({ ...formatMeta(format, durationSeconds), map_style: style });
   await job('working', async (signal, current) => {
     renderer = await import('./renderer');
     signal.throwIfAborted();
@@ -462,9 +534,9 @@ createButton.addEventListener('click', async () => {
     try {
       wakeLock = await navigator.wakeLock?.request('screen').catch(() => null) ?? null;
       signal.throwIfAborted();
-      journey = await renderer.prepareJourney(points, format, currentCamera(), currentDuration(), signal, undefined, mapStyle.value === 'raster' ? 'raster' : 'vector');
+      journey = await renderer.prepareJourney(points, format, currentCamera(), durationSeconds, signal, undefined, style);
       const blob = await videoEncoder.createJourneyMp4(exportCanvas, journey, {
-        format, durationSeconds: currentDuration(), overlay: overlay(), signal,
+        format, durationSeconds, overlay: overlay(), signal,
         onProgress: (fraction) => {
           if (!current()) return;
           progress.value = fraction;
@@ -480,6 +552,7 @@ createButton.addEventListener('click', async () => {
       resultVideo.style.setProperty('--preview-aspect', String(format.width / format.height));
       resultVideo.hidden = false;
       resultActions.hidden = false;
+      exportTracker.complete(blob.size);
       statusText = () => i18n.t('progressVideoReady', { size: i18n.formatNumber(blob.size / 1_000_000, { maximumFractionDigits: 1 }) });
     } finally {
       renderer.releaseJourney(journey);
@@ -487,23 +560,28 @@ createButton.addEventListener('click', async () => {
       exportCanvas.height = 1;
       await wakeLock?.release().catch(() => undefined);
     }
+  }, (error) => {
+    exportTracker.fail(error);
   });
 });
 sourceInput.addEventListener('change', () => { const selected = sourceInput.files?.[0]; if (selected) { sourceInput.value = ''; void load(selected, selected.name); } });
 el('continue-raw-data').addEventListener('click', () => { rawDialog.close(); showStep(1); });
 el('open-google-maps').addEventListener('click', () => { window.open('https://maps.google.com/', '_blank', 'noopener,noreferrer'); });
-rawDialog.addEventListener('cancel', () => { stop(); resetSource(); refresh(); });
+rawDialog.addEventListener('cancel', () => { stop('raw_dialog_cancel'); resetSource(); refresh(); });
 mapStyle.addEventListener('change', () => {
-  stop();
+  stop('map_style_change');
   releaseResult();
   statusText = () => '';
   errorText = null;
   refresh();
 });
-cancel.addEventListener('click', stop);
-back.addEventListener('click', () => showStep(Math.max(0, step - 1)));
+consent.addEventListener('change', () => {
+  if (consent.checked) trackEvent('map_consent_accept', { map_style: currentMapStyle() });
+});
+cancel.addEventListener('click', () => stop('cancel_button'));
+back.addEventListener('click', () => showStep(Math.max(0, step - 1), 'back'));
 document.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) => {
-  button.addEventListener('click', () => { const target = Number(button.dataset.step); if (target < step) showStep(target); });
+  button.addEventListener('click', () => { const target = Number(button.dataset.step); if (target < step) showStep(target, 'step_nav'); });
 });
 form.addEventListener('submit', (event) => event.preventDefault());
 form.addEventListener('input', () => {
@@ -540,12 +618,25 @@ unitSelect.addEventListener('change', () => {
 });
 share.addEventListener('click', async () => {
   if (!resultFile || typeof navigator.share !== 'function') return;
-  try { await navigator.share({ files: [resultFile], title: title.value }); }
-  catch (error) { if (!(error instanceof DOMException && error.name === 'AbortError')) { errorText = () => i18n.t('errorShareUnavailable'); renderStatus(); } }
+  try {
+    await navigator.share({ files: [resultFile], title: title.value });
+    trackEvent('export_share', { outcome: 'success' });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      trackEvent('export_share', { outcome: 'cancelled' });
+    } else {
+      trackEvent('export_share', { outcome: 'unavailable' });
+      errorText = () => i18n.t('errorShareUnavailable');
+      renderStatus();
+    }
+  }
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden && step === 2 && busy) stop(); });
+download.addEventListener('click', () => {
+  if (resultUrl) trackEvent('export_download', {});
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && step === 2 && busy) stop('visibility_hidden'); });
 window.addEventListener('languagechange', localize);
-window.addEventListener('pagehide', () => { stop(); releaseResult(); resetSource(); points = []; });
+window.addEventListener('pagehide', () => { stop('pagehide'); releaseResult(); resetSource(); points = []; });
 window.addEventListener('pageshow', (event) => { if (event.persisted) { step = 0; form.reset(); unitSelect.value = unitPreference; advanced.checked = false; localize(); } });
 // Browsers may restore form values, including 4K settings. A fresh session always starts light.
 form.reset();
@@ -553,6 +644,7 @@ advanced.checked = false;
 language.value = languagePreference;
 unitSelect.value = unitPreference;
 localize();
+emitStepView(step);
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     void navigator.serviceWorker.register(import.meta.env.BASE_URL + 'service-worker.js?v=' + import.meta.env.VITE_SW_VERSION,
