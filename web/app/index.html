@@ -103,7 +103,8 @@
               <li data-flow="androidExport3">Tap Export Timeline data, then Continue.</li>
               <li data-flow="androidExport4">Choose where to save the JSON file, tap Save, then return here.</li>
             </ol>
-            <a href="https://support.google.com/maps/answer/6258979?co=GENIE.Platform%3DAndroid" target="_blank" rel="noopener noreferrer" data-flow="googleGuide">Google’s export guide</a>
+            <p class="field-help" data-i18n="androidExportNote">Menu names may vary on Samsung, Xiaomi, OPPO, and vivo devices.</p>
+            <a id="google-guide-android" href="https://support.google.com/maps/answer/6258979?co=GENIE.Platform%3DAndroid" target="_blank" rel="noopener noreferrer" data-flow="googleGuide">Google’s export guide</a>
           </div>
           <div id="guide-ios" hidden>
           <ol>
@@ -112,7 +113,7 @@
             <li data-i18n="exportHelpStep3">Select Export Timeline data.</li>
             <li data-i18n="exportHelpStep4">Choose Save to Files, select a folder and save. Return here with location-history.json or Timeline.json.</li>
           </ol>
-            <a href="https://support.google.com/maps/answer/6258979?co=GENIE.Platform%3DiOS" target="_blank" rel="noopener noreferrer" data-flow="googleGuide">Google’s export guide</a>
+            <a id="google-guide-ios" href="https://support.google.com/maps/answer/6258979?co=GENIE.Platform%3DiOS" target="_blank" rel="noopener noreferrer" data-flow="googleGuide">Google’s export guide</a>
           </div>
           <p data-flow="exportFileHint">Choose the exported JSON file below. On a computer, first transfer it from your phone.</p>
         </details>
@@ -250,7 +251,7 @@
             </select>
           </label>
           <p id="map-style-help" class="status" data-flow="mapStyleHelp">Vector maps may take longer to create a video. If the map cannot load, try the image map.</p>
-          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" data-i18n="osmContributors">© OpenStreetMap contributors</a>
           <label class="checkbox-row">
             <input id="map-consent" type="checkbox" />
             <span data-i18n="mapConsentLabel">I understand and want to load the map</span>
@@ -283,9 +284,9 @@
       </div>
       </form>
     </main>
-    <aside class="ad-rail" aria-label="Advertisement">
+    <aside class="ad-rail" aria-label="Advertisement" data-flow-aria="advertisement">
       <div class="ad-rail-card">
-        <p class="ad-label">Advertisement</p>
+        <p class="ad-label" data-flow="advertisement">Advertisement</p>
         <ins class="adsbygoogle"
              style="display:block"
              data-ad-client="ca-pub-4628399954212784"

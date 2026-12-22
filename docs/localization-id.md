@@ -11,6 +11,11 @@ The Indonesian catalog uses the `values-in` Android legacy qualifier and `id-ID`
 | Export Timeline data | Ekspor data Linimasa | Official Google Maps menu wording. |
 | Files | File | Apple Indonesian documentation calls the app `File`. |
 | Save to Files | Simpan ke File | Used for the iPhone export instruction. |
+| GPS outlier filtering | Filter lonjakan GPS | Plain everyday wording instead of statistical `pencilan`. |
+| Noise / noisy (location) | Gangguan lokasi / kurang akurat | Avoids signal-engineering jargon (`derau` / `berderau`) for general users. |
+| Tile coordinates | Koordinat petak peta | Clearer than literal `koordinat ubin`. |
+| Image map (compatibility) | Peta standar (kompatibilitas) | Clearer fallback option label in the web app. |
+| Advertisement | Iklan | Standard Indonesian label for ads. |
 
 The catalog retains `Timeline.json`, `location-history.json`, JSON, MP4, CARTO, and `semanticSegments` unchanged because they are filenames, formats, service names, or schema fields.
 

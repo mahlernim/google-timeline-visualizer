@@ -163,6 +163,16 @@ async function resolveCodecString(format: VideoFormat): Promise<string | null> {
   return null;
 }
 
+export type CompatibilityStatusKey = 'compatibilityFull' | 'errorNoEncoder' | 'errorFormatUnsupported';
+
+export function compatibilityStatusKey(
+  codec: string | null,
+  encoderAvailable: boolean = hasVideoEncoder(),
+): CompatibilityStatusKey {
+  if (codec) return 'compatibilityFull';
+  return encoderAvailable ? 'errorFormatUnsupported' : 'errorNoEncoder';
+}
+
 export async function probeVideoFormat(format: VideoFormat): Promise<string | null> {
   if (!hasVideoEncoder()) return null;
   return resolveCodecString(format);

@@ -19,6 +19,8 @@ export const vi: Strings = {
   exportHelpStep3: "Chọn Xuất dữ liệu trên Dòng thời gian.",
   exportHelpStep4:
     "Chọn Lưu vào Tệp, chọn thư mục rồi lưu. Quay lại đây với location-history.json hoặc Timeline.json.",
+  androidExportNote:
+    "Tên mục cài đặt có thể khác trên thiết bị Samsung, Xiaomi, OPPO và vivo.",
   addToHomeScreenHint:
     "Để giữ ứng dụng này trên iPhone, hãy mở menu Chia sẻ của Safari và chọn Thêm vào Màn hình chính.",
   chooseFileButton: "Chọn tệp Dòng thời gian",
@@ -28,8 +30,6 @@ export const vi: Strings = {
   compatibilityFull: "Trình duyệt này có thể tạo video MP4 H.264.",
   compatibilityPartial:
     "Trình duyệt này có thể tạo video MP4 H.264. Một số định dạng video không khả dụng.",
-  compatibilityPreviewOnly:
-    "Chỉ xem trước. Để tạo MP4 cần Safari 16.4 trở lên có hỗ trợ H.264.",
   languageLabel: "Ngôn ngữ",
   languageSystemDefault: "Mặc định hệ thống",
   languageLockedExporting: "Không thể đổi ngôn ngữ khi đang tạo video.",
@@ -93,6 +93,7 @@ export const vi: Strings = {
   privacyNoticeBody:
     "Tệp Dòng thời gian của bạn không bao giờ được tải lên. CARTO nhận tọa độ ô bản đồ của khu vực trong hành trình đã chọn, cùng thông tin mạng thông thường như địa chỉ IP. Điều này có thể tiết lộ các địa điểm trong Dòng thời gian của bạn cho CARTO.",
   mapConsentLabel: "Tôi hiểu và muốn tải bản đồ",
+  osmContributors: "© các cộng tác viên OpenStreetMap",
   privacyPolicyLink: "Đọc chính sách quyền riêng tư của ứng dụng web",
   previewButton: "Xem trước",
   createButton: "Tạo MP4",
@@ -170,10 +171,10 @@ export const vi: Strings = {
   errorPreviewFailed: "Xem trước thất bại.",
   errorExportFailed: "Tạo video thất bại.",
   errorShareUnavailable:
-    "Không thể mở bảng chia sẻ của iPhone. Hãy dùng Tải MP4 xuống.",
+    "Không thể chia sẻ video. Hãy chọn Tải MP4 xuống để lưu.",
   errorTooFewPoints: "Chọn giai đoạn có ít nhất hai điểm vị trí.",
   errorNoEncoder:
-    "Trình duyệt này không thể tạo video MP4. Hãy dùng Safari 16.4 trở lên.",
+    "Trình duyệt này không thể tạo video MP4. Hãy dùng trình duyệt mới có hỗ trợ H.264 hoặc thử ứng dụng Android.",
   errorFormatUnsupported:
     "Trình duyệt này không thể tạo video {width}×{height} ở {fps} fps. Hãy chọn định dạng hoặc tốc độ khung hình khác.",
   errorEncoderOutput: "Bộ mã hóa video không tạo ra tệp MP4.",
@@ -184,7 +185,6 @@ export const vi: Strings = {
   errorAspectRatio:
     "Hành trình đã chuẩn bị không khớp tỷ lệ khung hình Canvas.",
   hintCheckingSupport: "Đang kiểm tra hỗ trợ video của trình duyệt.",
-  hintNoEncoder: "Để tạo MP4 cần Safari 16.4 trở lên có hỗ trợ mã hóa H.264.",
   hintFormatUnsupported:
     "Trình duyệt này không thể tạo video {width}×{height}. Hãy chọn định dạng khác.",
   hintSelectWiderPeriod: "Chọn giai đoạn có ít nhất hai vị trí khác nhau.",

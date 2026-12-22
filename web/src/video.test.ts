@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ALL_VIDEO_FORMATS,
   buildVideoFormat,
+  compatibilityStatusKey,
   createJourneyMp4,
   DEFAULT_VIDEO_FORMAT_KEY,
   isMp4,
@@ -373,4 +374,12 @@ it('matches shared cross-platform preset dimensions', () => {
       expect([format.width, format.height]).toEqual(dimensions);
     }
   }
+});
+
+describe('compatibilityStatusKey', () => {
+  it('distinguishes missing VideoEncoder from unsupported formats', () => {
+    expect(compatibilityStatusKey('avc1.42001e', true)).toBe('compatibilityFull');
+    expect(compatibilityStatusKey(null, false)).toBe('errorNoEncoder');
+    expect(compatibilityStatusKey(null, true)).toBe('errorFormatUnsupported');
+  });
 });

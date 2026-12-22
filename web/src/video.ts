@@ -15,7 +15,10 @@ export async function createJourneyMp4(
   options: ExportOptions,
 ): Promise<Blob> {
   if (!hasVideoEncoder()) {
-    throw new AppError('errorNoEncoder', 'This browser cannot create MP4 video. Use Safari 16.4 or newer.');
+    throw new AppError(
+      'errorNoEncoder',
+      'This browser cannot create MP4 video. Use an up-to-date browser with H.264 support, or try the Android app.',
+    );
   }
 
   if (estimatedOutputBytes(options.format, options.durationSeconds) > MAX_OUTPUT_BYTES) throw new Error('outputTooLarge');

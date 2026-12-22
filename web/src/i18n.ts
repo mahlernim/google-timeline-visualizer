@@ -56,6 +56,7 @@ export interface Strings {
   exportHelpStep2: string;
   exportHelpStep3: string;
   exportHelpStep4: string;
+  androidExportNote: string;
   addToHomeScreenHint: string;
   chooseFileButton: string;
   sampleButton: string;
@@ -63,7 +64,6 @@ export interface Strings {
   compatibilityChecking: string;
   compatibilityFull: string;
   compatibilityPartial: string;
-  compatibilityPreviewOnly: string;
 
   // --- language field ---
   languageLabel: string;
@@ -128,6 +128,7 @@ export interface Strings {
   frameRateHelp: string;
   privacyNoticeTitle: string;
   privacyNoticeBody: string;
+  osmContributors: string;
   mapConsentLabel: string;
   privacyPolicyLink: string;
   previewButton: string;
@@ -227,7 +228,6 @@ export interface Strings {
 
   // --- button titles and inline warnings ---
   hintCheckingSupport: string;
-  hintNoEncoder: string;
   /** {width} {height} */
   hintFormatUnsupported: string;
   hintSelectWiderPeriod: string;

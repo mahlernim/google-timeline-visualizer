@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CATALOGS,
   createI18n,
+  googleExportGuideUrl,
   interpolate,
   LANGUAGE_NAMES,
   LOCALES,
@@ -608,5 +609,21 @@ describe('English rendering', () => {
     expect(en.t('summaryRawRejected', { count: 1 })).toBe('1 noisy or inaccurate point ignored');
     expect(en.t('fileStatusLoaded', { count: 1, source: 's', firstMonth: 'a', lastMonth: 'b' }))
       .toBe('s · 1 valid point from a to b');
+  });
+});
+
+describe('platform-neutral copy and export guide URLs', () => {
+  it('builds localized Google Maps export guide links', () => {
+    expect(googleExportGuideUrl('Android', 'id'))
+      .toBe('https://support.google.com/maps/answer/6258979?co=GENIE.Platform%3DAndroid&hl=id');
+    expect(googleExportGuideUrl('iOS', 'zh-CN'))
+      .toBe('https://support.google.com/maps/answer/6258979?co=GENIE.Platform%3DiOS&hl=zh-CN');
+  });
+
+  it('keeps share and encoder errors platform-neutral in every locale', () => {
+    for (const locale of LOCALES) {
+      expect(CATALOGS[locale].errorShareUnavailable, locale).not.toMatch(/iPhone|Safari/i);
+      expect(CATALOGS[locale].errorNoEncoder, locale).not.toMatch(/iPhone|Safari/i);
+    }
   });
 });

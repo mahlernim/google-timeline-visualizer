@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { preferAndroid, mayAutoplay } from './device';
 import { FLOW_STRINGS } from './flow-i18n';
@@ -22,6 +23,13 @@ describe('landing priorities', () => {
     for (const locale of LOCALES) {
       expect(Object.keys(FLOW_STRINGS[locale]).sort()).toEqual(keys);
       for (const text of Object.values(FLOW_STRINGS[locale])) expect(text.length).toBeGreaterThan(0);
+    }
+  });
+  it('annotates advertisement labels and aria-labels for localization', () => {
+    for (const path of ['../index.html', '../app/index.html']) {
+      const html = readFileSync(new URL(path, import.meta.url), 'utf8');
+      expect(html, path).toContain('data-flow-aria="advertisement"');
+      expect(html, path).toContain('data-flow="advertisement"');
     }
   });
 });
