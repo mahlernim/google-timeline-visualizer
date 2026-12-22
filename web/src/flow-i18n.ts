@@ -1,5 +1,6 @@
 import type { LocaleTag } from './language';
 import { flowId } from './locales/flow-id';
+import { flowMs } from './locales/flow-ms';
 import { flowVi } from './locales/flow-vi';
 export const FLOW_STRINGS = {
   "en": {
@@ -598,6 +599,7 @@ export const FLOW_STRINGS = {
   },
   id: flowId,
   vi: flowVi,
+  ms: flowMs,
 } as const;
 export type FlowKey = keyof typeof FLOW_STRINGS.en;
 export function flowText(locale: LocaleTag, key: FlowKey): string { return FLOW_STRINGS[locale][key]; }
