@@ -21,13 +21,14 @@ import {
   isSimpleQualityPreset,
   formatSimpleModeSummary,
   selectNoEncoderKey,
+  syncAdvancedFieldsFromSimple,
 } from './web-settings';
 import { createBrowserExportWakeLock } from './wake-lock';
 import { frameAtElapsedSeconds } from './animation';
 import { isIosDevice, platformLayout, isInAppBrowser, isStandaloneDisplay } from './device';
 import {
   trackEvent, fileSizeBucket, classifyImportError, classifyPreviewError,
-  createExportAnalyticsTracker,
+  createExportAnalyticsTracker, createHelpOpenTracker,
 } from './analytics';
 import type { StopReason, ExportFormatMeta, MapStyleValue } from './analytics';
 import type { CameraMovement, GeoPoint, PreparedJourney } from './types';
@@ -146,12 +147,13 @@ if (ios) {
   fileHint.removeAttribute('data-flow');
   fileHint.setAttribute('data-i18n', 'exportFileHintIos');
 }
-helpPanel.open = ios;
-helpPanel.addEventListener('toggle', (event) => {
-  if ((event.currentTarget as HTMLDetailsElement).open) {
-    trackEvent('export_help_open', { help_platform: helpPlatform });
-  }
+const helpOpenTracker = createHelpOpenTracker(() => {
+  trackEvent('export_help_open', { help_platform: helpPlatform });
 });
+helpPanel.addEventListener('toggle', () => {
+  helpOpenTracker.handleToggle(helpPanel.open);
+});
+helpOpenTracker.setOpen(helpPanel, ios);
 
 function moveTo(node: HTMLElement, parent: HTMLElement): void {
   if (node.parentElement !== parent) parent.append(node);
@@ -410,6 +412,19 @@ function showStep(target: number, stopReason: StopReason = 'step_nav'): void {
   focusStep();
   emitStepView(step);
 }
+function syncAdvancedFromSimple(wasAdvanced: boolean): void {
+  const nextValues = syncAdvancedFieldsFromSimple({
+    wasAdvanced,
+    simpleQuality: simpleQuality.value,
+    simpleDuration: simpleDuration.value,
+    resolution: resolution.value,
+    frameRate: frameRate.value,
+    duration: duration.value,
+  });
+  resolution.value = nextValues.resolution;
+  frameRate.value = nextValues.frameRate;
+  duration.value = nextValues.duration;
+}
 async function load(fileToRead: Blob, name: string): Promise<void> {
   stop('new_file');
   releaseResult();
@@ -430,10 +445,13 @@ async function load(fileToRead: Blob, name: string): Promise<void> {
       file_size_bucket: fileSizeBucket(fileToRead.size),
     });
     raw.checked = !scan.hasSemantic && scan.hasRaw;
-    if (raw.checked) advanced.checked = true;
+    if (raw.checked) {
+      syncAdvancedFromSimple(advanced.checked);
+      advanced.checked = true;
+    }
     exact.checked = false;
     populateDates(true);
-    helpPanel.open = false;
+    helpOpenTracker.setOpen(helpPanel, false);
     el('file-status').textContent = [name, scan.firstDate, scan.lastDate].join(' · ');
     if (raw.checked) {
       rawDialog.showModal();
@@ -631,10 +649,7 @@ form.addEventListener('input', () => {
 });
 advanced.addEventListener('change', () => {
   if (advanced.checked) {
-    const simple = currentSimpleQuality();
-    duration.value = simpleDuration.value;
-    resolution.value = String(simple.resolution);
-    frameRate.value = String(simple.frameRate);
+    syncAdvancedFromSimple(false);
   } else {
     simpleDuration.value = duration.value;
     if (isSimpleQualityPreset(resolution.value)) simpleQuality.value = resolution.value;
@@ -685,7 +700,7 @@ window.addEventListener('pageshow', (event) => {
     simpleQuality.value = defaultSimpleQuality(ios);
     unitSelect.value = unitPreference;
     advanced.checked = false;
-    helpPanel.open = ios;
+    helpOpenTracker.setOpen(helpPanel, ios);
     localize();
   }
 });

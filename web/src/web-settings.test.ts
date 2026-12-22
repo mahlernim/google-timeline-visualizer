@@ -3,6 +3,7 @@ import {
   defaultSimpleQuality,
   formatSimpleModeSummary,
   resolveSimpleQuality,
+  syncAdvancedFieldsFromSimple,
   validateWebSettings,
 } from './web-settings';
 import { buildVideoFormat, estimatedOutputBytes, MAX_OUTPUT_BYTES } from './video-format';
@@ -43,5 +44,49 @@ describe('web preset validation', () => {
     expect(estimatedOutputBytes(buildVideoFormat('portrait', 1080, 30), 30)).toBeLessThan(MAX_OUTPUT_BYTES);
     expect(estimatedOutputBytes(buildVideoFormat('portrait', 1920, 60), 60)).toBeGreaterThan(MAX_OUTPUT_BYTES);
     expect(estimatedOutputBytes(buildVideoFormat('square', 480, 15), 15)).toBeLessThan(MAX_OUTPUT_BYTES);
+  });
+
+  it('syncs simple quality defaults into Advanced fields for raw-only imports without overwriting existing Advanced choices', () => {
+    // Fresh iOS session: raw-only import copies 720p / 30 fps over HTML defaults (480 / 15).
+    expect(syncAdvancedFieldsFromSimple({
+      wasAdvanced: false,
+      simpleQuality: '720',
+      simpleDuration: '20',
+      resolution: '480',
+      frameRate: '15',
+      duration: '15',
+    })).toEqual({
+      resolution: '720',
+      frameRate: '30',
+      duration: '20',
+    });
+
+    // Fresh non-iOS session: keeps 480p / 15 fps.
+    expect(syncAdvancedFieldsFromSimple({
+      wasAdvanced: false,
+      simpleQuality: '480',
+      simpleDuration: '15',
+      resolution: '480',
+      frameRate: '15',
+      duration: '15',
+    })).toEqual({
+      resolution: '480',
+      frameRate: '15',
+      duration: '15',
+    });
+
+    // Already in Advanced mode: preserves the user's explicit selections.
+    expect(syncAdvancedFieldsFromSimple({
+      wasAdvanced: true,
+      simpleQuality: '720',
+      simpleDuration: '15',
+      resolution: '1080',
+      frameRate: '60',
+      duration: '30',
+    })).toEqual({
+      resolution: '1080',
+      frameRate: '60',
+      duration: '30',
+    });
   });
 });

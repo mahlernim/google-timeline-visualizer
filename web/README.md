@@ -4,8 +4,9 @@ The public landing page is at <https://ahn-lab.org/google-timeline-visualizer/>.
 The browser application is at <https://ahn-lab.org/google-timeline-visualizer/app/>.
 
 The landing page uses a small prerecorded real journey shared by the publisher. Android visitors see
-compact Play testing and APK options first. PC, iPhone, iPad, and unknown devices
-see the web app first. Device detection changes the order, never redirects anyone.
+compact Play testing and APK options first. iPhone and iPad visitors see an expanded iOS web app
+callout with the Android section collapsed into a disclosure. PC and unknown devices see the web
+app first. Device detection changes the presentation, never redirects anyone.
 
 ## Browser workflow
 
@@ -14,14 +15,17 @@ see the web app first. Device detection changes the order, never redirects anyon
 3. Accept the map notice and preview the journey.
 4. Check the selected browser codec, then create, share, or download an MP4.
 
-Simple mode uses square 480p, 15 fps, 15 seconds, and the steady camera. It also
-offers portrait/landscape and durations of 15, 20, 30, 45, or 60 seconds.
-Advanced settings expose camera movement, location filtering, and raw signals.
-Resolution choices are 480p, 720p, 1024p, and 1920p (the short edge), with frame
-rates of 15, 30, or 60 fps. Raw accuracy stays at the existing 100-meter default
-without a separate control. All numeric video settings use validated selections.
-Every new session starts in simple mode. Unsupported export configurations remain
-explicit and never silently change the user's selection.
+Simple mode uses square aspect ratio, 15 seconds, and the steady camera, with a
+quality selector offering 480p at 15 fps (light), 720p at 30 fps (HD, default on
+iOS), and 1080p at 30 fps (Full HD). It also offers portrait/landscape and
+durations of 15, 20, 30, 45, or 60 seconds. Advanced settings expose camera
+movement, location filtering, and raw signals. Resolution choices are 480p,
+720p, 1024p, 1080p, and 1920p (the short edge), with frame rates of 15, 30, or
+60 fps. Raw accuracy stays at the existing 100-meter default without a separate
+control. All numeric video settings use validated selections. Every new session
+starts in simple mode (defaulting to 720p at 30 fps on iOS and 480p at 15 fps
+elsewhere). Unsupported export configurations remain explicit and never silently
+change the user's selection.
 
 Import runs in a cancellable worker using 64 KiB input chunks. It scans available
 dates and builds an in-memory index of semantic record byte ranges. The first pass

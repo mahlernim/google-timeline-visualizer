@@ -5,6 +5,7 @@ import {
   classifyImportError,
   classifyPreviewError,
   createExportAnalyticsTracker,
+  createHelpOpenTracker,
   fileSizeBucket,
   isAnalyticsHost,
   outputSizeBucket,
@@ -213,5 +214,43 @@ describe('web funnel analytics', () => {
     expect(privacy).toContain('workflow events that contain no Timeline data');
     expect(privacy).toContain('random browser identifier stored in the `tlv` cookie');
     expect(privacy).not.toMatch(/anonymous\s+(workflow|analytics|events)/i);
+  });
+
+  it('ignores automatic help-panel opens and counts only user-initiated opens', async () => {
+    const onUserOpen = vi.fn();
+    const tracker = createHelpOpenTracker(onUserOpen);
+    const details = { open: false };
+
+    // Simulate iOS initial auto-expand where the browser delivers toggle asynchronously.
+    tracker.setOpen(details, true);
+    await Promise.resolve();
+    tracker.handleToggle(details.open);
+    expect(onUserOpen).not.toHaveBeenCalled();
+
+    // User closes and reopens the guide.
+    details.open = false;
+    tracker.handleToggle(details.open);
+    details.open = true;
+    tracker.handleToggle(details.open);
+    expect(onUserOpen).toHaveBeenCalledTimes(1);
+
+    // File load collapses automatically, and persisted pageshow re-expands on iOS.
+    tracker.setOpen(details, false);
+    tracker.handleToggle(details.open);
+    tracker.setOpen(details, true);
+    await Promise.resolve();
+    tracker.handleToggle(details.open);
+    expect(onUserOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it('counts the first user open when help starts collapsed', () => {
+    const onUserOpen = vi.fn();
+    const tracker = createHelpOpenTracker(onUserOpen);
+    const details = { open: false };
+
+    tracker.setOpen(details, false);
+    details.open = true;
+    tracker.handleToggle(details.open);
+    expect(onUserOpen).toHaveBeenCalledTimes(1);
   });
 });

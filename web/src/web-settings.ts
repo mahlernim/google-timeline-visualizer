@@ -37,6 +37,37 @@ export function selectNoEncoderKey(ios: boolean): 'errorNoEncoderIos' | 'errorNo
   return ios ? 'errorNoEncoderIos' : 'errorNoEncoder';
 }
 
+export interface AdvancedSettingsSyncInput {
+  readonly wasAdvanced: boolean;
+  readonly simpleQuality: string;
+  readonly simpleDuration: string;
+  readonly resolution: string;
+  readonly frameRate: string;
+  readonly duration: string;
+}
+
+export interface AdvancedSettingsSyncResult {
+  readonly resolution: string;
+  readonly frameRate: string;
+  readonly duration: string;
+}
+
+export function syncAdvancedFieldsFromSimple(state: AdvancedSettingsSyncInput): AdvancedSettingsSyncResult {
+  if (state.wasAdvanced) {
+    return {
+      resolution: state.resolution,
+      frameRate: state.frameRate,
+      duration: state.duration,
+    };
+  }
+  const simple = resolveSimpleQuality(state.simpleQuality);
+  return {
+    resolution: String(simple.resolution),
+    frameRate: String(simple.frameRate),
+    duration: state.simpleDuration,
+  };
+}
+
 export function validateWebSettings(resolution: number, fps: number, duration: number): boolean {
   return (WEB_RESOLUTIONS as readonly number[]).includes(resolution)
     && (WEB_FRAME_RATES as readonly number[]).includes(fps)
