@@ -9,7 +9,8 @@ export type LocaleTag =
   | 'de'
   | 'pt-BR'
   | 'id'
-  | 'vi';
+  | 'vi'
+  | 'ms';
 
 /**
  * The order of AppLanguage.supportedTags on Android, which is the order of
@@ -28,6 +29,7 @@ export const LOCALES: readonly LocaleTag[] = [
   'pt-BR',
   'id',
   'vi',
+  'ms',
 ];
 
 /**
@@ -48,6 +50,7 @@ export const LANGUAGE_NAMES: Readonly<Record<LocaleTag, string>> = {
   'pt-BR': 'Português (Brasil)',
   id: 'Bahasa Indonesia',
   vi: 'Tiếng Việt',
+  ms: 'Bahasa Melayu',
 };
 
 interface ParsedTag {
@@ -89,6 +92,7 @@ const REGION_LOCALES: Readonly<Record<string, LocaleTag | undefined>> = {
   'zh-HK': 'zh-TW',
   'zh-MO': 'zh-TW',
   'zh-SG': 'zh-CN',
+  'zh-MY': 'zh-CN',
   'pt-PT': 'pt-BR',
 };
 
@@ -105,6 +109,7 @@ const LANGUAGE_LOCALES: Readonly<Record<string, LocaleTag | undefined>> = {
   id: 'id',
   in: 'id',
   vi: 'vi',
+  ms: 'ms',
 };
 
 function isLocaleTag(value: string): value is LocaleTag {

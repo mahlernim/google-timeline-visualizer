@@ -49,6 +49,12 @@ describe('resolveLocale', () => {
     [['id-ID'], 'id'],
     [['in-ID'], 'id'],
     [['vi-VN'], 'vi'],
+    [['ms'], 'ms'],
+    [['ms-MY'], 'ms'],
+    [['ms-SG'], 'ms'],
+    [['ms-BN'], 'ms'],
+    [['zh-MY'], 'zh-CN'],
+    [['en-MY'], 'en'],
     [['ja'], 'ja'],
     [['zh-CN'], 'zh-CN'],
     [['zh-TW'], 'zh-TW'],
@@ -161,8 +167,8 @@ describe('plural selection', () => {
     expect(category('en', 2)).toBe('other');
   });
 
-  it('gives ko, ja and both Chinese locales a single form', () => {
-    for (const locale of ['ko', 'ja', 'zh-CN', 'zh-TW'] as const) {
+  it('gives ko, ja, both Chinese locales and Malay a single form', () => {
+    for (const locale of ['ko', 'ja', 'zh-CN', 'zh-TW', 'ms'] as const) {
       for (const count of [0, 1, 2, 11]) {
         expect(category(locale, count), `${locale}/${count}`).toBe('other');
       }
@@ -219,6 +225,8 @@ describe('formattingLocale', () => {
     expect(formattingLocale('system', ['es-MX'], 'es')).toBe('es-MX');
     expect(formattingLocale('system', ['pt-PT'], 'pt-BR')).toBe('pt-PT');
     expect(formattingLocale('system', ['zh-Hant-HK'], 'zh-TW')).toBe('zh-Hant-HK');
+    expect(formattingLocale('system', ['ms-MY'], 'ms')).toBe('ms-MY');
+    expect(formattingLocale('system', ['ms-BN'], 'ms')).toBe('ms-BN');
   });
 
   it('falls back to the catalog tag when no preferred tag resolves to it', () => {
@@ -314,10 +322,27 @@ describe('catalog completeness', () => {
     expect(Object.keys(CATALOGS)).toEqual([...LOCALES]);
   });
 
+  it('formats Malay regions with their own decimal rules', () => {
+    const options = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
+    expect(createI18n('ms', formattingLocale('system', ['ms'], 'ms')).formatNumber(1234.5, options)).toBe('1,234.5');
+    expect(createI18n('ms', formattingLocale('system', ['ms-MY'], 'ms')).formatNumber(1234.5, options)).toBe('1,234.5');
+    expect(createI18n('ms', formattingLocale('system', ['ms-SG'], 'ms')).formatNumber(1234.5, options)).toBe('1,234.5');
+    expect(createI18n('ms', formattingLocale('system', ['ms-MY'], 'ms')).formatDistance(1234, 'kilometers')).toBe('1,234 km');
+
+    expect(resolveLocale(['ms-BN'])).toBe('ms');
+    const brunei = createI18n('ms', formattingLocale('system', ['ms-BN'], 'ms'));
+    expect(brunei.locale).toBe('ms');
+    expect(brunei.formatLocale).toBe('ms-BN');
+    expect(brunei.formatNumber(1234.5, options)).toBe('1.234,5');
+  });
+
   it('does not drift from the Android locale list', () => {
     // app/src/main/res/xml/locales_config.xml, in its own order.
+    // Remove entries from WEB_AHEAD_LOCALES once Android ships them (see #271).
+    const WEB_AHEAD_LOCALES: readonly LocaleTag[] = ['ms'];
     const config = readFileSync(new URL('../../app/src/main/res/xml/locales_config.xml', import.meta.url), 'utf8');
-    expect([...LOCALES]).toEqual([...config.matchAll(/android:name="([^"]+)"/g)].map(match => match[1]));
+    const androidLocales = [...config.matchAll(/android:name="([^"]+)"/g)].map(match => match[1]);
+    expect([...LOCALES]).toEqual([...androidLocales, ...WEB_AHEAD_LOCALES]);
   });
 
   it('names every language in its own language', () => {
@@ -618,6 +643,10 @@ describe('platform-neutral copy and export guide URLs', () => {
       .toBe('https://support.google.com/maps/answer/6258979?co=GENIE.Platform%3DAndroid&hl=id');
     expect(googleExportGuideUrl('iOS', 'zh-CN'))
       .toBe('https://support.google.com/maps/answer/6258979?co=GENIE.Platform%3DiOS&hl=zh-CN');
+    expect(googleExportGuideUrl('Android', 'ms'))
+      .toBe('https://support.google.com/maps/answer/6258979?co=GENIE.Platform%3DAndroid&hl=ms');
+    expect(googleExportGuideUrl('iOS', 'ms'))
+      .toBe('https://support.google.com/maps/answer/6258979?co=GENIE.Platform%3DiOS&hl=ms');
   });
 
   it('keeps share and encoder errors platform-neutral in every locale', () => {

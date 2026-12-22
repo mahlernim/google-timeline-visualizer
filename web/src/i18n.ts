@@ -6,6 +6,7 @@ import { ja } from './locales/ja';
 import { ko } from './locales/ko';
 import { ptBR } from './locales/pt-BR';
 import { id } from './locales/id';
+import { ms } from './locales/ms';
 import { vi } from './locales/vi';
 import { zhCN } from './locales/zh-CN';
 import { zhTW } from './locales/zh-TW';
@@ -260,6 +261,7 @@ export const CATALOGS: Readonly<Record<LocaleTag, Strings>> = {
   'pt-BR': ptBR,
   id,
   vi,
+  ms,
 };
 
 export type Params = Readonly<Record<string, string | number>>;
