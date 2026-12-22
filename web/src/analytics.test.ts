@@ -100,11 +100,34 @@ describe('web funnel analytics', () => {
     expect(classifyExportError(new Error('outputTooLarge'))).toBe('outputTooLarge');
     expect(classifyExportError(new VectorMapError())).toBe('vectorFailed');
     expect(classifyExportError(new AppError('errorNoEncoder', 'no encoder'))).toBe('errorNoEncoder');
+    expect(classifyExportError(new AppError('errorEncoderOutput', 'invalid mp4'))).toBe('errorEncoderOutput');
+    expect(classifyExportError(new AppError('errorCanvasUnavailable', 'no context'))).toBe('errorCanvasUnavailable');
+    expect(classifyExportError(new AppError('errorAspectRatio', 'aspect mismatch'))).toBe('errorAspectRatio');
+    expect(classifyExportError(new AppError('errorPreviewFailed', 'map failed'))).toBe('errorPreviewFailed');
+    expect(classifyExportError(new AppError('errorTooFewPoints', 'too few'))).toBe('errorTooFewPoints');
+    expect(classifyExportError(new Error('errorVideoFailed'))).toBe('unknown');
     expect(classifyExportError(new Error('unexpected encoder stack trace'))).toBe('unknown');
 
     expect(classifyPreviewError(new VectorMapError())).toBe('vectorFailed');
+    expect(classifyPreviewError(new AppError('errorCanvasUnavailable', 'no context'))).toBe('errorCanvasUnavailable');
+    expect(classifyPreviewError(new AppError('errorAspectRatio', 'aspect mismatch'))).toBe('errorAspectRatio');
     expect(classifyPreviewError(new AppError('errorPreviewFailed', 'boom'))).toBe('errorPreviewFailed');
+    expect(classifyPreviewError(new AppError('errorTooFewPoints', 'too few'))).toBe('errorTooFewPoints');
     expect(classifyPreviewError(new Error('raw error text'))).toBe('unknown');
+  });
+
+  it('preserves step on timeline_import_error and strips forbidden fields', () => {
+    const unsafe = {
+      error_code: 'rangeTooLarge',
+      step: 1,
+      fileName: 'Trip.json',
+      coords: '37.5,127.0',
+    } as unknown as Parameters<typeof sanitizeEventParams<'timeline_import_error'>>[1];
+
+    expect(sanitizeEventParams('timeline_import_error', unsafe)).toEqual({
+      error_code: 'rangeTooLarge',
+      step: 1,
+    });
   });
 
   it('records oversized block followed by lower-resolution retry without counting an export error', () => {
@@ -186,6 +209,7 @@ describe('web funnel analytics', () => {
 
   it('documents workflow events accurately in docs/privacy-web.md', () => {
     const privacy = readFileSync(new URL('../../docs/privacy-web.md', import.meta.url), 'utf8').replace(/\s+/g, ' ');
+    expect(privacy).toContain('**Effective date:** December 22, 2026');
     expect(privacy).toContain('workflow events that contain no Timeline data');
     expect(privacy).toContain('random browser identifier stored in the `tlv` cookie');
     expect(privacy).not.toMatch(/anonymous\s+(workflow|analytics|events)/i);

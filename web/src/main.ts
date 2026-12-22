@@ -407,7 +407,7 @@ async function load(fileToRead: Blob, name: string): Promise<void> {
     } else { showStep(1); }
     statusText = () => '';
   }, (error) => {
-    trackEvent('timeline_import_error', { error_code: classifyImportError(error) });
+    trackEvent('timeline_import_error', { error_code: classifyImportError(error), step: 0 });
   });
 }
 function validSettings(): boolean {
@@ -443,7 +443,7 @@ next.addEventListener('click', async () => {
       showStep(2);
       localize();
     }, (error) => {
-      trackEvent('timeline_import_error', { error_code: classifyImportError(error) });
+      trackEvent('timeline_import_error', { error_code: classifyImportError(error), step: 1 });
     });
   } else if (step === 2 && requireConsent()) {
     releasePreview();

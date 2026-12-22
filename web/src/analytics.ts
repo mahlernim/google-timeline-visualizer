@@ -34,11 +34,21 @@ export type ExportErrorCode =
   | 'errorNoEncoder'
   | 'errorFormatUnsupported'
   | 'errorCanvasSize'
-  | 'errorVideoFailed'
+  | 'errorEncoderOutput'
+  | 'errorCanvasUnavailable'
+  | 'errorAspectRatio'
+  | 'errorPreviewFailed'
+  | 'errorTooFewPoints'
   | 'vectorFailed'
   | 'unknown';
 
-export type PreviewErrorCode = 'vectorFailed' | 'errorPreviewFailed' | 'unknown';
+export type PreviewErrorCode =
+  | 'vectorFailed'
+  | 'errorCanvasUnavailable'
+  | 'errorAspectRatio'
+  | 'errorPreviewFailed'
+  | 'errorTooFewPoints'
+  | 'unknown';
 
 export type ExportCancelReason =
   | 'cancel_button'
@@ -70,7 +80,7 @@ export interface AnalyticsEventMap {
   step_view: { step: 0 | 1 | 2 | 3; platform_layout: PlatformLayout; is_in_app_browser: boolean };
   export_help_open: { help_platform: 'android' | 'ios' };
   timeline_import_success: { has_semantic: boolean; has_raw: boolean; file_size_bucket: FileSizeBucket };
-  timeline_import_error: { error_code: ImportErrorCode };
+  timeline_import_error: { error_code: ImportErrorCode; step: 0 | 1 };
   map_consent_accept: { map_style: MapStyleValue };
   preview_start: { map_style: MapStyleValue; aspect_ratio: VideoAspectRatio };
   preview_complete: { map_style: MapStyleValue; aspect_ratio: VideoAspectRatio };
@@ -99,7 +109,7 @@ const ALLOWED_KEYS: { [K in AnalyticsEventName]: ReadonlyArray<keyof AnalyticsEv
   step_view: ['step', 'platform_layout', 'is_in_app_browser'],
   export_help_open: ['help_platform'],
   timeline_import_success: ['has_semantic', 'has_raw', 'file_size_bucket'],
-  timeline_import_error: ['error_code'],
+  timeline_import_error: ['error_code', 'step'],
   map_consent_accept: ['map_style'],
   preview_start: ['map_style', 'aspect_ratio'],
   preview_complete: ['map_style', 'aspect_ratio'],
@@ -130,8 +140,19 @@ const EXPORT_ERROR_CODES = new Set<ExportErrorCode>([
   'errorNoEncoder',
   'errorFormatUnsupported',
   'errorCanvasSize',
-  'errorVideoFailed',
+  'errorEncoderOutput',
+  'errorCanvasUnavailable',
+  'errorAspectRatio',
+  'errorPreviewFailed',
+  'errorTooFewPoints',
   'vectorFailed',
+]);
+
+const PREVIEW_ERROR_CODES = new Set<PreviewErrorCode>([
+  'errorCanvasUnavailable',
+  'errorAspectRatio',
+  'errorPreviewFailed',
+  'errorTooFewPoints',
 ]);
 
 const EXPORT_CANCEL_REASONS = new Set<ExportCancelReason>([
@@ -184,7 +205,9 @@ export function classifyExportError(error: unknown): ExportErrorCode {
 
 export function classifyPreviewError(error: unknown): PreviewErrorCode {
   if (error instanceof VectorMapError) return 'vectorFailed';
-  if (error instanceof AppError && error.code === 'errorPreviewFailed') return 'errorPreviewFailed';
+  if (error instanceof AppError && PREVIEW_ERROR_CODES.has(error.code as PreviewErrorCode)) {
+    return error.code as PreviewErrorCode;
+  }
   return 'unknown';
 }
 

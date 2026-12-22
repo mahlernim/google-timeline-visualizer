@@ -1,6 +1,6 @@
 # Timeline Visualizer web app privacy
 
-**Effective date:** December 21, 2026
+**Effective date:** December 22, 2026
 
 **Developer:** MahlerLab
 
