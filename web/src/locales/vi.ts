@@ -157,7 +157,8 @@ export const vi: Strings = {
   errorAccuracyLimit: "Nhập giới hạn độ chính xác không âm hoặc để trống.",
   errorMapConsent:
     "Hãy xác nhận thông báo quyền riêng tư của bản đồ trước khi yêu cầu tài nguyên bản đồ từ CARTO.",
-  errorMalformedJson: "Đây không phải tệp JSON hợp lệ hoặc đầy đủ.",
+  errorMalformedJson:
+    "Đây không phải tệp JSON hợp lệ hoặc đầy đủ. Hãy chọn tệp Timeline.json hoặc location-history.json đã xuất thay vì tệp ZIP hoặc loại tệp khác.",
   errorLegacyFormat:
     "Đây là định dạng Google Takeout cũ. Hãy xuất dữ liệu trên Dòng thời gian từ điện thoại.",
   errorRawSignalsOnly:
@@ -165,7 +166,7 @@ export const vi: Strings = {
   errorUnsupportedFormat:
     "JSON Dòng thời gian phải là mảng hoặc chứa semanticSegments.",
   errorNoUsableLocations:
-    "Bản xuất Dòng thời gian này không có điểm vị trí nào có thể dùng.",
+    "Không tìm thấy lịch sử vị trí nào được lưu trong tệp này. Hãy kiểm tra xem Dòng thời gian đã bật trong Google Maps chưa, rồi xuất và thử lại sau vài ngày có dữ liệu.",
   errorFileUnreadable: "Không thể đọc tệp đã chọn.",
   errorSampleUnavailable: "Không thể tải mẫu hư cấu.",
   errorPreviewFailed: "Xem trước thất bại.",

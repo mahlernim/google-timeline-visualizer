@@ -448,6 +448,15 @@ describe('catalog completeness', () => {
       expect(CATALOGS[locale].errorNoEncoderIos, locale).not.toMatch(/android/i);
     }
   });
+
+  it('provides actionable recovery guidance for empty Timeline and invalid JSON errors in all locales', () => {
+    for (const locale of LOCALES) {
+      expect(CATALOGS[locale].errorMalformedJson, locale).toContain('Timeline.json');
+      expect(CATALOGS[locale].errorMalformedJson, locale).toContain('location-history.json');
+      expect(CATALOGS[locale].errorMalformedJson, locale).toMatch(/ZIP/i);
+      expect(CATALOGS[locale].errorNoUsableLocations.length, locale).toBeGreaterThan(40);
+    }
+  });
 });
 
 describe('index.html i18n keys', () => {

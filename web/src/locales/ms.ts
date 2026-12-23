@@ -139,11 +139,11 @@ export const ms: Strings = {
 
   errorAccuracyLimit: 'Masukkan had ketepatan sifar atau positif, atau biarkan kosong.',
   errorMapConsent: 'Sahkan notis privasi peta sebelum meminta sumber peta daripada CARTO.',
-  errorMalformedJson: 'Ini bukan fail JSON yang sah atau lengkap.',
+  errorMalformedJson: 'Ini bukan fail JSON yang sah atau lengkap. Pilih fail Timeline.json atau location-history.json yang dieksport dan bukannya arkib ZIP atau jenis fail lain.',
   errorLegacyFormat: 'Ini ialah format Google Takeout lama. Eksport data Garis Masa daripada telefon anda.',
   errorRawSignalsOnly: 'Eksport ini mengandungi isyarat mentah, tetapi tiada perjalanan Garis Masa yang dibina semula.',
   errorUnsupportedFormat: 'JSON Garis Masa mestilah tatasusunan atau mengandungi semanticSegments.',
-  errorNoUsableLocations: 'Eksport Garis Masa ini tidak mengandungi titik lokasi yang boleh digunakan.',
+  errorNoUsableLocations: 'Tiada sejarah lokasi tersimpan ditemui dalam fail ini. Pastikan Garis Masa diaktifkan dalam Google Maps, kemudian eksport dan cuba lagi selepas beberapa hari perjalanan direkodkan.',
   errorFileUnreadable: 'Fail yang dipilih tidak dapat dibaca.',
   errorSampleUnavailable: 'Contoh rekaan tidak dapat dimuatkan.',
   errorPreviewFailed: 'Pratonton gagal.',

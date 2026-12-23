@@ -168,11 +168,11 @@ export const ja: Strings = {
 
   errorAccuracyLimit: '0以上の数値を入力するか、空欄にしてください。',
   errorMapConsent: 'CARTOに地図リソースを要求する前に、地図のプライバシーに関する説明を確認してください。',
-  errorMalformedJson: '有効または完全な JSON ファイルではありません。',
+  errorMalformedJson: '有効または完全な JSON ファイルではありません。ZIP アーカイブや別のファイルではなく、書き出した Timeline.json または location-history.json を選んでください。',
   errorLegacyFormat: '以前の Google Takeout 形式です。端末からタイムライン データを書き出してください。',
   errorRawSignalsOnly: 'この書き出しには未処理のシグナルのみが含まれ、再構成されたタイムラインの移動経路がありません。',
   errorUnsupportedFormat: 'Timeline JSONは配列であるか、semanticSegmentsを含む必要があります。',
-  errorNoUsableLocations: 'このタイムラインの書き出しには使用できる位置情報がありません。',
+  errorNoUsableLocations: 'このファイルに保存された位置履歴が見つかりません。Google マップでタイムラインがオンになっているか確認し、数日分の記録がたまってから再度書き出してお試しください。',
   errorFileUnreadable: '選択したファイルを読み取れませんでした。',
   errorSampleUnavailable: '架空のサンプルを読み込めませんでした。',
   errorPreviewFailed: 'プレビューに失敗しました。',
