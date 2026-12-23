@@ -9,6 +9,9 @@ import {
   DEFAULT_VIDEO_FORMAT_KEY,
   isMp4,
   createFormatProbe,
+  estimatedOutputBytes,
+  fitFormatToOutputLimit,
+  minWebBitrate,
   MAX_OUTPUT_BYTES,
   resolveVideoFormat,
   VIDEO_FRAME_RATES,
@@ -205,6 +208,53 @@ describe('selected-format probes', () => {
     expect(await createFormatProbe()(VIDEO_FORMATS[0])).toBeNull();
     stubEncoder(async () => { throw new TypeError('Unsupported codec'); });
     expect(await createFormatProbe()(VIDEO_FORMATS[0])).toBeNull();
+  });
+
+  it('caches probes separately when bitrate differs for the same size and frame rate', async () => {
+    const called = vi.fn(async () => ({ supported: true }));
+    stubEncoder(called);
+    const probe = createFormatProbe();
+    const original = buildVideoFormat('portrait', 1080, 30);
+    const fitted = fitFormatToOutputLimit(original, 60);
+    expect(fitted.bitrate).toBeLessThan(original.bitrate);
+    expect(videoFormatSupportKey(fitted)).not.toBe(videoFormatSupportKey(original));
+
+    await probe(original);
+    await probe(fitted);
+    expect(called).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('fitFormatToOutputLimit', () => {
+  it('leaves formats that already fit within the output limit unchanged', () => {
+    const format = buildVideoFormat('square', 720, 30);
+    expect(fitFormatToOutputLimit(format, 15)).toBe(format);
+  });
+
+  it('adapts eligible high-resolution presets down to fit within 64 MiB with valid AVC levels', () => {
+    for (const [aspect, edge, fps, duration] of [
+      ['portrait', 720, 60, 60],
+      ['portrait', 1080, 30, 45],
+      ['portrait', 1080, 30, 60],
+      ['portrait', 1920, 30, 15],
+    ] as const) {
+      const original = buildVideoFormat(aspect, edge, fps);
+      expect(estimatedOutputBytes(original, duration)).toBeGreaterThan(MAX_OUTPUT_BYTES);
+      const fitted = fitFormatToOutputLimit(original, duration);
+      expect(fitted.bitrate).toBeGreaterThanOrEqual(minWebBitrate(edge));
+      expect(fitted.bitrate).toBeLessThan(original.bitrate);
+      expect(estimatedOutputBytes(fitted, duration)).toBeLessThanOrEqual(MAX_OUTPUT_BYTES);
+      expect(fitted.codecCandidates.length).toBeGreaterThan(0);
+      const level = AVC_LEVELS[fitted.codecCandidates[0].slice(-2)];
+      expect(level.maxBr).toBeGreaterThanOrEqual(fitted.bitrate);
+    }
+  });
+
+  it('keeps extreme presets above the limit when fitting would fall below the quality floor', () => {
+    const extreme = buildVideoFormat('portrait', 1920, 60);
+    const fitted = fitFormatToOutputLimit(extreme, 60);
+    expect(fitted).toBe(extreme);
+    expect(estimatedOutputBytes(fitted, 60)).toBeGreaterThan(MAX_OUTPUT_BYTES);
   });
 });
 

@@ -6,7 +6,7 @@ import { applyStrings, syncDocumentLang } from './i18n-dom';
 import { applyFlowStrings, flowText } from './flow-i18n';
 import type { FlowKey } from './flow-i18n';
 import { readDistanceUnitPreference, writeDistanceUnitPreference, resolveDistanceUnit, isDistanceUnitPreference } from './distance-unit';
-import { buildVideoFormat, compatibilityStatusKey, createFormatProbe, estimatedOutputBytes, MAX_OUTPUT_BYTES } from './video-format';
+import { buildVideoFormat, compatibilityStatusKey, createFormatProbe, estimatedOutputBytes, fitFormatToOutputLimit, MAX_OUTPUT_BYTES } from './video-format';
 import type { VideoAspectRatio, ResolvedVideoFormat } from './video-format';
 import { ImportError } from './import-types';
 import type { TimelineScan, RangeRequest } from './import-types';
@@ -182,11 +182,12 @@ function currentDuration(): number { return Number(advanced.checked ? duration.v
 function currentSimpleQuality() { return resolveSimpleQuality(simpleQuality.value); }
 function currentFormat() {
   const simple = currentSimpleQuality();
-  return buildVideoFormat(
+  const base = buildVideoFormat(
     aspect.value as VideoAspectRatio,
     advanced.checked ? Number(resolution.value) : simple.resolution,
     advanced.checked ? Number(frameRate.value) : simple.frameRate,
   );
+  return fitFormatToOutputLimit(base, currentDuration());
 }
 function currentCamera(): CameraMovement { return advanced.checked ? camera.value as CameraMovement : 'steady'; }
 function range(): RangeRequest {

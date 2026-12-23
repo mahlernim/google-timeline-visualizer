@@ -6,7 +6,7 @@ import {
   syncAdvancedFieldsFromSimple,
   validateWebSettings,
 } from './web-settings';
-import { buildVideoFormat, estimatedOutputBytes, MAX_OUTPUT_BYTES } from './video-format';
+import { buildVideoFormat, estimatedOutputBytes, fitFormatToOutputLimit, MAX_OUTPUT_BYTES } from './video-format';
 
 describe('web preset validation', () => {
   it('supports standard 1080p alongside existing sizes and rejects values outside the menus', () => {
@@ -42,7 +42,8 @@ describe('web preset validation', () => {
     expect(estimatedOutputBytes(buildVideoFormat('portrait', 720, 30), 30)).toBeLessThan(MAX_OUTPUT_BYTES);
     expect(estimatedOutputBytes(buildVideoFormat('portrait', 1080, 30), 15)).toBeLessThan(MAX_OUTPUT_BYTES);
     expect(estimatedOutputBytes(buildVideoFormat('portrait', 1080, 30), 30)).toBeLessThan(MAX_OUTPUT_BYTES);
-    expect(estimatedOutputBytes(buildVideoFormat('portrait', 1920, 60), 60)).toBeGreaterThan(MAX_OUTPUT_BYTES);
+    expect(estimatedOutputBytes(fitFormatToOutputLimit(buildVideoFormat('portrait', 1080, 30), 60), 60)).toBeLessThanOrEqual(MAX_OUTPUT_BYTES);
+    expect(estimatedOutputBytes(fitFormatToOutputLimit(buildVideoFormat('portrait', 1920, 60), 60), 60)).toBeGreaterThan(MAX_OUTPUT_BYTES);
     expect(estimatedOutputBytes(buildVideoFormat('square', 480, 15), 15)).toBeLessThan(MAX_OUTPUT_BYTES);
   });
 

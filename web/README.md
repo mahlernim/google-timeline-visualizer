@@ -22,10 +22,13 @@ durations of 15, 20, 30, 45, or 60 seconds. Advanced settings expose camera
 movement, location filtering, and raw signals. Resolution choices are 480p,
 720p, 1024p, 1080p, and 1920p (the short edge), with frame rates of 15, 30, or
 60 fps. Raw accuracy stays at the existing 100-meter default without a separate
-control. All numeric video settings use validated selections. Every new session
-starts in simple mode (defaulting to 720p at 30 fps on iOS and 480p at 15 fps
-elsewhere). Unsupported export configurations remain explicit and never silently
-change the user's selection.
+control. All numeric video settings use validated selections. When a selected
+high-resolution or longer duration exceeds the 64 MiB in-memory export cap at
+the default Android-parity bitrate, the web app lowers the target bitrate down
+to a resolution quality floor so eligible exports still fit safely in memory.
+Every new session starts in simple mode (defaulting to 720p at 30 fps on iOS and
+480p at 15 fps elsewhere). Unsupported export configurations remain explicit and
+never silently change the user's selection.
 
 Import runs in a cancellable worker using 64 KiB input chunks. It scans available
 dates and builds an in-memory index of semantic record byte ranges. The first pass
