@@ -180,6 +180,67 @@ export async function probeOpfsExportLimit(options: {
   };
 }
 
+export interface OpfsLimitTracker {
+  currentLimit(): number;
+  startStartupProbe(onUpdate?: (limit: number) => void): Promise<number>;
+  probeForExport(signal?: AbortSignal): Promise<number>;
+  setLimit(maxOutputBytes: number): void;
+}
+
+/**
+ * Serializes startup and Step 3 OPFS probes with a generation token and AbortController so a
+ * delayed startup response can never overwrite a newer Step 3 export limit or fallback limit.
+ */
+export function createOpfsLimitTracker(
+  probeFn: (options?: { readonly signal?: AbortSignal }) => Promise<OpfsProbeResult> = probeOpfsExportLimit,
+): OpfsLimitTracker {
+  let limit = MAX_OUTPUT_BYTES;
+  let generation = 0;
+  let startupController: AbortController | null = null;
+
+  const cancelStartup = (): void => {
+    if (startupController) {
+      startupController.abort();
+      startupController = null;
+    }
+  };
+
+  return {
+    currentLimit: () => limit,
+    async startStartupProbe(onUpdate) {
+      cancelStartup();
+      const gen = ++generation;
+      const controller = new AbortController();
+      startupController = controller;
+      try {
+        const result = await probeFn({ signal: controller.signal });
+        if (gen !== generation) return limit;
+        limit = result.maxOutputBytes;
+        onUpdate?.(limit);
+      } catch {
+        // Best-effort background probe; ignore cancellations and probe errors.
+      } finally {
+        if (startupController === controller) startupController = null;
+      }
+      return limit;
+    },
+    async probeForExport(signal) {
+      cancelStartup();
+      const gen = ++generation;
+      const result = await probeFn({ signal });
+      if (gen === generation) {
+        limit = result.maxOutputBytes;
+      }
+      return limit;
+    },
+    setLimit(maxOutputBytes) {
+      cancelStartup();
+      generation += 1;
+      limit = Math.max(MAX_OUTPUT_BYTES, maxOutputBytes);
+    },
+  };
+}
+
 export class MemoryMp4Sink implements Mp4OutputSink {
   readonly kind = 'memory' as const;
   private readonly buffer = new Mp4Buffer();

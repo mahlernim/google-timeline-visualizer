@@ -6,7 +6,7 @@ import { applyStrings, syncDocumentLang } from './i18n-dom';
 import { applyFlowStrings, flowText } from './flow-i18n';
 import type { FlowKey } from './flow-i18n';
 import { readDistanceUnitPreference, writeDistanceUnitPreference, resolveDistanceUnit, isDistanceUnitPreference } from './distance-unit';
-import { buildVideoFormat, compatibilityStatusKey, createFormatProbe, estimatedOutputBytes, fitFormatToOutputLimit, MAX_OUTPUT_BYTES } from './video-format';
+import { buildVideoFormat, compatibilityStatusKey, createFormatProbe, estimatedOutputBytes, fitFormatToOutputLimit } from './video-format';
 import type { VideoAspectRatio, ResolvedVideoFormat } from './video-format';
 import { ImportError } from './import-types';
 import type { TimelineScan, RangeRequest } from './import-types';
@@ -28,7 +28,7 @@ import {
 import { createBrowserExportWakeLock } from './wake-lock';
 import { sweepOrphanOpfsExports } from './opfs-storage';
 import { createResultLifecycle } from './result-lifecycle';
-import { probeOpfsExportLimit } from './mp4-sink';
+import { createOpfsLimitTracker } from './mp4-sink';
 import type { Mp4ExportResult } from './mp4-sink';
 import { frameAtElapsedSeconds } from './animation';
 import { isIosDevice, isChromiumEngine, isShareBlockedByChromiumLimit, platformLayout, isInAppBrowser, isStandaloneDisplay } from './device';
@@ -103,9 +103,9 @@ let controller: AbortController | null = null;
 let renderer: typeof import('./renderer') | null = null;
 let encoder: typeof import('./video') | null = null;
 let prepared: PreparedJourney | null = null;
-let supportedFormat: ResolvedVideoFormat | null = null;
-let activeMaxOutputBytes = MAX_OUTPUT_BYTES;
-const activeMaxMiB = (): number => Math.round(activeMaxOutputBytes / (1024 * 1024));
+const opfsLimitTracker = createOpfsLimitTracker();
+let supportedExport: { readonly format: ResolvedVideoFormat; readonly maxOutputBytes: number } | null = null;
+const activeMaxMiB = (): number => Math.round(opfsLimitTracker.currentLimit() / (1024 * 1024));
 let compatibilityText: () => string = () => '';
 const resultLifecycle = createResultLifecycle({
   revokeObjectUrl: (url) => URL.revokeObjectURL(url),
@@ -204,7 +204,7 @@ function currentFormat() {
     advanced.checked ? Number(resolution.value) : simple.resolution,
     advanced.checked ? Number(frameRate.value) : simple.frameRate,
   );
-  return fitFormatToOutputLimit(base, currentDuration(), activeMaxOutputBytes);
+  return fitFormatToOutputLimit(base, currentDuration(), opfsLimitTracker.currentLimit());
 }
 function currentCamera(): CameraMovement { return advanced.checked ? camera.value as CameraMovement : 'steady'; }
 function range(): RangeRequest {
@@ -319,11 +319,11 @@ function refresh(): void {
   const estimate = estimatedOutputBytes(currentFormat(), currentDuration());
   el('size-estimate').textContent = f('estimatedSize') + ' · ' + i18n.formatNumber(estimate / 1024 ** 2, { maximumFractionDigits: 1 }) + ' MiB';
   el('format-warning').textContent = i18n.t('sizeLimitHint', { limit: activeMaxMiB() });
-  el('format-warning').hidden = estimate <= activeMaxOutputBytes;
+  el('format-warning').hidden = estimate <= opfsLimitTracker.currentLimit();
   el('preview-export-duration').textContent = f('exportDuration') + ' · ' + i18n.t('durationSeconds', { count: currentDuration() });
   cancel.hidden = !busy;
   progress.hidden = !busy;
-  createButton.disabled = busy || supportedFormat === null;
+  createButton.disabled = busy || supportedExport === null;
   previewButton.disabled = busy || points.length < 2;
   const activeResult = resultLifecycle.current();
   const shareBlockedByChromium = activeResult !== null
@@ -441,7 +441,7 @@ function showStep(target: number, stopReason: StopReason = 'step_nav'): void {
   if (target < step) {
     stop(stopReason);
     releaseResult();
-    supportedFormat = null;
+    supportedExport = null;
     if (target <= 1) { points = []; distance = 0; }
   }
   step = target;
@@ -541,19 +541,18 @@ next.addEventListener('click', async () => {
   } else if (step === 2 && requireConsent()) {
     releasePreview();
     showStep(3);
-    supportedFormat = null;
+    supportedExport = null;
     await job('working', async (signal, current) => {
       el('compatibility-status').textContent = '';
       compatibilityText = () => '';
-      const opfsProbe = await probeOpfsExportLimit({ signal });
+      const probedLimit = await opfsLimitTracker.probeForExport(signal);
       if (!current()) return;
-      activeMaxOutputBytes = opfsProbe.maxOutputBytes;
       const format = currentFormat();
       const durationSeconds = currentDuration();
       const meta = formatMeta(format, durationSeconds);
       el('export-settings').textContent = format.width + ' × ' + format.height + ' · ' + format.frameRate + ' fps · '
         + i18n.t('durationSeconds', { count: durationSeconds });
-      if (estimatedOutputBytes(format, durationSeconds) > activeMaxOutputBytes) {
+      if (estimatedOutputBytes(format, durationSeconds) > probedLimit) {
         exportTracker.blocked('outputTooLarge', meta);
         throw new Error('outputTooLarge');
       }
@@ -561,7 +560,7 @@ next.addEventListener('click', async () => {
       signal.throwIfAborted();
       const codec = await probe(format);
       if (!current()) return;
-      supportedFormat = codec ? { ...format, codec } : null;
+      supportedExport = codec ? { format: { ...format, codec }, maxOutputBytes: probedLimit } : null;
       const statusKey = compatibilityStatusKey(codec);
       if (statusKey !== 'compatibilityFull') {
         exportTracker.blocked(statusKey, meta);
@@ -616,8 +615,8 @@ async function runPreview(): Promise<void> {
   });
 }
 async function runExport(): Promise<void> {
-  if (!supportedFormat || !encoder || !requireConsent()) return;
-  const format = supportedFormat;
+  if (!supportedExport || !encoder || !requireConsent()) return;
+  const { format, maxOutputBytes } = supportedExport;
   const videoEncoder = encoder;
   const durationSeconds = currentDuration();
   const style = currentMapStyle();
@@ -643,11 +642,11 @@ async function runExport(): Promise<void> {
         durationSeconds,
         overlay: overlay(),
         signal,
-        maxOutputBytes: activeMaxOutputBytes,
+        maxOutputBytes,
         probeFormat: probe,
         onMemoryFallback: (fallbackMaxBytes, refitted) => {
-          activeMaxOutputBytes = fallbackMaxBytes;
-          supportedFormat = refitted;
+          opfsLimitTracker.setLimit(fallbackMaxBytes);
+          supportedExport = refitted ? { format: refitted, maxOutputBytes: fallbackMaxBytes } : null;
           if (refitted) {
             el('export-settings').textContent = refitted.width + ' × ' + refitted.height + ' · ' + refitted.frameRate + ' fps · '
               + i18n.t('durationSeconds', { count: durationSeconds });
@@ -723,7 +722,7 @@ form.addEventListener('submit', (event) => event.preventDefault());
 form.addEventListener('input', () => {
   if (step !== 1) return;
   points = [];
-  supportedFormat = null;
+  supportedExport = null;
   releasePreview();
   releaseResult();
   errorText = null;
@@ -810,10 +809,9 @@ unitSelect.value = unitPreference;
 localize();
 emitStepView(step);
 void sweepOrphanOpfsExports();
-void probeOpfsExportLimit().then((res) => {
-  activeMaxOutputBytes = res.maxOutputBytes;
+void opfsLimitTracker.startStartupProbe(() => {
   if (step <= 2) refresh();
-}).catch(() => undefined);
+});
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     void navigator.serviceWorker.register(import.meta.env.BASE_URL + 'service-worker.js?v=' + import.meta.env.VITE_SW_VERSION,

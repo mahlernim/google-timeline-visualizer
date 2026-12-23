@@ -43,6 +43,7 @@ The web app is a lightweight preview of the Android product. Its landing page
 loads no renderer or encoder. Import, date selection, preview, and export are
 separate steps. Web-specific limits include 100,000 selected input points, a
 640-pixel preview longest edge, 15 fps preview, a 32 MiB decoded map cache, and
-64 MiB MP4 output. Advanced settings preserve the existing export bounds, subject
+up to 256 MiB MP4 output via OPFS streaming (64 MiB for the in-memory fallback).
+Advanced settings preserve the existing export bounds, subject
 to the output budget and exact browser codec support. No silent export downgrade
 is applied. See the web README for import context and resource limits.

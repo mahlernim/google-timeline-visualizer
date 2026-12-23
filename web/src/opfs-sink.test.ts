@@ -7,6 +7,7 @@ import {
   OpfsMp4Sink,
   canAttemptOpfs,
   createMp4OutputSink,
+  createOpfsLimitTracker,
   deriveActiveMaxOutputBytes,
   hasEnoughOpfsStorage,
   probeOpfsExportLimit,
@@ -711,5 +712,51 @@ describe('OPFS streaming sink and worker protocol', () => {
         createWorker: () => createMessageChannelWorker(opfs.getRoot),
       },
     })).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
+  it('prevents a delayed startup OPFS probe from overwriting a newer Step 3 limit', async () => {
+    const MIB = 1024 * 1024;
+    let resolveStartup!: (value: { opfsAvailable: boolean; maxOutputBytes: number }) => void;
+    let startupSignal: AbortSignal | undefined;
+    const probeFn = vi.fn((opts?: { readonly signal?: AbortSignal }) => {
+      if (probeFn.mock.calls.length === 1) {
+        startupSignal = opts?.signal;
+        return new Promise<{ opfsAvailable: boolean; maxOutputBytes: number }>((resolve) => {
+          resolveStartup = resolve;
+        });
+      }
+      return Promise.resolve({ opfsAvailable: true, maxOutputBytes: 256 * MIB });
+    });
+
+    const tracker = createOpfsLimitTracker(probeFn);
+    const onStartupUpdate = vi.fn();
+    const startupPromise = tracker.startStartupProbe(onStartupUpdate);
+
+    // Step 3 finishes first with 256 MiB and must abort/invalidate the startup probe.
+    const exportLimit = await tracker.probeForExport();
+    expect(exportLimit).toBe(256 * MIB);
+    expect(startupSignal?.aborted).toBe(true);
+
+    // Late startup response resolves with 64 MiB after Step 3 completed.
+    resolveStartup({ opfsAvailable: false, maxOutputBytes: 64 * MIB });
+    await startupPromise;
+
+    expect(tracker.currentLimit()).toBe(256 * MIB);
+    expect(onStartupUpdate).not.toHaveBeenCalled();
+  });
+
+  it('invalidates an in-flight startup probe when fallback limit is set explicitly', async () => {
+    const MIB = 1024 * 1024;
+    let resolveStartup!: (value: { opfsAvailable: boolean; maxOutputBytes: number }) => void;
+    const tracker = createOpfsLimitTracker(() => new Promise((resolve) => { resolveStartup = resolve; }));
+    const onStartupUpdate = vi.fn();
+
+    const startupPromise = tracker.startStartupProbe(onStartupUpdate);
+    tracker.setLimit(64 * MIB);
+    resolveStartup({ opfsAvailable: true, maxOutputBytes: 256 * MIB });
+    await startupPromise;
+
+    expect(tracker.currentLimit()).toBe(64 * MIB);
+    expect(onStartupUpdate).not.toHaveBeenCalled();
   });
 });
