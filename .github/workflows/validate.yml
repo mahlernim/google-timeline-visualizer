@@ -10,6 +10,32 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Detect Android changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      android: ${{ steps.detect.outputs.android }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # A pull request checks out its merge commit, whose first parent is the base.
+          fetch-depth: 2
+      - name: Skip Android jobs only when every changed file is under web/
+        id: detect
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          android=true
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+            if ! grep -qv '^web/' <<< "$files"; then
+              android=false
+            fi
+          fi
+          echo "android=$android" >> "$GITHUB_OUTPUT"
+
   signed-vector-device-build:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -47,6 +73,8 @@ jobs:
           retention-days: 1
 
   android:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -58,9 +86,29 @@ jobs:
         with:
           packages: platform-tools
       - uses: gradle/actions/setup-gradle@v5
-      - name: Test, lint, and build
+      - name: Identify Robolectric Android runtimes
+        id: robolectric
+        shell: bash
         run: |
-          ./gradlew testGithubDebugUnitTest testPlayDebugUnitTest lint assembleGithubDebug assemblePlayDebug assembleJournalLabDebug --stacktrace
+          set -euo pipefail
+          version=$(grep -oE 'org\.robolectric:robolectric:[0-9.]+' app/build.gradle.kts)
+          sdks=$(grep -rhoE 'sdk = \[[^]]*\]' app/src/test | sort -u)
+          key=$(printf '%s\n%s\n' "$version" "$sdks" | sha256sum | cut -d ' ' -f 1)
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+      # Robolectric downloads these outside Gradle, so setup-gradle does not cache them.
+      - name: Cache Robolectric Android runtimes
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ steps.robolectric.outputs.key }}
+          restore-keys: robolectric-${{ runner.os }}-
+      - name: Test, lint, and build
+        env:
+          # Play shares the GitHub unit tests. Pull requests still build it, and main and releases test it.
+          PLAY_UNIT_TESTS: ${{ github.event_name != 'pull_request' && 'testPlayDebugUnitTest' || '' }}
+        run: |
+          # shellcheck disable=SC2086 # Empty on pull requests, so it must disappear when unquoted.
+          ./gradlew testGithubDebugUnitTest $PLAY_UNIT_TESTS lint assembleGithubDebug assemblePlayDebug assembleJournalLabDebug --stacktrace
           ./gradlew testJournalLabDebugUnitTest \
             --tests dev.mahlernim.timelinevisualizer.JournalLabUiTest \
             --tests dev.mahlernim.timelinevisualizer.JournalOnboardingUiTest \
@@ -85,6 +133,8 @@ jobs:
       - run: python -m pytest
 
   device-smoke:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
