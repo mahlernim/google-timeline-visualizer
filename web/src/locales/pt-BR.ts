@@ -219,4 +219,6 @@ export const ptBR: Strings = {
   rangeTooLargeIos: 'A seleção é muito grande para o navegador. Escolha um período menor e tente novamente.',
   errorNoEncoderIos: 'Este navegador não consegue criar vídeo MP4. Abra esta página em uma versão atualizada do Safari com suporte a H.264.',
   retryWithImageMapButton: 'Tentar novamente com mapa de imagens',
+  androidHandoffTitle: 'Aproveite ainda mais no app Android',
+  androidHandoffBody: 'Sem anúncios, exportação em 1080p e 4K sem limites de memória do navegador e diário de viagem integrado.',
 };

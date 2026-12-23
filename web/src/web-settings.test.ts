@@ -4,6 +4,7 @@ import {
   defaultSimpleQuality,
   formatSimpleModeSummary,
   resolveSimpleQuality,
+  showAndroidExportHandoff,
   syncAdvancedFieldsFromSimple,
   validateWebSettings,
 } from './web-settings';
@@ -101,5 +102,12 @@ describe('web preset validation', () => {
     expect(canRetryWithImageMap(false, 'vector', 3)).toBe(false);
     expect(canRetryWithImageMap(true, 'vector', 0)).toBe(false);
     expect(canRetryWithImageMap(true, 'vector', 1)).toBe(false);
+  });
+
+  it('shows the Android export handoff card only on Android after a video is ready', () => {
+    expect(showAndroidExportHandoff('android', true)).toBe(true);
+    expect(showAndroidExportHandoff('android', false)).toBe(false);
+    expect(showAndroidExportHandoff('ios', true)).toBe(false);
+    expect(showAndroidExportHandoff('other', true)).toBe(false);
   });
 });

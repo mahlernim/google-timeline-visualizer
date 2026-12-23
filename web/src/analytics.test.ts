@@ -163,6 +163,7 @@ describe('web funnel analytics', () => {
       ['export_cancel', { cancel_reason: 'cancel_button', ...LOWER_META, ...IOS_IN_APP }, { cancel_reason: 'cancel_button', ...LOWER_META, ...IOS_IN_APP }],
       ['export_share', { outcome: 'success', ...IOS_IN_APP }, { outcome: 'success', ...IOS_IN_APP }],
       ['export_download', { ...IOS_IN_APP }, { ...IOS_IN_APP }],
+      ['export_android_cta', { cta: 'play_store', platform_layout: 'android', is_in_app_browser: false }, { cta: 'play_store', platform_layout: 'android', is_in_app_browser: false }],
     ];
 
     for (const [event, payload, expected] of cases) {

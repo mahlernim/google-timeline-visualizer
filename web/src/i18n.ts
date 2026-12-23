@@ -245,6 +245,8 @@ export interface Strings {
   rangeTooLargeIos: string;
   errorNoEncoderIos: string;
   retryWithImageMapButton: string;
+  androidHandoffTitle: string;
+  androidHandoffBody: string;
 }
 
 export type StringKey = keyof Strings;

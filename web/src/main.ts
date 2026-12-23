@@ -22,6 +22,7 @@ import {
   formatSimpleModeSummary,
   selectNoEncoderKey,
   canRetryWithImageMap,
+  showAndroidExportHandoff,
   syncAdvancedFieldsFromSimple,
 } from './web-settings';
 import { createBrowserExportWakeLock } from './wake-lock';
@@ -240,6 +241,7 @@ function releaseResult(): void {
   resultVideo.hidden = true;
   resultActions.hidden = true;
   el('homescreen-hint').hidden = true;
+  el('android-handoff').hidden = true;
   download.removeAttribute('href');
   if (resultUrl) URL.revokeObjectURL(resultUrl);
   resultUrl = null;
@@ -310,6 +312,7 @@ function refresh(): void {
   el('simple-quality-field').hidden = advanced.checked;
   el('simple-duration-field').hidden = advanced.checked;
   el('homescreen-hint').hidden = !(ios && !standalone && resultFile !== null);
+  el('android-handoff').hidden = !showAndroidExportHandoff(layout, resultFile !== null);
   el('month-range-fields').classList.toggle('hidden', exact.checked);
   el('exact-date-fields').classList.toggle('hidden', !exact.checked);
   el('raw-signals-row').classList.toggle('hidden', !scan?.hasRaw);
@@ -717,6 +720,12 @@ share.addEventListener('click', async () => {
 });
 download.addEventListener('click', () => {
   if (resultUrl) trackEvent('export_download', { ...deviceContext });
+});
+el('android-handoff-play').addEventListener('click', () => {
+  trackEvent('export_android_cta', { cta: 'play_store', ...deviceContext });
+});
+el('android-handoff-apk').addEventListener('click', () => {
+  trackEvent('export_android_cta', { cta: 'apk_download', ...deviceContext });
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && step === 2 && busy) stop('visibility_hidden'); });
 window.addEventListener('languagechange', localize);

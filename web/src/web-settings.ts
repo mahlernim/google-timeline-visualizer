@@ -1,3 +1,5 @@
+import type { PlatformLayout } from './device';
+
 export const WEB_RESOLUTIONS = [480, 720, 1024, 1080, 1920] as const;
 export const WEB_FRAME_RATES = [15, 30, 60] as const;
 export const WEB_DURATIONS = [15, 20, 30, 45, 60] as const;
@@ -43,6 +45,10 @@ export function canRetryWithImageMap(
   step: number,
 ): boolean {
   return isVectorError && mapStyle === 'vector' && (step === 2 || step === 3);
+}
+
+export function showAndroidExportHandoff(layout: PlatformLayout, hasResult: boolean): boolean {
+  return layout === 'android' && hasResult;
 }
 
 export interface AdvancedSettingsSyncInput {

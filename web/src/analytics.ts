@@ -97,6 +97,7 @@ export interface AnalyticsEventMap {
   export_cancel: ExportFormatMeta & { cancel_reason: ExportCancelReason } & DeviceContext;
   export_share: { outcome: ShareOutcome } & DeviceContext;
   export_download: DeviceContext;
+  export_android_cta: { cta: 'play_store' | 'apk_download' } & DeviceContext;
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventMap;
@@ -126,6 +127,7 @@ const ALLOWED_KEYS: { [K in AnalyticsEventName]: ReadonlyArray<keyof AnalyticsEv
   export_cancel: ['cancel_reason', 'aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'platform_layout', 'is_in_app_browser'],
   export_share: ['outcome', 'platform_layout', 'is_in_app_browser'],
   export_download: ['platform_layout', 'is_in_app_browser'],
+  export_android_cta: ['cta', 'platform_layout', 'is_in_app_browser'],
 };
 
 const IMPORT_ERROR_CODES = new Set<ImportErrorCode>([
@@ -221,7 +223,7 @@ export function sanitizeEventParams<K extends AnalyticsEventName>(
   params: AnalyticsEventMap[K],
 ): Record<string, string | number | boolean> {
   const clean: Record<string, string | number | boolean> = {};
-  const source = params as Record<string, unknown>;
+  const source = params as unknown as Record<string, unknown>;
   for (const key of ALLOWED_KEYS[event]) {
     const value = source[key as string];
     if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {

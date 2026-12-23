@@ -162,4 +162,6 @@ export const id: Strings = {
   rangeTooLargeIos: 'Pilihan ini terlalu besar untuk browser. Pilih rentang tanggal yang lebih singkat lalu coba lagi.',
   errorNoEncoderIos: 'Browser ini tidak dapat membuat video MP4. Buka halaman ini di Safari terbaru yang mendukung H.264.',
   retryWithImageMapButton: 'Coba lagi dengan peta standar',
+  androidHandoffTitle: 'Lebih nyaman di aplikasi Android',
+  androidHandoffBody: 'Tanpa iklan, ekspor 1080p dan 4K tanpa batas memori browser, serta jurnal perjalanan bawaan.',
   };
