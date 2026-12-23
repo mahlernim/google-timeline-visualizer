@@ -1,6 +1,6 @@
 # Timeline Visualizer web app privacy
 
-**Effective date:** December 22, 2026
+**Effective date:** December 23, 2026
 
 **Developer:** MahlerLab
 
@@ -83,11 +83,21 @@ controls displayed on the site.
 
 ## Browser storage
 
-Selected Timeline data and generated videos remain in the current browser page.
+Selected Timeline data remains in the current browser page. In browsers that
+support the Origin Private File System (OPFS), the web app may write the
+generated MP4 to a temporary local OPFS file so preview, download, and sharing
+do not need to keep the entire video in page memory. That temporary file stays
+only on your device while the result is available for preview, download, or
+sharing. It is deleted when replaced, and the web app attempts to delete idle
+files when the page closes. Because browser teardown can interrupt cleanup and
+active downloads or shares are left intact, any leftover files are removed on
+the next visit. In other browsers, the generated MP4 stays in page memory
+until replaced or closed.
+
 The service worker may cache static application files so the interface can load
 reliably. It does not cache the selected Timeline JSON or generated MP4. Closing
 or reloading the page clears the active Timeline data. Browser site settings can
-be used to remove cached application files.
+be used to remove cached application files and temporary local storage.
 
 The renderer keeps map resources and a reusable background image in page memory
 while preparing or rendering a journey, then releases them when the work finishes

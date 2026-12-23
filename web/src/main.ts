@@ -26,6 +26,9 @@ import {
   syncAdvancedFieldsFromSimple,
 } from './web-settings';
 import { createBrowserExportWakeLock } from './wake-lock';
+import { sweepOrphanOpfsExports } from './opfs-storage';
+import { createResultLifecycle } from './result-lifecycle';
+import type { Mp4ExportResult } from './mp4-sink';
 import { frameAtElapsedSeconds } from './animation';
 import { isIosDevice, platformLayout, isInAppBrowser, isStandaloneDisplay } from './device';
 import {
@@ -101,8 +104,9 @@ let encoder: typeof import('./video') | null = null;
 let prepared: PreparedJourney | null = null;
 let supportedFormat: ResolvedVideoFormat | null = null;
 let compatibilityText: () => string = () => '';
-let resultUrl: string | null = null;
-let resultFile: File | null = null;
+const resultLifecycle = createResultLifecycle({
+  revokeObjectUrl: (url) => URL.revokeObjectURL(url),
+});
 let statusText: () => string = () => '';
 let errorText: (() => string) | null = null;
 const probe = createFormatProbe();
@@ -234,7 +238,7 @@ function releasePreview(): void {
   canvas.height = 1;
   canvas.hidden = true;
 }
-function releaseResult(): void {
+function clearResultUi(): void {
   resultVideo.pause();
   resultVideo.removeAttribute('src');
   resultVideo.load();
@@ -243,9 +247,10 @@ function releaseResult(): void {
   el('homescreen-hint').hidden = true;
   el('android-handoff').hidden = true;
   download.removeAttribute('href');
-  if (resultUrl) URL.revokeObjectURL(resultUrl);
-  resultUrl = null;
-  resultFile = null;
+}
+function releaseResult(): void {
+  clearResultUi();
+  resultLifecycle.release();
 }
 function renderStatus(): void {
   el('progress-label').textContent = statusText() + (busy && step <= 1 ? ' · ' + i18n.formatPercent(progress.value) : '');
@@ -303,16 +308,17 @@ function refresh(): void {
   progress.hidden = !busy;
   createButton.disabled = busy || supportedFormat === null;
   previewButton.disabled = busy || points.length < 2;
-  share.hidden = !resultFile || typeof navigator.share !== 'function'
-    || (typeof navigator.canShare === 'function' && !navigator.canShare({ files: [resultFile] }));
+  const activeResult = resultLifecycle.current();
+  share.hidden = !activeResult || typeof navigator.share !== 'function'
+    || (typeof navigator.canShare === 'function' && !navigator.canShare({ files: [activeResult.result.file] }));
   el('advanced-fields').hidden = !advanced.checked;
   el('mode-summary').textContent = advanced.checked
     ? f('advanced')
     : formatSimpleModeSummary(f('simpleHint'), currentSimpleQuality());
   el('simple-quality-field').hidden = advanced.checked;
   el('simple-duration-field').hidden = advanced.checked;
-  el('homescreen-hint').hidden = !(ios && !standalone && resultFile !== null);
-  el('android-handoff').hidden = !showAndroidExportHandoff(layout, resultFile !== null);
+  el('homescreen-hint').hidden = !(ios && !standalone && activeResult !== null);
+  el('android-handoff').hidden = !showAndroidExportHandoff(layout, activeResult !== null);
   el('month-range-fields').classList.toggle('hidden', exact.checked);
   el('exact-date-fields').classList.toggle('hidden', !exact.checked);
   el('raw-signals-row').classList.toggle('hidden', !scan?.hasRaw);
@@ -600,12 +606,14 @@ async function runExport(): Promise<void> {
     exportCanvas.width = format.width;
     exportCanvas.height = format.height;
     let journey: PreparedJourney | null = null;
+    let exportResult: Mp4ExportResult | null = null;
+    let handedOff = false;
     const wakeLock = createBrowserExportWakeLock();
     try {
       await wakeLock.acquire();
       signal.throwIfAborted();
       journey = await renderer.prepareJourney(points, format, currentCamera(), durationSeconds, signal, undefined, style);
-      const blob = await videoEncoder.createJourneyMp4(exportCanvas, journey, {
+      exportResult = await videoEncoder.createJourneyMp4(exportCanvas, journey, {
         format, durationSeconds, overlay: overlay(), signal,
         onProgress: (fraction) => {
           if (!current()) return;
@@ -615,16 +623,21 @@ async function runExport(): Promise<void> {
         },
       });
       if (!current()) return;
-      resultUrl = URL.createObjectURL(blob);
-      resultFile = new File([blob], 'timeline-journey.mp4', { type: 'video/mp4' });
-      download.href = resultUrl;
-      resultVideo.src = resultUrl;
+      const finishedSize = exportResult.size;
+      const url = URL.createObjectURL(exportResult.file);
+      resultLifecycle.adopt(exportResult, url);
+      handedOff = true;
+      download.href = url;
+      resultVideo.src = url;
       resultVideo.style.setProperty('--preview-aspect', String(format.width / format.height));
       resultVideo.hidden = false;
       resultActions.hidden = false;
-      exportTracker.complete(blob.size);
-      statusText = () => i18n.t('progressVideoReady', { size: i18n.formatNumber(blob.size / 1_000_000, { maximumFractionDigits: 1 }) });
+      exportTracker.complete(finishedSize);
+      statusText = () => i18n.t('progressVideoReady', { size: i18n.formatNumber(finishedSize / 1_000_000, { maximumFractionDigits: 1 }) });
     } finally {
+      if (!handedOff && exportResult) {
+        await exportResult.release().catch(() => undefined);
+      }
       renderer.releaseJourney(journey);
       exportCanvas.width = 1;
       exportCanvas.height = 1;
@@ -704,9 +717,11 @@ unitSelect.addEventListener('change', () => {
   localize();
 });
 share.addEventListener('click', async () => {
-  if (!resultFile || typeof navigator.share !== 'function') return;
+  const active = resultLifecycle.current();
+  if (!active || typeof navigator.share !== 'function') return;
+  const endShare = resultLifecycle.beginShare();
   try {
-    await navigator.share({ files: [resultFile], title: title.value });
+    await navigator.share({ files: [active.result.file], title: title.value });
     trackEvent('export_share', { outcome: 'success', ...deviceContext });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') {
@@ -716,10 +731,15 @@ share.addEventListener('click', async () => {
       errorText = () => i18n.t('errorShareUnavailable');
       renderStatus();
     }
+  } finally {
+    endShare();
   }
 });
 download.addEventListener('click', () => {
-  if (resultUrl) trackEvent('export_download', { ...deviceContext });
+  if (resultLifecycle.current()) {
+    resultLifecycle.markDownloaded();
+    trackEvent('export_download', { ...deviceContext });
+  }
 });
 el('android-handoff-play').addEventListener('click', () => {
   trackEvent('export_android_cta', { cta: 'play_store', ...deviceContext });
@@ -729,7 +749,7 @@ el('android-handoff-apk').addEventListener('click', () => {
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && step === 2 && busy) stop('visibility_hidden'); });
 window.addEventListener('languagechange', localize);
-window.addEventListener('pagehide', () => { stop('pagehide'); releaseResult(); resetSource(); points = []; });
+window.addEventListener('pagehide', () => { stop('pagehide'); clearResultUi(); resultLifecycle.handlePageHide(); resetSource(); points = []; });
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) {
     step = 0;
@@ -750,6 +770,7 @@ language.value = languagePreference;
 unitSelect.value = unitPreference;
 localize();
 emitStepView(step);
+void sweepOrphanOpfsExports();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     void navigator.serviceWorker.register(import.meta.env.BASE_URL + 'service-worker.js?v=' + import.meta.env.VITE_SW_VERSION,

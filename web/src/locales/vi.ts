@@ -180,6 +180,8 @@ export const vi: Strings = {
     "Trình duyệt này không thể tạo video {width}×{height} ở {fps} fps. Hãy chọn định dạng hoặc tốc độ khung hình khác.",
   errorEncoderOutput: "Bộ mã hóa video không tạo ra tệp MP4.",
   errorEncoderInvalid: "Bộ mã hóa video tạo ra tệp MP4 không hợp lệ.",
+  errorStorageFull:
+    "Không đủ dung lượng lưu trữ để tạo video. Hãy giải phóng dung lượng thiết bị hoặc chọn thời lượng ngắn hơn hoặc chất lượng thấp hơn.",
   errorCanvasUnavailable: "Không thể kết xuất Canvas.",
   errorCanvasSize:
     "Bản xem trước không dùng kích thước định dạng video đã chọn.",

@@ -154,6 +154,7 @@ export const ms: Strings = {
   errorFormatUnsupported: 'Pelayar ini tidak boleh mencipta video {width}×{height} pada {fps} fps. Pilih format atau kadar bingkai lain.',
   errorEncoderOutput: 'Pengekod video tidak menghasilkan fail MP4.',
   errorEncoderInvalid: 'Pengekod video menghasilkan fail MP4 yang tidak sah.',
+  errorStorageFull: 'Ruang storan tidak mencukupi untuk mencipta video. Kosongkan ruang peranti atau pilih tempoh lebih pendek atau kualiti lebih rendah.',
   errorCanvasUnavailable: 'Pemprosesan canvas tidak tersedia.',
   errorCanvasSize: 'Pratonton tidak menggunakan saiz format video yang dipilih.',
   errorAspectRatio: 'Perjalanan yang disediakan tidak sepadan dengan nisbah aspek canvas.',

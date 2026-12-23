@@ -1,3 +1,4 @@
+import type { Mp4OutputSink } from './mp4-sink';
 import type { OverlayText } from './renderer';
 
 export interface ExportOptions {
@@ -7,6 +8,8 @@ export interface ExportOptions {
   format: ResolvedVideoFormat;
   onProgress?: (fraction: number) => void;
   signal?: AbortSignal;
+  /** Optional sink override used by unit tests. */
+  createSink?: () => Promise<Mp4OutputSink> | Mp4OutputSink;
 }
 
 export type VideoAspectRatio = 'square' | 'portrait' | 'landscape';

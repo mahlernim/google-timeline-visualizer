@@ -191,6 +191,7 @@ export const en: Strings = {
   errorFormatUnsupported: 'This browser cannot create {width}×{height} video at {fps} fps. Choose another format or frame rate.',
   errorEncoderOutput: 'The video encoder did not produce an MP4 file.',
   errorEncoderInvalid: 'The video encoder produced an invalid MP4 file.',
+  errorStorageFull: 'Not enough storage space to create the video. Free up device storage or choose a shorter duration or lower quality.',
   errorCanvasUnavailable: 'Canvas rendering is unavailable.',
   errorCanvasSize: 'The preview is not using the selected video format size.',
   errorAspectRatio: 'The prepared journey does not match the canvas aspect ratio.',

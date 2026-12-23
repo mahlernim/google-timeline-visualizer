@@ -223,6 +223,7 @@ export interface Strings {
   errorFormatUnsupported: string;
   errorEncoderOutput: string;
   errorEncoderInvalid: string;
+  errorStorageFull: string;
   errorCanvasUnavailable: string;
   errorCanvasSize: string;
   errorAspectRatio: string;

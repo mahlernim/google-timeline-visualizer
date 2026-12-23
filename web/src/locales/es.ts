@@ -200,6 +200,7 @@ export const es: Strings = {
   errorFormatUnsupported: 'Este navegador no puede crear vídeos de {width}×{height} a {fps} fps. Elige otro formato o velocidad.',
   errorEncoderOutput: 'El codificador de vídeo no generó un archivo MP4.',
   errorEncoderInvalid: 'El codificador de vídeo generó un archivo MP4 no válido.',
+  errorStorageFull: 'No hay suficiente espacio de almacenamiento para crear el vídeo. Libera espacio en el dispositivo o elige una duración menor o menos calidad.',
   errorCanvasUnavailable: 'El renderizado de canvas no está disponible.',
   errorCanvasSize: 'La vista previa no usa el tamaño del formato de vídeo seleccionado.',
   errorAspectRatio: 'El viaje preparado no coincide con la relación de aspecto del canvas.',

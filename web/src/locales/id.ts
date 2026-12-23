@@ -144,6 +144,7 @@ export const id: Strings = {
   errorFormatUnsupported: 'Browser ini tidak dapat membuat video {width}×{height} pada {fps} fps. Pilih format atau laju frame lain.',
   errorEncoderOutput: 'Enkoder video tidak menghasilkan file MP4.',
   errorEncoderInvalid: 'Enkoder video menghasilkan file MP4 yang tidak valid.',
+  errorStorageFull: 'Ruang penyimpanan tidak cukup untuk membuat video. Kosongkan ruang perangkat atau pilih durasi lebih singkat atau kualitas lebih rendah.',
   errorCanvasUnavailable: 'Perenderan canvas tidak tersedia.',
   errorCanvasSize: 'Pratinjau tidak menggunakan ukuran format video yang dipilih.',
   errorAspectRatio: 'Perjalanan yang disiapkan tidak sesuai dengan rasio aspek canvas.',

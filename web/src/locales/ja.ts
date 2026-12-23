@@ -183,6 +183,7 @@ export const ja: Strings = {
   errorFormatUnsupported: 'このブラウザでは {width}×{height}、{fps} fps の動画を作成できません。別の形式またはフレームレートを選んでください。',
   errorEncoderOutput: '動画エンコーダーがMP4ファイルを出力しませんでした。',
   errorEncoderInvalid: '動画エンコーダーが無効なMP4ファイルを出力しました。',
+  errorStorageFull: '動画を作成するための空き容量が不足しています。端末の容量を空けるか、長さや画質を下げて再試行してください。',
   errorCanvasUnavailable: 'Canvasの描画を利用できません。',
   errorCanvasSize: 'プレビューが選択した動画形式のサイズを使用していません。',
   errorAspectRatio: '準備した移動経路がCanvasの縦横比と一致しません。',
