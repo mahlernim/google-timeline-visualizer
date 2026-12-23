@@ -7,7 +7,9 @@ import {
   OpfsMp4Sink,
   canAttemptOpfs,
   createMp4OutputSink,
+  deriveActiveMaxOutputBytes,
   hasEnoughOpfsStorage,
+  probeOpfsExportLimit,
 } from './mp4-sink';
 import type { WorkerLike } from './mp4-sink';
 import {
@@ -655,5 +657,59 @@ describe('OPFS streaming sink and worker protocol', () => {
     await sink.abort();
     expect(opfs.files().size).toBe(0);
     expect(locks.held()).toEqual([]);
+  });
+
+  it('derives active output limit from OPFS availability and storage quota', () => {
+    const MIB = 1024 * 1024;
+    expect(deriveActiveMaxOutputBytes(false, { quota: 500 * MIB, usage: 0 })).toBe(64 * MIB);
+    expect(deriveActiveMaxOutputBytes(true, undefined)).toBe(64 * MIB);
+    expect(deriveActiveMaxOutputBytes(true, { quota: 70 * MIB, usage: 0 })).toBe(64 * MIB);
+    expect(deriveActiveMaxOutputBytes(true, { quota: 180 * MIB, usage: 0 })).toBe(164 * MIB);
+    expect(deriveActiveMaxOutputBytes(true, { quota: 180.9 * MIB, usage: 0 })).toBe(164 * MIB);
+    expect(deriveActiveMaxOutputBytes(true, { quota: 1024 * MIB, usage: 0 })).toBe(256 * MIB);
+  });
+
+  it('probes OPFS with a real test file, cleans it up, falls back on open error, and respects abort', async () => {
+    const MIB = 1024 * 1024;
+    const opfs = createFakeOpfs();
+    const locks = createFakeLocks();
+
+    const ok = await probeOpfsExportLimit({
+      estimateStorage: async () => ({ quota: 500 * MIB, usage: 0 }),
+      opfs: {
+        fileName: 'export-probe.mp4',
+        getRoot: opfs.getRoot,
+        locks,
+        createWorker: () => createMessageChannelWorker(opfs.getRoot),
+      },
+    });
+    expect(ok).toEqual({ opfsAvailable: true, maxOutputBytes: 256 * MIB });
+    expect(opfs.files().size).toBe(0);
+    expect(locks.held()).toEqual([]);
+
+    const brokenOpfs = createFakeOpfs({ openError: new Error('blocked') });
+    const fallback = await probeOpfsExportLimit({
+      estimateStorage: async () => ({ quota: 500 * MIB, usage: 0 }),
+      opfs: {
+        fileName: 'export-probe-fail.mp4',
+        getRoot: brokenOpfs.getRoot,
+        locks,
+        createWorker: () => createMessageChannelWorker(brokenOpfs.getRoot),
+      },
+    });
+    expect(fallback).toEqual({ opfsAvailable: false, maxOutputBytes: 64 * MIB });
+    expect(locks.held()).toEqual([]);
+
+    const controller = new AbortController();
+    controller.abort();
+    await expect(probeOpfsExportLimit({
+      signal: controller.signal,
+      opfs: {
+        fileName: 'export-probe-abort.mp4',
+        getRoot: opfs.getRoot,
+        locks,
+        createWorker: () => createMessageChannelWorker(opfs.getRoot),
+      },
+    })).rejects.toMatchObject({ name: 'AbortError' });
   });
 });

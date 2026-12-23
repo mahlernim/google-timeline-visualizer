@@ -165,4 +165,7 @@ export const id: Strings = {
   retryWithImageMapButton: 'Coba lagi dengan peta standar',
   androidHandoffTitle: 'Lebih nyaman di aplikasi Android',
   androidHandoffBody: 'Tanpa iklan, ekspor 1080p dan 4K tanpa batas memori browser, serta jurnal perjalanan bawaan.',
+  sizeLimitHint: 'Melebihi batas ekspor {limit} MiB. Kurangi durasi, resolusi, atau laju frame. Anda tetap dapat mempratinjau.',
+  errorOutputTooLarge: 'Video ini melampaui batas web {limit} MiB. Kurangi durasi, resolusi, atau laju frame.',
+  shareLimitDownloadHint: 'Video di atas 50 MiB tidak dapat dibagikan langsung di browser ini. Gunakan Unduh MP4.',
   };

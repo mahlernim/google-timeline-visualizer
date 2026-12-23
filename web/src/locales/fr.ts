@@ -222,4 +222,7 @@ export const fr: Strings = {
   retryWithImageMapButton: 'Réessayer avec la carte en images',
   androidHandoffTitle: 'Profitez-en encore plus avec l’appli Android',
   androidHandoffBody: 'Sans publicité, exportation en 1080p et 4K sans limite de mémoire du navigateur et journal de voyage intégré.',
+  sizeLimitHint: 'La limite d’exportation de {limit} MiB est dépassée. Réduisez la durée, la résolution ou la fréquence d’images. L’aperçu reste disponible.',
+  errorOutputTooLarge: 'La vidéo dépasse la limite web de {limit} MiB. Réduisez la durée, la résolution ou la fréquence d’images.',
+  shareLimitDownloadHint: 'Les vidéos de plus de 50 MiB ne peuvent pas être partagées directement dans ce navigateur. Utilisez Télécharger le MP4.',
 };

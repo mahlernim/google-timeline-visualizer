@@ -13,7 +13,9 @@ import type {
 } from './opfs-protocol';
 import { acquireExportLock, createUniqueExportFileName } from './opfs-storage';
 import type { ExportLockManager, HeldExportLock } from './opfs-storage';
-import { MAX_OUTPUT_BYTES } from './video-format';
+import { MAX_OPFS_OUTPUT_BYTES, MAX_OUTPUT_BYTES } from './video-format';
+
+const MIB = 1024 * 1024;
 
 export const OPFS_STORAGE_MARGIN_BYTES = 16 * 1024 * 1024;
 export const DEFAULT_OPFS_REQUEST_TIMEOUT_MS = 30_000;
@@ -109,6 +111,73 @@ export async function hasEnoughOpfsStorage(
   } catch {
     return true;
   }
+}
+
+export function deriveActiveMaxOutputBytes(
+  opfsAvailable: boolean,
+  estimate?: StorageEstimateLike,
+  marginBytes: number = OPFS_STORAGE_MARGIN_BYTES,
+): number {
+  if (!opfsAvailable || !estimate) return MAX_OUTPUT_BYTES;
+  if (typeof estimate.quota !== 'number' || typeof estimate.usage !== 'number') return MAX_OUTPUT_BYTES;
+  if (!Number.isFinite(estimate.quota) || !Number.isFinite(estimate.usage)) return MAX_OUTPUT_BYTES;
+  const freeBytes = Math.max(0, estimate.quota - estimate.usage);
+  const usable = freeBytes - marginBytes;
+  if (usable < MAX_OUTPUT_BYTES) return MAX_OUTPUT_BYTES;
+  const roundedMiB = Math.floor(usable / MIB) * MIB;
+  return Math.max(MAX_OUTPUT_BYTES, Math.min(MAX_OPFS_OUTPUT_BYTES, roundedMiB));
+}
+
+export interface OpfsProbeResult {
+  readonly opfsAvailable: boolean;
+  readonly maxOutputBytes: number;
+}
+
+export async function probeOpfsExportLimit(options: {
+  readonly signal?: AbortSignal;
+  readonly estimateStorage?: EstimateStorageFn;
+  readonly opfs?: Omit<OpfsSinkOptions, 'maxBytes' | 'signal'>;
+} = {}): Promise<OpfsProbeResult> {
+  if (options.signal?.aborted) throw createAbortError();
+  const injectedOpfs = !!(options.opfs?.getRoot && options.opfs?.locks && options.opfs?.createWorker);
+  if (!injectedOpfs && !canAttemptOpfs()) {
+    return { opfsAvailable: false, maxOutputBytes: MAX_OUTPUT_BYTES };
+  }
+
+  let testSink: OpfsMp4Sink | null = null;
+  try {
+    testSink = await OpfsMp4Sink.open({
+      maxBytes: 1024,
+      signal: options.signal,
+      ...options.opfs,
+    });
+  } catch (error) {
+    if (isAbortError(error) || options.signal?.aborted) {
+      throw isAbortError(error) ? error : createAbortError();
+    }
+    return { opfsAvailable: false, maxOutputBytes: MAX_OUTPUT_BYTES };
+  } finally {
+    if (testSink) await testSink.abort().catch(() => undefined);
+  }
+
+  if (options.signal?.aborted) throw createAbortError();
+  const estimateFn = options.estimateStorage ?? (
+    typeof globalThis.navigator?.storage?.estimate === 'function'
+      ? () => globalThis.navigator.storage.estimate()
+      : undefined
+  );
+  let estimate: StorageEstimateLike | undefined;
+  if (estimateFn) {
+    try {
+      estimate = await estimateFn();
+    } catch {
+      estimate = undefined;
+    }
+  }
+  return {
+    opfsAvailable: true,
+    maxOutputBytes: deriveActiveMaxOutputBytes(true, estimate),
+  };
 }
 
 export class MemoryMp4Sink implements Mp4OutputSink {

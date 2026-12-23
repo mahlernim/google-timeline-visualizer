@@ -205,4 +205,7 @@ export const ja: Strings = {
   retryWithImageMapButton: '画像地図で再試行',
   androidHandoffTitle: 'Androidアプリなら、もっと快適に',
   androidHandoffBody: '広告なし。ブラウザのメモリ制限を気にせず1080p/4Kで書き出せ、旅の記録機能も使えます。',
+  sizeLimitHint: '書き出し上限の{limit} MiBを超えています。長さ、解像度、フレームレートを下げてください。プレビューは引き続き使えます。',
+  errorOutputTooLarge: '動画がウェブ版の上限{limit} MiBを超えます。長さ、解像度、フレームレートを下げてください。',
+  shareLimitDownloadHint: '50 MiBを超える動画はこのブラウザで直接共有できません。MP4ダウンロードをご利用ください。',
 };

@@ -6,7 +6,13 @@ import { AppError } from './errors';
 import { drawJourneyFrame } from './renderer';
 import type { PreparedJourney } from './types';
 
-import { hasVideoEncoder, estimatedOutputBytes, MAX_OUTPUT_BYTES } from './video-format';
+import {
+  hasVideoEncoder,
+  estimatedOutputBytes,
+  fitFormatToOutputLimit,
+  probeVideoFormat,
+  MAX_OUTPUT_BYTES,
+} from './video-format';
 import type { ExportOptions } from './video-format';
 export * from './video-format';
 export type { Mp4ExportResult } from './mp4-sink';
@@ -25,16 +31,17 @@ export async function createJourneyMp4(
     );
   }
 
+  const requestedMaxBytes = Math.max(MAX_OUTPUT_BYTES, options.maxOutputBytes ?? MAX_OUTPUT_BYTES);
   const estimatedBytes = estimatedOutputBytes(options.format, options.durationSeconds);
-  if (estimatedBytes > MAX_OUTPUT_BYTES) throw new Error('outputTooLarge');
-  const { width, height, frameRate: fps, bitrate, codec } = options.format;
+  if (estimatedBytes > requestedMaxBytes) throw new Error('outputTooLarge');
+  const { width, height, frameRate: fps } = options.format;
   if (canvas.width !== width || canvas.height !== height) {
     throw new AppError('errorCanvasSize', 'The preview is not using the selected video format size.');
   }
 
   options.signal?.throwIfAborted();
   const sink = await createMp4OutputSink({
-    maxBytes: MAX_OUTPUT_BYTES,
+    maxBytes: requestedMaxBytes,
     estimatedBytes,
     signal: options.signal,
     sinkFactory: options.createSink,
@@ -54,6 +61,27 @@ export async function createJourneyMp4(
   let handedOff = false;
   try {
     options.signal?.throwIfAborted();
+    let effectiveMaxBytes = sink.kind === 'opfs' ? requestedMaxBytes : Math.min(requestedMaxBytes, MAX_OUTPUT_BYTES);
+    let activeFormat = options.format;
+    if (sink.kind === 'memory' && requestedMaxBytes > MAX_OUTPUT_BYTES) {
+      const refitted = fitFormatToOutputLimit(options.format, options.durationSeconds, effectiveMaxBytes);
+      if (estimatedOutputBytes(refitted, options.durationSeconds) > effectiveMaxBytes) {
+        options.onMemoryFallback?.(effectiveMaxBytes, null);
+        throw new Error('outputTooLarge');
+      }
+      if (refitted.bitrate !== options.format.bitrate) {
+        const probeFn = options.probeFormat ?? probeVideoFormat;
+        const codec = await probeFn(refitted);
+        options.signal?.throwIfAborted();
+        if (!codec) {
+          options.onMemoryFallback?.(effectiveMaxBytes, null);
+          throw new AppError('errorFormatUnsupported', 'This browser cannot create this video format.');
+        }
+        activeFormat = { ...refitted, codec };
+      }
+      options.onMemoryFallback?.(effectiveMaxBytes, activeFormat);
+    }
+
     const frameDuration = 1 / fps;
     const frameCount = Math.max(1, Math.round(options.durationSeconds * fps));
     const outroFrameCount = Math.min(Math.round(OUTRO_SECONDS * fps), frameCount - 1);
@@ -64,15 +92,15 @@ export async function createJourneyMp4(
       }),
       { chunked: true, chunkSize: STREAM_TARGET_CHUNK_BYTES },
     );
-    target.onwrite = (_start, end) => { if (end > MAX_OUTPUT_BYTES) throw new Error('outputTooLarge'); };
+    target.onwrite = (_start, end) => { if (end > effectiveMaxBytes) throw new Error('outputTooLarge'); };
     output = new Output({
       format: new Mp4OutputFormat({ fastStart: 'reserve' }),
       target,
     });
     const source = new CanvasSource(canvas, {
       codec: 'avc',
-      fullCodecString: codec,
-      quality: new Quality({ bitrate }),
+      fullCodecString: activeFormat.codec,
+      quality: new Quality({ bitrate: activeFormat.bitrate }),
       keyFrameInterval: 1,
       hardwareAcceleration: 'no-preference',
     });

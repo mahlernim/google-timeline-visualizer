@@ -28,9 +28,10 @@ import {
 import { createBrowserExportWakeLock } from './wake-lock';
 import { sweepOrphanOpfsExports } from './opfs-storage';
 import { createResultLifecycle } from './result-lifecycle';
+import { probeOpfsExportLimit } from './mp4-sink';
 import type { Mp4ExportResult } from './mp4-sink';
 import { frameAtElapsedSeconds } from './animation';
-import { isIosDevice, platformLayout, isInAppBrowser, isStandaloneDisplay } from './device';
+import { isIosDevice, isChromiumEngine, isShareBlockedByChromiumLimit, platformLayout, isInAppBrowser, isStandaloneDisplay } from './device';
 import {
   trackEvent, fileSizeBucket, classifyImportError, classifyPreviewError,
   createExportAnalyticsTracker, createHelpOpenTracker,
@@ -103,6 +104,8 @@ let renderer: typeof import('./renderer') | null = null;
 let encoder: typeof import('./video') | null = null;
 let prepared: PreparedJourney | null = null;
 let supportedFormat: ResolvedVideoFormat | null = null;
+let activeMaxOutputBytes = MAX_OUTPUT_BYTES;
+const activeMaxMiB = (): number => Math.round(activeMaxOutputBytes / (1024 * 1024));
 let compatibilityText: () => string = () => '';
 const resultLifecycle = createResultLifecycle({
   revokeObjectUrl: (url) => URL.revokeObjectURL(url),
@@ -117,6 +120,11 @@ const retryRasterButton = el<HTMLButtonElement>('retry-raster-button');
 let retryRasterAction: 'preview' | 'export' | null = null;
 const layout = platformLayout(navigator.userAgent, navigator.maxTouchPoints);
 const ios = isIosDevice(navigator.userAgent, navigator.maxTouchPoints);
+const chromiumEngine = isChromiumEngine(
+  navigator.userAgent,
+  navigator.maxTouchPoints,
+  (navigator as Navigator & { userAgentData?: { brands?: Array<{ brand: string }> } }).userAgentData?.brands,
+);
 const standalone = isStandaloneDisplay();
 const inApp = isInAppBrowser(navigator.userAgent, standalone);
 const deviceContext = { platform_layout: layout, is_in_app_browser: inApp } as const;
@@ -196,7 +204,7 @@ function currentFormat() {
     advanced.checked ? Number(resolution.value) : simple.resolution,
     advanced.checked ? Number(frameRate.value) : simple.frameRate,
   );
-  return fitFormatToOutputLimit(base, currentDuration());
+  return fitFormatToOutputLimit(base, currentDuration(), activeMaxOutputBytes);
 }
 function currentCamera(): CameraMovement { return advanced.checked ? camera.value as CameraMovement : 'steady'; }
 function range(): RangeRequest {
@@ -246,6 +254,9 @@ function clearResultUi(): void {
   resultActions.hidden = true;
   el('homescreen-hint').hidden = true;
   el('android-handoff').hidden = true;
+  el('share-limit-hint').hidden = true;
+  resultActions.classList.remove('single-action');
+  download.classList.add('secondary');
   download.removeAttribute('href');
 }
 function releaseResult(): void {
@@ -266,11 +277,16 @@ function fail(error: unknown): void {
   };
   if (code === 'rangeTooLarge' && ios) {
     errorText = () => i18n.t('rangeTooLargeIos');
-  } else if (['rangeTooLarge', 'invalidDates', 'invalidSettings', 'importFailed', 'outputTooLarge'].includes(code)) {
+  } else if (code === 'outputTooLarge') {
+    errorText = () => i18n.t('errorOutputTooLarge', { limit: activeMaxMiB() });
+  } else if (['rangeTooLarge', 'invalidDates', 'invalidSettings', 'importFailed'].includes(code)) {
     errorText = () => f(code as FlowKey);
   } else if (parseKeys[code]) errorText = () => i18n.t(parseKeys[code]);
   else if (error instanceof VectorMapError) errorText = () => f('vectorFailed');
-  else if (error instanceof AppError) errorText = () => i18n.t(error.code);
+  else if (error instanceof AppError && error.code === 'errorFormatUnsupported') {
+    const format = currentFormat();
+    errorText = () => i18n.t('errorFormatUnsupported', { width: format.width, height: format.height, fps: format.frameRate });
+  } else if (error instanceof AppError) errorText = () => i18n.t(error.code);
   else errorText = () => i18n.t('errorPreviewFailed');
   renderStatus();
 }
@@ -302,15 +318,21 @@ function refresh(): void {
   moveTo(errorMessage, el(step === 0 ? 'import-error-slot' : 'workflow-error-slot'));
   const estimate = estimatedOutputBytes(currentFormat(), currentDuration());
   el('size-estimate').textContent = f('estimatedSize') + ' · ' + i18n.formatNumber(estimate / 1024 ** 2, { maximumFractionDigits: 1 }) + ' MiB';
-  el('format-warning').hidden = estimate <= MAX_OUTPUT_BYTES;
+  el('format-warning').textContent = i18n.t('sizeLimitHint', { limit: activeMaxMiB() });
+  el('format-warning').hidden = estimate <= activeMaxOutputBytes;
   el('preview-export-duration').textContent = f('exportDuration') + ' · ' + i18n.t('durationSeconds', { count: currentDuration() });
   cancel.hidden = !busy;
   progress.hidden = !busy;
   createButton.disabled = busy || supportedFormat === null;
   previewButton.disabled = busy || points.length < 2;
   const activeResult = resultLifecycle.current();
-  share.hidden = !activeResult || typeof navigator.share !== 'function'
+  const shareBlockedByChromium = activeResult !== null
+    && isShareBlockedByChromiumLimit(activeResult.result.size, chromiumEngine);
+  share.hidden = !activeResult || shareBlockedByChromium || typeof navigator.share !== 'function'
     || (typeof navigator.canShare === 'function' && !navigator.canShare({ files: [activeResult.result.file] }));
+  resultActions.classList.toggle('single-action', share.hidden);
+  download.classList.toggle('secondary', !share.hidden);
+  el('share-limit-hint').hidden = !shareBlockedByChromium;
   el('advanced-fields').hidden = !advanced.checked;
   el('mode-summary').textContent = advanced.checked
     ? f('advanced')
@@ -521,14 +543,17 @@ next.addEventListener('click', async () => {
     showStep(3);
     supportedFormat = null;
     await job('working', async (signal, current) => {
+      el('compatibility-status').textContent = '';
+      compatibilityText = () => '';
+      const opfsProbe = await probeOpfsExportLimit({ signal });
+      if (!current()) return;
+      activeMaxOutputBytes = opfsProbe.maxOutputBytes;
       const format = currentFormat();
       const durationSeconds = currentDuration();
       const meta = formatMeta(format, durationSeconds);
-      el('compatibility-status').textContent = '';
-      compatibilityText = () => '';
       el('export-settings').textContent = format.width + ' × ' + format.height + ' · ' + format.frameRate + ' fps · '
         + i18n.t('durationSeconds', { count: durationSeconds });
-      if (estimatedOutputBytes(format, durationSeconds) > MAX_OUTPUT_BYTES) {
+      if (estimatedOutputBytes(format, durationSeconds) > activeMaxOutputBytes) {
         exportTracker.blocked('outputTooLarge', meta);
         throw new Error('outputTooLarge');
       }
@@ -614,7 +639,21 @@ async function runExport(): Promise<void> {
       signal.throwIfAborted();
       journey = await renderer.prepareJourney(points, format, currentCamera(), durationSeconds, signal, undefined, style);
       exportResult = await videoEncoder.createJourneyMp4(exportCanvas, journey, {
-        format, durationSeconds, overlay: overlay(), signal,
+        format,
+        durationSeconds,
+        overlay: overlay(),
+        signal,
+        maxOutputBytes: activeMaxOutputBytes,
+        probeFormat: probe,
+        onMemoryFallback: (fallbackMaxBytes, refitted) => {
+          activeMaxOutputBytes = fallbackMaxBytes;
+          supportedFormat = refitted;
+          if (refitted) {
+            el('export-settings').textContent = refitted.width + ' × ' + refitted.height + ' · ' + refitted.frameRate + ' fps · '
+              + i18n.t('durationSeconds', { count: durationSeconds });
+          }
+          refresh();
+        },
         onProgress: (fraction) => {
           if (!current()) return;
           progress.value = fraction;
@@ -771,6 +810,10 @@ unitSelect.value = unitPreference;
 localize();
 emitStepView(step);
 void sweepOrphanOpfsExports();
+void probeOpfsExportLimit().then((res) => {
+  activeMaxOutputBytes = res.maxOutputBytes;
+  if (step <= 2) refresh();
+}).catch(() => undefined);
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     void navigator.serviceWorker.register(import.meta.env.BASE_URL + 'service-worker.js?v=' + import.meta.env.VITE_SW_VERSION,

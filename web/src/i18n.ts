@@ -248,6 +248,11 @@ export interface Strings {
   retryWithImageMapButton: string;
   androidHandoffTitle: string;
   androidHandoffBody: string;
+  /** {limit} */
+  sizeLimitHint: string;
+  /** {limit} */
+  errorOutputTooLarge: string;
+  shareLimitDownloadHint: string;
 }
 
 export type StringKey = keyof Strings;

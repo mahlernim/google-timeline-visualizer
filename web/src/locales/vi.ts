@@ -212,4 +212,10 @@ export const vi: Strings = {
   androidHandoffTitle: "Trải nghiệm tốt hơn trên ứng dụng Android",
   androidHandoffBody:
     "Không quảng cáo, xuất 1080p và 4K không lo giới hạn bộ nhớ trình duyệt, kèm nhật ký hành trình tích hợp.",
+  sizeLimitHint:
+    "Vượt quá giới hạn xuất {limit} MiB. Hãy giảm thời lượng, độ phân giải hoặc tốc độ khung hình. Bạn vẫn có thể xem trước.",
+  errorOutputTooLarge:
+    "Video vượt quá giới hạn web {limit} MiB. Hãy giảm thời lượng, độ phân giải hoặc tốc độ khung hình.",
+  shareLimitDownloadHint:
+    "Không thể chia sẻ trực tiếp video lớn hơn 50 MiB trên trình duyệt này. Hãy dùng Tải MP4.",
 };

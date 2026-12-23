@@ -207,4 +207,7 @@ export const zhCN: Strings = {
   retryWithImageMapButton: '使用图像地图重试',
   androidHandoffTitle: '在 Android 应用中获得更好体验',
   androidHandoffBody: '无广告，突破浏览器内存限制导出 1080p/4K 视频，还提供旅行日志功能。',
+  sizeLimitHint: '超过 {limit} MiB 的导出上限。请降低时长、分辨率或帧率。仍然可以预览。',
+  errorOutputTooLarge: '视频超出网页版 {limit} MiB 限制。请降低时长、分辨率或帧率。',
+  shareLimitDownloadHint: '超过 50 MiB 的视频无法在此浏览器中直接分享。请改用下载 MP4。',
 };
