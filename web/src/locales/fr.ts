@@ -189,7 +189,7 @@ export const fr: Strings = {
   errorLegacyFormat: 'Il s’agit d’un ancien format Google Takeout. Exportez les données Timeline depuis votre téléphone.',
   errorRawSignalsOnly: 'Cette exportation contient des signaux bruts, mais aucun voyage Timeline reconstitué.',
   errorUnsupportedFormat: 'Le JSON Timeline doit être un tableau ou contenir semanticSegments.',
-  errorNoUsableLocations: 'Aucun historique de localisation enregistré n’a été trouvé dans ce fichier. Vérifiez que Vos trajets est activé dans Google Maps, puis exportez-le à nouveau et réessayez après quelques jours.',
+  errorNoUsableLocations: 'Aucun historique de localisation enregistré n’a été trouvé dans ce fichier. Vérifiez que Vos trajets est activé dans Google Maps, puis exportez-le à nouveau et réessayez après quelques jours de trajets enregistrés.',
   errorFileUnreadable: 'Le fichier sélectionné n’a pas pu être lu.',
   errorSampleUnavailable: 'L’exemple fictif n’a pas pu être chargé.',
   errorPreviewFailed: 'L’aperçu a échoué.',
