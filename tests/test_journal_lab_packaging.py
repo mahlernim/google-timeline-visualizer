@@ -43,7 +43,8 @@ def test_travel_journal_is_enabled_for_production_flavors() -> None:
 def test_normal_validation_builds_the_journal_lab_variant() -> None:
     workflow = VALIDATE_WORKFLOW.read_text(encoding="utf-8")
 
-    assert "testGithubDebugUnitTest testPlayDebugUnitTest lint" in workflow
+    assert "testGithubDebugUnitTest $PLAY_UNIT_TESTS lint" in workflow
+    assert "github.event_name != 'pull_request' && 'testPlayDebugUnitTest'" in workflow
     assert "assembleGithubDebug assemblePlayDebug assembleJournalLabDebug" in workflow
     assert "testJournalLabDebugUnitTest" in workflow
     assert "--tests dev.mahlernim.timelinevisualizer.JournalLabUiTest" in workflow
