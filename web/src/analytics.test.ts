@@ -12,11 +12,16 @@ import {
   sanitizeEventParams,
   trackEvent,
 } from './analytics';
-import type { AnalyticsEmit, AnalyticsEventName, ExportFormatMeta } from './analytics';
+import type { AnalyticsEmit, AnalyticsEventName, DeviceContext, ExportFormatMeta } from './analytics';
 import { AppError, VectorMapError } from './errors';
 import { ImportError } from './import-types';
 
 const MIB = 1024 * 1024;
+
+const IOS_IN_APP: DeviceContext = {
+  platform_layout: 'ios',
+  is_in_app_browser: true,
+};
 
 const BASE_META: ExportFormatMeta = {
   aspect_ratio: 'portrait',
@@ -43,12 +48,12 @@ describe('web funnel analytics', () => {
 
   it('no-ops safely on localhost, when gtag is missing, or when gtag throws', () => {
     const gtag = vi.fn();
-    expect(trackEvent('export_download', {}, { hostname: 'localhost', gtag })).toBe(false);
-    expect(trackEvent('export_download', {}, { hostname: 'ahn-lab.org', gtag: undefined })).toBe(false);
+    expect(trackEvent('export_download', IOS_IN_APP, { hostname: 'localhost', gtag })).toBe(false);
+    expect(trackEvent('export_download', IOS_IN_APP, { hostname: 'ahn-lab.org', gtag: undefined })).toBe(false);
     expect(gtag).not.toHaveBeenCalled();
 
     const throwing = vi.fn(() => { throw new Error('blocked'); });
-    expect(trackEvent('export_download', {}, { hostname: 'ahn-lab.org', gtag: throwing })).toBe(false);
+    expect(trackEvent('export_download', IOS_IN_APP, { hostname: 'ahn-lab.org', gtag: throwing })).toBe(false);
     expect(throwing).toHaveBeenCalledTimes(1);
   });
 
@@ -57,6 +62,7 @@ describe('web funnel analytics', () => {
       has_semantic: true,
       has_raw: false,
       file_size_bucket: '1-10mb',
+      ...IOS_IN_APP,
       fileName: 'MyTrip.json',
       title: 'Home to Work',
       coords: '37.5665,126.9780',
@@ -68,6 +74,7 @@ describe('web funnel analytics', () => {
       has_semantic: true,
       has_raw: false,
       file_size_bucket: '1-10mb',
+      ...IOS_IN_APP,
     });
 
     const gtag = vi.fn();
@@ -76,6 +83,7 @@ describe('web funnel analytics', () => {
       has_semantic: true,
       has_raw: false,
       file_size_bucket: '1-10mb',
+      ...IOS_IN_APP,
     });
   });
 
@@ -117,10 +125,11 @@ describe('web funnel analytics', () => {
     expect(classifyPreviewError(new Error('raw error text'))).toBe('unknown');
   });
 
-  it('preserves step on timeline_import_error and strips forbidden fields', () => {
+  it('preserves step and device context on timeline_import_error and strips forbidden fields', () => {
     const unsafe = {
       error_code: 'rangeTooLarge',
       step: 1,
+      ...IOS_IN_APP,
       fileName: 'Trip.json',
       coords: '37.5,127.0',
     } as unknown as Parameters<typeof sanitizeEventParams<'timeline_import_error'>>[1];
@@ -128,7 +137,41 @@ describe('web funnel analytics', () => {
     expect(sanitizeEventParams('timeline_import_error', unsafe)).toEqual({
       error_code: 'rangeTooLarge',
       step: 1,
+      ...IOS_IN_APP,
     });
+  });
+
+  it('preserves platform_layout and is_in_app_browser while stripping forbidden fields across workflow events', () => {
+    const forbidden = {
+      fileName: 'Secret.json',
+      title: 'Private Trip',
+      coords: '37.5,127.0',
+      dates: '2026-01-01',
+      message: 'boom',
+    };
+    const cases: Array<[AnalyticsEventName, Record<string, unknown>, Record<string, unknown>]> = [
+      ['landing_cta', { cta: 'open_web', ...IOS_IN_APP }, { cta: 'open_web', ...IOS_IN_APP }],
+      ['export_help_open', { help_platform: 'ios', ...IOS_IN_APP }, { help_platform: 'ios', ...IOS_IN_APP }],
+      ['map_consent_accept', { map_style: 'vector', ...IOS_IN_APP }, { map_style: 'vector', ...IOS_IN_APP }],
+      ['preview_start', { map_style: 'vector', aspect_ratio: 'portrait', ...IOS_IN_APP }, { map_style: 'vector', aspect_ratio: 'portrait', ...IOS_IN_APP }],
+      ['preview_complete', { map_style: 'raster', aspect_ratio: 'square', ...IOS_IN_APP }, { map_style: 'raster', aspect_ratio: 'square', ...IOS_IN_APP }],
+      ['preview_error', { map_style: 'vector', error_code: 'vectorFailed', ...IOS_IN_APP }, { map_style: 'vector', error_code: 'vectorFailed', ...IOS_IN_APP }],
+      ['export_blocked', { block_reason: 'outputTooLarge', ...BASE_META, ...IOS_IN_APP }, { block_reason: 'outputTooLarge', ...BASE_META, ...IOS_IN_APP }],
+      ['export_start', { ...LOWER_META, map_style: 'vector', ...IOS_IN_APP }, { ...LOWER_META, map_style: 'vector', ...IOS_IN_APP }],
+      ['export_complete', { ...LOWER_META, map_style: 'vector', output_size_bucket: '5-16mb', ...IOS_IN_APP }, { ...LOWER_META, map_style: 'vector', output_size_bucket: '5-16mb', ...IOS_IN_APP }],
+      ['export_error', { ...LOWER_META, map_style: 'vector', error_code: 'vectorFailed', ...IOS_IN_APP }, { ...LOWER_META, map_style: 'vector', error_code: 'vectorFailed', ...IOS_IN_APP }],
+      ['export_cancel', { cancel_reason: 'cancel_button', ...LOWER_META, ...IOS_IN_APP }, { cancel_reason: 'cancel_button', ...LOWER_META, ...IOS_IN_APP }],
+      ['export_share', { outcome: 'success', ...IOS_IN_APP }, { outcome: 'success', ...IOS_IN_APP }],
+      ['export_download', { ...IOS_IN_APP }, { ...IOS_IN_APP }],
+    ];
+
+    for (const [event, payload, expected] of cases) {
+      const sanitized = sanitizeEventParams(
+        event,
+        { ...payload, ...forbidden } as unknown as Parameters<typeof sanitizeEventParams<typeof event>>[1],
+      );
+      expect(sanitized, event).toEqual(expected);
+    }
   });
 
   it('records oversized block followed by lower-resolution retry without counting an export error', () => {
@@ -137,7 +180,7 @@ describe('web funnel analytics', () => {
       events.push({ event, params: { ...params } });
       return true;
     };
-    const tracker = createExportAnalyticsTracker(emit);
+    const tracker = createExportAnalyticsTracker(emit, IOS_IN_APP);
 
     tracker.blocked('outputTooLarge', BASE_META);
     tracker.start({ ...LOWER_META, map_style: 'vector' });
@@ -149,6 +192,29 @@ describe('web funnel analytics', () => {
     expect(events.filter((e) => e.event === 'export_error')).toHaveLength(0);
     expect(events[0].params.block_reason).toBe('outputTooLarge');
     expect(events[2].params.output_size_bucket).toBe('5-16mb');
+    for (const entry of events) {
+      expect(entry.params.platform_layout).toBe('ios');
+      expect(entry.params.is_in_app_browser).toBe(true);
+    }
+  });
+
+  it('attaches device context to export_error and export_cancel tracker events', () => {
+    const events: Array<{ event: AnalyticsEventName; params: Record<string, unknown> }> = [];
+    const tracker = createExportAnalyticsTracker((event, params) => {
+      events.push({ event, params: { ...params } });
+      return true;
+    }, { platform_layout: 'android', is_in_app_browser: false });
+
+    tracker.start({ ...LOWER_META, map_style: 'vector' });
+    tracker.fail(new VectorMapError());
+    tracker.start({ ...LOWER_META, map_style: 'raster' });
+    tracker.stop('cancel_button');
+
+    expect(events.map((e) => e.event)).toEqual(['export_start', 'export_error', 'export_start', 'export_cancel']);
+    for (const entry of events) {
+      expect(entry.params.platform_layout).toBe('android');
+      expect(entry.params.is_in_app_browser).toBe(false);
+    }
   });
 
   it('separates blocked encoder states from export_start and export_error', () => {

@@ -74,24 +74,29 @@ export interface ExportAttemptMeta extends ExportFormatMeta {
   map_style: MapStyleValue;
 }
 
+export interface DeviceContext {
+  readonly platform_layout: PlatformLayout;
+  readonly is_in_app_browser: boolean;
+}
+
 export interface AnalyticsEventMap {
-  landing_view: { platform_layout: PlatformLayout; is_in_app_browser: boolean };
-  landing_cta: { cta: LandingCta; platform_layout: PlatformLayout };
-  step_view: { step: 0 | 1 | 2 | 3; platform_layout: PlatformLayout; is_in_app_browser: boolean };
-  export_help_open: { help_platform: 'android' | 'ios' };
-  timeline_import_success: { has_semantic: boolean; has_raw: boolean; file_size_bucket: FileSizeBucket };
-  timeline_import_error: { error_code: ImportErrorCode; step: 0 | 1 };
-  map_consent_accept: { map_style: MapStyleValue };
-  preview_start: { map_style: MapStyleValue; aspect_ratio: VideoAspectRatio };
-  preview_complete: { map_style: MapStyleValue; aspect_ratio: VideoAspectRatio };
-  preview_error: { map_style: MapStyleValue; error_code: PreviewErrorCode };
-  export_blocked: ExportFormatMeta & { block_reason: ExportBlockReason };
-  export_start: ExportAttemptMeta;
-  export_complete: ExportAttemptMeta & { output_size_bucket: OutputSizeBucket };
-  export_error: ExportAttemptMeta & { error_code: ExportErrorCode };
-  export_cancel: ExportFormatMeta & { cancel_reason: ExportCancelReason };
-  export_share: { outcome: ShareOutcome };
-  export_download: Record<string, never>;
+  landing_view: DeviceContext;
+  landing_cta: { cta: LandingCta } & DeviceContext;
+  step_view: { step: 0 | 1 | 2 | 3 } & DeviceContext;
+  export_help_open: { help_platform: 'android' | 'ios' } & DeviceContext;
+  timeline_import_success: { has_semantic: boolean; has_raw: boolean; file_size_bucket: FileSizeBucket } & DeviceContext;
+  timeline_import_error: { error_code: ImportErrorCode; step: 0 | 1 } & DeviceContext;
+  map_consent_accept: { map_style: MapStyleValue } & DeviceContext;
+  preview_start: { map_style: MapStyleValue; aspect_ratio: VideoAspectRatio } & DeviceContext;
+  preview_complete: { map_style: MapStyleValue; aspect_ratio: VideoAspectRatio } & DeviceContext;
+  preview_error: { map_style: MapStyleValue; error_code: PreviewErrorCode } & DeviceContext;
+  export_blocked: ExportFormatMeta & { block_reason: ExportBlockReason } & DeviceContext;
+  export_start: ExportAttemptMeta & DeviceContext;
+  export_complete: ExportAttemptMeta & { output_size_bucket: OutputSizeBucket } & DeviceContext;
+  export_error: ExportAttemptMeta & { error_code: ExportErrorCode } & DeviceContext;
+  export_cancel: ExportFormatMeta & { cancel_reason: ExportCancelReason } & DeviceContext;
+  export_share: { outcome: ShareOutcome } & DeviceContext;
+  export_download: DeviceContext;
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventMap;
@@ -105,22 +110,22 @@ export interface AnalyticsEnv {
 
 const ALLOWED_KEYS: { [K in AnalyticsEventName]: ReadonlyArray<keyof AnalyticsEventMap[K]> } = {
   landing_view: ['platform_layout', 'is_in_app_browser'],
-  landing_cta: ['cta', 'platform_layout'],
+  landing_cta: ['cta', 'platform_layout', 'is_in_app_browser'],
   step_view: ['step', 'platform_layout', 'is_in_app_browser'],
-  export_help_open: ['help_platform'],
-  timeline_import_success: ['has_semantic', 'has_raw', 'file_size_bucket'],
-  timeline_import_error: ['error_code', 'step'],
-  map_consent_accept: ['map_style'],
-  preview_start: ['map_style', 'aspect_ratio'],
-  preview_complete: ['map_style', 'aspect_ratio'],
-  preview_error: ['map_style', 'error_code'],
-  export_blocked: ['block_reason', 'aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds'],
-  export_start: ['aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'map_style'],
-  export_complete: ['aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'map_style', 'output_size_bucket'],
-  export_error: ['error_code', 'aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'map_style'],
-  export_cancel: ['cancel_reason', 'aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds'],
-  export_share: ['outcome'],
-  export_download: [],
+  export_help_open: ['help_platform', 'platform_layout', 'is_in_app_browser'],
+  timeline_import_success: ['has_semantic', 'has_raw', 'file_size_bucket', 'platform_layout', 'is_in_app_browser'],
+  timeline_import_error: ['error_code', 'step', 'platform_layout', 'is_in_app_browser'],
+  map_consent_accept: ['map_style', 'platform_layout', 'is_in_app_browser'],
+  preview_start: ['map_style', 'aspect_ratio', 'platform_layout', 'is_in_app_browser'],
+  preview_complete: ['map_style', 'aspect_ratio', 'platform_layout', 'is_in_app_browser'],
+  preview_error: ['map_style', 'error_code', 'platform_layout', 'is_in_app_browser'],
+  export_blocked: ['block_reason', 'aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'platform_layout', 'is_in_app_browser'],
+  export_start: ['aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'map_style', 'platform_layout', 'is_in_app_browser'],
+  export_complete: ['aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'map_style', 'output_size_bucket', 'platform_layout', 'is_in_app_browser'],
+  export_error: ['error_code', 'aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'map_style', 'platform_layout', 'is_in_app_browser'],
+  export_cancel: ['cancel_reason', 'aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'platform_layout', 'is_in_app_browser'],
+  export_share: ['outcome', 'platform_layout', 'is_in_app_browser'],
+  export_download: ['platform_layout', 'is_in_app_browser'],
 };
 
 const IMPORT_ERROR_CODES = new Set<ImportErrorCode>([
@@ -254,7 +259,10 @@ export interface ExportAnalyticsTracker {
   stop(reason: StopReason): void;
 }
 
-export function createExportAnalyticsTracker(emit: AnalyticsEmit = trackEvent): ExportAnalyticsTracker {
+export function createExportAnalyticsTracker(
+  emit: AnalyticsEmit = trackEvent,
+  device: DeviceContext = { platform_layout: 'other', is_in_app_browser: false },
+): ExportAnalyticsTracker {
   let active: ExportAttemptMeta | null = null;
   return {
     blocked(reason, meta) {
@@ -264,23 +272,24 @@ export function createExportAnalyticsTracker(emit: AnalyticsEmit = trackEvent): 
         resolution: meta.resolution,
         frame_rate: meta.frame_rate,
         duration_seconds: meta.duration_seconds,
+        ...device,
       });
     },
     start(meta) {
       active = { ...meta };
-      emit('export_start', active);
+      emit('export_start', { ...active, ...device });
     },
     complete(outputBytes) {
       if (!active) return;
       const current = active;
       active = null;
-      emit('export_complete', { ...current, output_size_bucket: outputSizeBucket(outputBytes) });
+      emit('export_complete', { ...current, output_size_bucket: outputSizeBucket(outputBytes), ...device });
     },
     fail(error) {
       if (!active) return;
       const current = active;
       active = null;
-      emit('export_error', { ...current, error_code: classifyExportError(error) });
+      emit('export_error', { ...current, error_code: classifyExportError(error), ...device });
     },
     stop(reason) {
       if (!active) return;
@@ -293,6 +302,7 @@ export function createExportAnalyticsTracker(emit: AnalyticsEmit = trackEvent): 
           resolution: current.resolution,
           frame_rate: current.frame_rate,
           duration_seconds: current.duration_seconds,
+          ...device,
         });
       }
     },

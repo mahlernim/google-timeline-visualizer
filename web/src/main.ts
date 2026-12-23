@@ -111,8 +111,9 @@ const layout = platformLayout(navigator.userAgent, navigator.maxTouchPoints);
 const ios = isIosDevice(navigator.userAgent, navigator.maxTouchPoints);
 const standalone = isStandaloneDisplay();
 const inApp = isInAppBrowser(navigator.userAgent, standalone);
+const deviceContext = { platform_layout: layout, is_in_app_browser: inApp } as const;
 const helpPanel = el<HTMLDetailsElement>('export-help');
-const exportTracker = createExportAnalyticsTracker();
+const exportTracker = createExportAnalyticsTracker(trackEvent, deviceContext);
 let helpPlatform: 'android' | 'ios' = 'android';
 function currentMapStyle(): MapStyleValue {
   return mapStyle.value === 'raster' ? 'raster' : 'vector';
@@ -127,7 +128,7 @@ function formatMeta(format: { aspectRatio: VideoAspectRatio; shortEdge: number; 
 }
 function emitStepView(target: number): void {
   if (target === 0 || target === 1 || target === 2 || target === 3) {
-    trackEvent('step_view', { step: target, platform_layout: layout, is_in_app_browser: inApp });
+    trackEvent('step_view', { step: target, ...deviceContext });
   }
 }
 
@@ -148,7 +149,7 @@ if (ios) {
   fileHint.setAttribute('data-i18n', 'exportFileHintIos');
 }
 const helpOpenTracker = createHelpOpenTracker(() => {
-  trackEvent('export_help_open', { help_platform: helpPlatform });
+  trackEvent('export_help_open', { help_platform: helpPlatform, ...deviceContext });
 });
 helpPanel.addEventListener('toggle', () => {
   helpOpenTracker.handleToggle(helpPanel.open);
@@ -444,6 +445,7 @@ async function load(fileToRead: Blob, name: string): Promise<void> {
       has_semantic: scan.hasSemantic,
       has_raw: scan.hasRaw,
       file_size_bucket: fileSizeBucket(fileToRead.size),
+      ...deviceContext,
     });
     raw.checked = !scan.hasSemantic && scan.hasRaw;
     if (raw.checked) {
@@ -459,7 +461,7 @@ async function load(fileToRead: Blob, name: string): Promise<void> {
     } else { showStep(1); }
     statusText = () => '';
   }, (error) => {
-    trackEvent('timeline_import_error', { error_code: classifyImportError(error), step: 0 });
+    trackEvent('timeline_import_error', { error_code: classifyImportError(error), step: 0, ...deviceContext });
   });
 }
 function validSettings(): boolean {
@@ -496,7 +498,7 @@ next.addEventListener('click', async () => {
       showStep(2);
       localize();
     }, (error) => {
-      trackEvent('timeline_import_error', { error_code: classifyImportError(error), step: 1 });
+      trackEvent('timeline_import_error', { error_code: classifyImportError(error), step: 1, ...deviceContext });
     });
   } else if (step === 2 && requireConsent()) {
     releasePreview();
@@ -538,7 +540,7 @@ previewButton.addEventListener('click', async () => {
   releasePreview();
   const previewStyle = currentMapStyle();
   const previewAspect = aspect.value as VideoAspectRatio;
-  trackEvent('preview_start', { map_style: previewStyle, aspect_ratio: previewAspect });
+  trackEvent('preview_start', { map_style: previewStyle, aspect_ratio: previewAspect, ...deviceContext });
   await job('working', async (signal, current) => {
     renderer = await import('./renderer');
     signal.throwIfAborted();
@@ -563,10 +565,10 @@ previewButton.addEventListener('click', async () => {
     }
     renderer.releaseJourney(prepared);
     prepared = null;
-    trackEvent('preview_complete', { map_style: previewStyle, aspect_ratio: previewAspect });
+    trackEvent('preview_complete', { map_style: previewStyle, aspect_ratio: previewAspect, ...deviceContext });
     statusText = () => i18n.t('progressPreviewComplete');
   }, (error) => {
-    trackEvent('preview_error', { map_style: previewStyle, error_code: classifyPreviewError(error) });
+    trackEvent('preview_error', { map_style: previewStyle, error_code: classifyPreviewError(error), ...deviceContext });
   });
 });
 createButton.addEventListener('click', async () => {
@@ -631,7 +633,7 @@ mapStyle.addEventListener('change', () => {
   refresh();
 });
 consent.addEventListener('change', () => {
-  if (consent.checked) trackEvent('map_consent_accept', { map_style: currentMapStyle() });
+  if (consent.checked) trackEvent('map_consent_accept', { map_style: currentMapStyle(), ...deviceContext });
 });
 cancel.addEventListener('click', () => stop('cancel_button'));
 back.addEventListener('click', () => showStep(Math.max(0, step - 1), 'back'));
@@ -677,19 +679,19 @@ share.addEventListener('click', async () => {
   if (!resultFile || typeof navigator.share !== 'function') return;
   try {
     await navigator.share({ files: [resultFile], title: title.value });
-    trackEvent('export_share', { outcome: 'success' });
+    trackEvent('export_share', { outcome: 'success', ...deviceContext });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') {
-      trackEvent('export_share', { outcome: 'cancelled' });
+      trackEvent('export_share', { outcome: 'cancelled', ...deviceContext });
     } else {
-      trackEvent('export_share', { outcome: 'unavailable' });
+      trackEvent('export_share', { outcome: 'unavailable', ...deviceContext });
       errorText = () => i18n.t('errorShareUnavailable');
       renderStatus();
     }
   }
 });
 download.addEventListener('click', () => {
-  if (resultUrl) trackEvent('export_download', {});
+  if (resultUrl) trackEvent('export_download', { ...deviceContext });
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && step === 2 && busy) stop('visibility_hidden'); });
 window.addEventListener('languagechange', localize);

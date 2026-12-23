@@ -75,7 +75,7 @@ text();
 trackEvent('landing_view', { platform_layout: layout, is_in_app_browser: inApp });
 function bindCta(selector: string, cta: LandingCta): void {
   document.querySelector(selector)?.addEventListener('click', () => {
-    trackEvent('landing_cta', { cta, platform_layout: layout });
+    trackEvent('landing_cta', { cta, platform_layout: layout, is_in_app_browser: inApp });
   });
 }
 bindCta('.open-web', 'open_web');
@@ -99,7 +99,7 @@ const observer = new IntersectionObserver(([entry]) => { visible = entry.isInter
 requestAnimationFrame(() => observer.observe(video));
 toggle.addEventListener('click', () => {
   if (!video.paused) { manuallyPaused = true; video.pause(); return; }
-  trackEvent('landing_cta', { cta: 'demo_play', platform_layout: layout });
+  trackEvent('landing_cta', { cta: 'demo_play', platform_layout: layout, is_in_app_browser: inApp });
   manuallyPaused = false;
   autoplayBlocked = false;
   manuallyStarted = true;
