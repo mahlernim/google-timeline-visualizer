@@ -191,6 +191,7 @@ export const de: Strings = {
   errorFormatUnsupported: 'Dieser Browser kann keine Videos mit {width}×{height} bei {fps} fps erstellen. Wählen Sie ein anderes Format oder eine andere Bildrate.',
   errorEncoderOutput: 'Der Video-Encoder hat keine MP4-Datei erzeugt.',
   errorEncoderInvalid: 'Der Video-Encoder hat eine ungültige MP4-Datei erzeugt.',
+  errorStorageFull: 'Nicht genügend Speicherplatz, um das Video zu erstellen. Geben Sie Speicher frei oder wählen Sie eine kürzere Dauer oder geringere Qualität.',
   errorCanvasUnavailable: 'Canvas-Rendering ist nicht verfügbar.',
   errorCanvasSize: 'Die Vorschau verwendet nicht die Größe des ausgewählten Videoformats.',
   errorAspectRatio: 'Die vorbereitete Reise passt nicht zum Seitenverhältnis des Canvas.',

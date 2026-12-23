@@ -185,6 +185,7 @@ export const zhCN: Strings = {
   errorFormatUnsupported: '此浏览器无法制作 {width}×{height}、{fps} fps 的视频。请选择其他格式或帧率。',
   errorEncoderOutput: '视频编码器未生成 MP4 文件。',
   errorEncoderInvalid: '视频编码器生成的 MP4 文件无效。',
+  errorStorageFull: '存储空间不足，无法创建视频。请清理设备空间，或缩短时长、降低画质后重试。',
   errorCanvasUnavailable: 'Canvas 渲染不可用。',
   errorCanvasSize: '预览未使用所选视频格式的尺寸。',
   errorAspectRatio: '准备好的旅程与画布的宽高比不匹配。',

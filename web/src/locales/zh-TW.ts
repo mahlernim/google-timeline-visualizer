@@ -180,6 +180,7 @@ export const zhTW: Strings = {
   errorFormatUnsupported: '這個瀏覽器無法產生 {width}×{height}、{fps} fps 的影片，請改選其他格式或影格率。',
   errorEncoderOutput: '影片編碼器沒有產生 MP4 檔案。',
   errorEncoderInvalid: '影片編碼器產生了無效的 MP4 檔案。',
+  errorStorageFull: '儲存空間不足，無法建立影片。請釋放裝置空間，或縮短長度、降低畫質後再試一次。',
   errorCanvasUnavailable: '無法使用 Canvas 繪製。',
   errorCanvasSize: '預覽未使用所選影片格式的尺寸。',
   errorAspectRatio: '準備好的行程與畫布的長寬比不符。',

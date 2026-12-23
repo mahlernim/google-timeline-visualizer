@@ -19,7 +19,7 @@ const sw = readFileSync(resolve(root, 'service-worker.js'), 'utf8');
 const precache = JSON.parse(/const PRECACHE_URLS = (.*);/.exec(sw)[1]);
 for (const url of precache) {
   if (/\.js$/.test(url) && !js.has(url.slice(2))) throw new Error('Service worker preloads app-only code ' + url);
-  if (/\.mp4$|sample-timeline|import\.worker/.test(url)) throw new Error('Service worker preloads deferred media or data');
+  if (/\.mp4$|sample-timeline|import\.worker|opfs-export\.worker/.test(url)) throw new Error('Service worker preloads deferred media or data');
   if (url !== './' && !statSync(resolve(root, url.slice(2))).isFile()) throw new Error('Missing precached file ' + url);
 }
 const demo = readFileSync(resolve(root, 'demo-mahlerlab.mp4'));

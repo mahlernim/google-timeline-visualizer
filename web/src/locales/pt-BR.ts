@@ -200,6 +200,7 @@ export const ptBR: Strings = {
   errorFormatUnsupported: 'Este navegador não consegue criar vídeos de {width}×{height} a {fps} fps. Escolha outro formato ou taxa.',
   errorEncoderOutput: 'O codificador de vídeo não gerou um arquivo MP4.',
   errorEncoderInvalid: 'O codificador de vídeo gerou um arquivo MP4 inválido.',
+  errorStorageFull: 'Não há espaço de armazenamento suficiente para criar o vídeo. Libere espaço no dispositivo ou escolha uma duração menor ou qualidade mais baixa.',
   errorCanvasUnavailable: 'A renderização em canvas não está disponível.',
   errorCanvasSize: 'A visualização não está usando o tamanho do formato de vídeo selecionado.',
   errorAspectRatio: 'A jornada preparada não corresponde à proporção do canvas.',

@@ -35,6 +35,7 @@ export type ExportErrorCode =
   | 'errorFormatUnsupported'
   | 'errorCanvasSize'
   | 'errorEncoderOutput'
+  | 'errorStorageFull'
   | 'errorCanvasUnavailable'
   | 'errorAspectRatio'
   | 'errorPreviewFailed'
@@ -148,6 +149,7 @@ const EXPORT_ERROR_CODES = new Set<ExportErrorCode>([
   'errorFormatUnsupported',
   'errorCanvasSize',
   'errorEncoderOutput',
+  'errorStorageFull',
   'errorCanvasUnavailable',
   'errorAspectRatio',
   'errorPreviewFailed',

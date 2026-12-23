@@ -110,6 +110,7 @@ describe('web funnel analytics', () => {
     expect(classifyExportError(new VectorMapError())).toBe('vectorFailed');
     expect(classifyExportError(new AppError('errorNoEncoder', 'no encoder'))).toBe('errorNoEncoder');
     expect(classifyExportError(new AppError('errorEncoderOutput', 'invalid mp4'))).toBe('errorEncoderOutput');
+    expect(classifyExportError(new AppError('errorStorageFull', 'quota exceeded'))).toBe('errorStorageFull');
     expect(classifyExportError(new AppError('errorCanvasUnavailable', 'no context'))).toBe('errorCanvasUnavailable');
     expect(classifyExportError(new AppError('errorAspectRatio', 'aspect mismatch'))).toBe('errorAspectRatio');
     expect(classifyExportError(new AppError('errorPreviewFailed', 'map failed'))).toBe('errorPreviewFailed');
@@ -277,7 +278,9 @@ describe('web funnel analytics', () => {
 
   it('documents workflow events accurately in docs/privacy-web.md', () => {
     const privacy = readFileSync(new URL('../../docs/privacy-web.md', import.meta.url), 'utf8').replace(/\s+/g, ' ');
-    expect(privacy).toContain('**Effective date:** December 22, 2026');
+    expect(privacy).toContain('**Effective date:** December 23, 2026');
+    expect(privacy).toContain('Origin Private File System');
+    expect(privacy).toContain('removed on the next visit');
     expect(privacy).toContain('workflow events that contain no Timeline data');
     expect(privacy).toContain('random browser identifier stored in the `tlv` cookie');
     expect(privacy).not.toMatch(/anonymous\s+(workflow|analytics|events)/i);

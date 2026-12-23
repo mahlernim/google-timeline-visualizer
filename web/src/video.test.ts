@@ -14,6 +14,7 @@ import {
   minWebBitrate,
   MAX_OUTPUT_BYTES,
   resolveVideoFormat,
+  STREAM_TARGET_CHUNK_BYTES,
   VIDEO_FRAME_RATES,
   VIDEO_FORMATS,
   videoFormatAtFrameRate,
@@ -21,6 +22,8 @@ import {
   videoFormatSupportKey,
 } from './video';
 import type { ResolvedVideoFormat, VideoFormat, VideoFrameRate } from './video';
+import type { Mp4OutputSink } from './mp4-sink';
+import { AppError } from './errors';
 import type { PreparedJourney } from './types';
 
 // The encoder is the resource under test, so mediabunny is replaced by a recorder that
@@ -32,13 +35,20 @@ const encoder = vi.hoisted(() => ({
   cancel: vi.fn(async () => undefined),
   buffer: null as ArrayBuffer | null,
   writer: null as WritableStreamDefaultWriter<{ data: Uint8Array; position: number }> | null,
+  streamTargetOptions: null as { chunked?: boolean; chunkSize?: number } | null,
 }));
 
 vi.mock('./renderer', () => ({ drawJourneyFrame: vi.fn(async () => undefined) }));
 
 vi.mock('mediabunny', () => ({
   StreamTarget: class {
-    constructor(stream: WritableStream<{ data: Uint8Array; position: number }>) { encoder.writer = stream.getWriter(); }
+    constructor(
+      stream: WritableStream<{ data: Uint8Array; position: number }>,
+      options?: { chunked?: boolean; chunkSize?: number },
+    ) {
+      encoder.writer = stream.getWriter();
+      encoder.streamTargetOptions = options ?? null;
+    }
   },
   CanvasSource: class {
     add = encoder.add;
@@ -386,13 +396,62 @@ describe('createJourneyMp4', () => {
     await expect(createJourneyMp4(canvas, journey, options)).rejects.toBe(failure);
   });
 
-  it('finalizes without cancelling when every frame encodes', async () => {
-    const blob = await createJourneyMp4(canvas, journey, options);
+  it('finalizes without cancelling when every frame encodes and uses 2 MiB chunked StreamTarget', async () => {
+    const result = await createJourneyMp4(canvas, journey, options);
 
-    expect(blob.type).toBe('video/mp4');
+    expect(result.file.type).toBe('video/mp4');
+    expect(result.file.name).toBe('timeline-journey.mp4');
+    expect(result.size).toBe(12);
+    expect(encoder.streamTargetOptions).toEqual({ chunked: true, chunkSize: STREAM_TARGET_CHUNK_BYTES });
+    expect(STREAM_TARGET_CHUNK_BYTES).toBe(2 * 1024 * 1024);
     expect(encoder.add).toHaveBeenCalledTimes(options.durationSeconds * format.frameRate);
     expect(encoder.finalize).toHaveBeenCalledTimes(1);
     expect(encoder.cancel).not.toHaveBeenCalled();
+    await result.release();
+  });
+
+  it('propagates errorStorageFull without wrapping it and aborts the sink', async () => {
+    const storageError = new AppError('errorStorageFull', 'Storage full');
+    const abort = vi.fn(async () => undefined);
+    const fakeSink: Mp4OutputSink = {
+      kind: 'opfs',
+      write: async () => undefined,
+      finalize: async () => { throw storageError; },
+      abort,
+    };
+
+    await expect(createJourneyMp4(canvas, journey, { ...options, createSink: () => fakeSink }))
+      .rejects.toBe(storageError);
+    expect(abort).toHaveBeenCalledTimes(1);
+    expect(encoder.cancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('releases the finalized result if cancelled while sink.finalize() is pending', async () => {
+    const controller = new AbortController();
+    const release = vi.fn(async () => undefined);
+    const abort = vi.fn(async () => undefined);
+    const fakeSink: Mp4OutputSink = {
+      kind: 'opfs',
+      write: async () => undefined,
+      finalize: async () => {
+        controller.abort();
+        return {
+          file: new File([new Uint8Array(12)], 'timeline-journey.mp4', { type: 'video/mp4' }),
+          size: 12,
+          kind: 'opfs',
+          release,
+        };
+      },
+      abort,
+    };
+
+    await expect(createJourneyMp4(canvas, journey, {
+      ...options,
+      signal: controller.signal,
+      createSink: () => fakeSink,
+    })).rejects.toMatchObject({ name: 'AbortError' });
+    expect(release).toHaveBeenCalledTimes(1);
+    expect(abort).not.toHaveBeenCalled();
   });
 
   // drawFrame only checks the aspect ratio, so this runtime check is the last thing standing

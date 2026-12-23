@@ -185,6 +185,7 @@ export const ko: Strings = {
   errorFormatUnsupported: '이 브라우저에서는 {width}×{height}, {fps} fps 동영상을 만들 수 없습니다. 다른 형식이나 프레임 속도를 선택하세요.',
   errorEncoderOutput: '동영상 인코더가 MP4 파일을 만들지 못했습니다.',
   errorEncoderInvalid: '동영상 인코더가 잘못된 MP4 파일을 만들었습니다.',
+  errorStorageFull: '영상을 만들 저장 공간이 부족합니다. 기기 공간을 확보하거나 길이 또는 화질을 줄여 다시 시도하세요.',
   errorCanvasUnavailable: 'Canvas 렌더링을 사용할 수 없습니다.',
   errorCanvasSize: '미리보기가 선택한 동영상 형식 크기를 사용하고 있지 않습니다.',
   errorAspectRatio: '준비된 이동 경로가 Canvas 화면 비율과 맞지 않습니다.',
