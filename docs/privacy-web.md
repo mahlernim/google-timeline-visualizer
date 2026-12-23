@@ -88,9 +88,10 @@ support the Origin Private File System (OPFS), the web app may write the
 generated MP4 to a temporary local OPFS file so preview, download, and sharing
 do not need to keep the entire video in page memory. That temporary file stays
 only on your device while the result is available for preview, download, or
-sharing, and is deleted when it is replaced or when the page closes (with any
-leftover files from unexpected tab closures or in-flight downloads removed on
-the next visit). In other browsers, the generated MP4 stays in page memory
+sharing. It is deleted when replaced, and the web app attempts to delete idle
+files when the page closes. Because browser teardown can interrupt cleanup and
+active downloads or shares are left intact, any leftover files are removed on
+the next visit. In other browsers, the generated MP4 stays in page memory
 until replaced or closed.
 
 The service worker may cache static application files so the interface can load

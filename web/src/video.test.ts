@@ -36,6 +36,7 @@ const encoder = vi.hoisted(() => ({
   buffer: null as ArrayBuffer | null,
   writer: null as WritableStreamDefaultWriter<{ data: Uint8Array; position: number }> | null,
   streamTargetOptions: null as { chunked?: boolean; chunkSize?: number } | null,
+  streamTargetError: null as Error | null,
 }));
 
 vi.mock('./renderer', () => ({ drawJourneyFrame: vi.fn(async () => undefined) }));
@@ -46,6 +47,7 @@ vi.mock('mediabunny', () => ({
       stream: WritableStream<{ data: Uint8Array; position: number }>,
       options?: { chunked?: boolean; chunkSize?: number },
     ) {
+      if (encoder.streamTargetError) throw encoder.streamTargetError;
       encoder.writer = stream.getWriter();
       encoder.streamTargetOptions = options ?? null;
     }
@@ -315,6 +317,7 @@ describe('createJourneyMp4', () => {
     stubEncoder(async () => ({ supported: true }));
     encoder.start.mockClear().mockResolvedValue(undefined);
     encoder.add.mockClear().mockResolvedValue(undefined);
+    encoder.streamTargetError = null;
     encoder.finalize.mockClear().mockImplementation(async () => {
       if (encoder.buffer) await encoder.writer!.write({ data: new Uint8Array(encoder.buffer), position: 0 });
     });
@@ -378,13 +381,14 @@ describe('createJourneyMp4', () => {
     expect(encoder.cancel).toHaveBeenCalledTimes(1);
   });
 
-  it('releases the encoder when the export is cancelled', async () => {
+  it('aborts before starting the encoder when the signal is already cancelled', async () => {
     const controller = new AbortController();
     controller.abort();
 
     await expect(createJourneyMp4(canvas, journey, { ...options, signal: controller.signal }))
       .rejects.toMatchObject({ name: 'AbortError' });
-    expect(encoder.cancel).toHaveBeenCalledTimes(1);
+    expect(encoder.start).not.toHaveBeenCalled();
+    expect(encoder.cancel).not.toHaveBeenCalled();
     expect(encoder.add).not.toHaveBeenCalled();
   });
 
@@ -452,6 +456,23 @@ describe('createJourneyMp4', () => {
     })).rejects.toMatchObject({ name: 'AbortError' });
     expect(release).toHaveBeenCalledTimes(1);
     expect(abort).not.toHaveBeenCalled();
+  });
+
+  it('aborts the acquired sink without calling output.cancel if StreamTarget setup throws', async () => {
+    const setupError = new Error('StreamTarget setup failed');
+    encoder.streamTargetError = setupError;
+    const abort = vi.fn(async () => undefined);
+    const fakeSink: Mp4OutputSink = {
+      kind: 'opfs',
+      write: async () => undefined,
+      finalize: async () => { throw new Error('Should not finalize'); },
+      abort,
+    };
+
+    await expect(createJourneyMp4(canvas, journey, { ...options, createSink: () => fakeSink }))
+      .rejects.toBe(setupError);
+    expect(abort).toHaveBeenCalledTimes(1);
+    expect(encoder.cancel).not.toHaveBeenCalled();
   });
 
   // drawFrame only checks the aspect ratio, so this runtime check is the last thing standing

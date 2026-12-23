@@ -3,9 +3,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { AppError } from './errors';
 import {
   MemoryMp4Sink,
+  OPFS_STORAGE_MARGIN_BYTES,
   OpfsMp4Sink,
   canAttemptOpfs,
   createMp4OutputSink,
+  hasEnoughOpfsStorage,
 } from './mp4-sink';
 import type { WorkerLike } from './mp4-sink';
 import {
@@ -497,5 +499,161 @@ describe('OPFS streaming sink and worker protocol', () => {
     expect(canAttemptOpfs({ hasStorageGetDirectory: false, hasWorker: true, hasLocks: true })).toBe(false);
     expect(canAttemptOpfs({ hasStorageGetDirectory: true, hasWorker: false, hasLocks: true })).toBe(false);
     expect(canAttemptOpfs({ hasStorageGetDirectory: true, hasWorker: true, hasLocks: false })).toBe(false);
+  });
+
+  it('falls back to MemoryMp4Sink before opening OPFS when estimated free storage is low', async () => {
+    const estimate = 20 * 1024 * 1024;
+    expect(await hasEnoughOpfsStorage(estimate, async () => ({
+      quota: estimate + OPFS_STORAGE_MARGIN_BYTES - 1,
+      usage: 0,
+    }))).toBe(false);
+    expect(await hasEnoughOpfsStorage(estimate, async () => ({
+      quota: estimate + OPFS_STORAGE_MARGIN_BYTES,
+      usage: 0,
+    }))).toBe(true);
+
+    const createWorker = vi.fn(() => { throw new Error('Should not spawn worker'); });
+    const opfs = createFakeOpfs();
+    const locks = createFakeLocks();
+    const sink = await createMp4OutputSink({
+      maxBytes: 64 * 1024 * 1024,
+      estimatedBytes: estimate,
+      estimateStorage: async () => ({ quota: 10 * 1024 * 1024, usage: 0 }),
+      opfs: {
+        fileName: 'export-low-space.mp4',
+        getRoot: opfs.getRoot,
+        locks,
+        createWorker,
+      },
+    });
+    expect(sink).toBeInstanceOf(MemoryMp4Sink);
+    expect(createWorker).not.toHaveBeenCalled();
+  });
+
+  it('aborts a silent open worker without falling back to memory and releases lock for retry', async () => {
+    const silentWorker: WorkerLike = {
+      postMessage: vi.fn(),
+      addEventListener: () => undefined,
+      terminate: vi.fn(),
+    };
+    const opfs = createFakeOpfs();
+    const locks = createFakeLocks();
+    const controller = new AbortController();
+
+    const openPromise = createMp4OutputSink({
+      maxBytes: 1024,
+      signal: controller.signal,
+      opfs: {
+        fileName: 'export-silent-open.mp4',
+        abortTimeoutMs: 10,
+        requestTimeoutMs: 5000,
+        getRoot: opfs.getRoot,
+        locks,
+        createWorker: () => silentWorker,
+      },
+    });
+
+    await vi.waitFor(() => expect(silentWorker.postMessage).toHaveBeenCalledTimes(1));
+    controller.abort();
+
+    await expect(openPromise).rejects.toMatchObject({ name: 'AbortError' });
+    expect(silentWorker.terminate).toHaveBeenCalledTimes(1);
+    expect(locks.held()).toEqual([]);
+
+    // Retry with a healthy worker must succeed using the same filename/lock.
+    const retrySink = await OpfsMp4Sink.open({
+      maxBytes: 1024,
+      fileName: 'export-silent-open.mp4',
+      getRoot: opfs.getRoot,
+      locks,
+      createWorker: () => createMessageChannelWorker(opfs.getRoot),
+    });
+    await retrySink.abort();
+    expect(locks.held()).toEqual([]);
+  });
+
+  it('times out a silent open worker and cleans up its lock', async () => {
+    const silentWorker: WorkerLike = {
+      postMessage: vi.fn(),
+      addEventListener: () => undefined,
+      terminate: vi.fn(),
+    };
+    const opfs = createFakeOpfs();
+    const locks = createFakeLocks();
+
+    await expect(OpfsMp4Sink.open({
+      maxBytes: 1024,
+      fileName: 'export-timeout-open.mp4',
+      requestTimeoutMs: 15,
+      abortTimeoutMs: 10,
+      getRoot: opfs.getRoot,
+      locks,
+      createWorker: () => silentWorker,
+    })).rejects.toThrow('timed out');
+    expect(silentWorker.terminate).toHaveBeenCalledTimes(1);
+    expect(locks.held()).toEqual([]);
+  });
+
+  it('cleans up file and lock when finalize times out on a silent worker and allows retry', async () => {
+    const posted: OpfsWorkerRequest[] = [];
+    let onMessage: ((event: { data: OpfsWorkerResponse }) => void) | null = null;
+    const worker: WorkerLike = {
+      postMessage(msg) {
+        posted.push(msg);
+        if (msg.kind === 'open') {
+          queueMicrotask(() => onMessage?.({ data: { id: msg.id, ok: true } }));
+        }
+      },
+      addEventListener(type, listener) {
+        if (type === 'message') onMessage = listener as (event: { data: OpfsWorkerResponse }) => void;
+      },
+      terminate: vi.fn(),
+    };
+    const opfs = createFakeOpfs();
+    const locks = createFakeLocks();
+
+    const sink = await OpfsMp4Sink.open({
+      maxBytes: 1024,
+      fileName: 'export-silent-finalize.mp4',
+      requestTimeoutMs: 15,
+      abortTimeoutMs: 10,
+      getRoot: opfs.getRoot,
+      locks,
+      createWorker: () => worker,
+    });
+
+    await expect(sink.finalize()).rejects.toThrow('timed out');
+    expect(posted.map((m) => m.kind)).toEqual(['open', 'finalize']);
+    expect(worker.terminate).toHaveBeenCalledTimes(1);
+    expect(locks.held()).toEqual([]);
+    expect(opfs.files().size).toBe(0);
+
+    const retrySink = await OpfsMp4Sink.open({
+      maxBytes: 1024,
+      fileName: 'export-silent-finalize.mp4',
+      getRoot: opfs.getRoot,
+      locks,
+      createWorker: () => createMessageChannelWorker(opfs.getRoot),
+    });
+    await retrySink.abort();
+  });
+
+  it('maps generic OPFS write failures to AppError(errorEncoderOutput)', async () => {
+    const opfs = createFakeOpfs({ writeErrorAtCall: { call: 1, error: new Error('Disk I/O failure') } });
+    const locks = createFakeLocks();
+    const sink = await OpfsMp4Sink.open({
+      maxBytes: 1024,
+      fileName: 'export-io-err.mp4',
+      getRoot: opfs.getRoot,
+      locks,
+      createWorker: () => createMessageChannelWorker(opfs.getRoot),
+    });
+
+    await expect(sink.write(makeMp4Bytes(16), 0)).rejects.toSatisfy(
+      (err: unknown) => err instanceof AppError && err.code === 'errorEncoderOutput',
+    );
+    await sink.abort();
+    expect(opfs.files().size).toBe(0);
+    expect(locks.held()).toEqual([]);
   });
 });

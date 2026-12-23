@@ -719,7 +719,7 @@ unitSelect.addEventListener('change', () => {
 share.addEventListener('click', async () => {
   const active = resultLifecycle.current();
   if (!active || typeof navigator.share !== 'function') return;
-  resultLifecycle.beginShare();
+  const endShare = resultLifecycle.beginShare();
   try {
     await navigator.share({ files: [active.result.file], title: title.value });
     trackEvent('export_share', { outcome: 'success', ...deviceContext });
@@ -732,7 +732,7 @@ share.addEventListener('click', async () => {
       renderStatus();
     }
   } finally {
-    resultLifecycle.endShare();
+    endShare();
   }
 });
 download.addEventListener('click', () => {

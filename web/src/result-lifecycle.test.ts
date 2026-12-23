@@ -20,7 +20,7 @@ describe('result lifecycle', () => {
     const res = fakeResult('opfs');
 
     lifecycle.adopt(res, 'blob:1');
-    lifecycle.beginShare();
+    const endShare = lifecycle.beginShare();
     lifecycle.release();
 
     // UI state clears immediately, but file and URL remain alive until share finishes.
@@ -28,9 +28,55 @@ describe('result lifecycle', () => {
     expect(revoke).not.toHaveBeenCalled();
     expect(res.releaseMock).not.toHaveBeenCalled();
 
-    lifecycle.endShare();
+    endShare();
     expect(revoke).toHaveBeenCalledWith('blob:1');
     expect(res.releaseMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves download grace period when a downloaded result is shared and dismissed', () => {
+    vi.useFakeTimers();
+    try {
+      const revoke = vi.fn();
+      const lifecycle = createResultLifecycle({ revokeObjectUrl: revoke, downloadGraceMs: 5000 });
+      const res = fakeResult('opfs');
+
+      lifecycle.adopt(res, 'blob:dl-share');
+      lifecycle.markDownloaded();
+      const endShare = lifecycle.beginShare();
+      lifecycle.release();
+      endShare();
+
+      // Dismissing share must not cut short the download grace period.
+      expect(revoke).not.toHaveBeenCalled();
+      expect(res.releaseMock).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(4999);
+      expect(res.releaseMock).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(1);
+      expect(revoke).toHaveBeenCalledWith('blob:dl-share');
+      expect(res.releaseMock).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps an unsettled share on an earlier result from blocking release of later results', () => {
+    const revoke = vi.fn();
+    const lifecycle = createResultLifecycle({ revokeObjectUrl: revoke });
+    const first = fakeResult('opfs');
+    const second = fakeResult('opfs');
+
+    lifecycle.adopt(first, 'blob:first');
+    lifecycle.beginShare(); // Intentionally never settled.
+    lifecycle.adopt(second, 'blob:second');
+    lifecycle.release();
+
+    expect(first.releaseMock).not.toHaveBeenCalled();
+    expect(revoke).not.toHaveBeenCalledWith('blob:first');
+
+    expect(second.releaseMock).toHaveBeenCalledTimes(1);
+    expect(revoke).toHaveBeenCalledWith('blob:second');
   });
 
   it('keeps a downloaded OPFS file alive for the grace period before releasing it', () => {
@@ -72,27 +118,41 @@ describe('result lifecycle', () => {
     expect(res.releaseMock).toHaveBeenCalledTimes(1);
   });
 
-  it('cancels timers and revokes URLs on pagehide without running racy async deletes', () => {
+  it('attempts best-effort release for an idle result on pagehide', () => {
+    const revoke = vi.fn();
+    const lifecycle = createResultLifecycle({ revokeObjectUrl: revoke });
+    const idle = fakeResult('opfs');
+
+    lifecycle.adopt(idle, 'blob:idle');
+    lifecycle.handlePageHide();
+
+    expect(lifecycle.current()).toBeNull();
+    expect(revoke).toHaveBeenCalledWith('blob:idle');
+    expect(idle.releaseMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('protects downloaded and actively shared results on pagehide and cancels grace timers', () => {
     vi.useFakeTimers();
     try {
       const revoke = vi.fn();
       const lifecycle = createResultLifecycle({ revokeObjectUrl: revoke, downloadGraceMs: 5000 });
-      const first = fakeResult('opfs');
-      const second = fakeResult('opfs');
+      const downloaded = fakeResult('opfs');
+      const sharing = fakeResult('opfs');
 
-      lifecycle.adopt(first, 'blob:first');
+      lifecycle.adopt(downloaded, 'blob:downloaded');
       lifecycle.markDownloaded();
-      lifecycle.adopt(second, 'blob:second');
+      lifecycle.adopt(sharing, 'blob:sharing');
+      lifecycle.beginShare();
       lifecycle.handlePageHide();
 
       expect(lifecycle.current()).toBeNull();
-      expect(revoke).toHaveBeenCalledWith('blob:first');
-      expect(revoke).toHaveBeenCalledWith('blob:second');
-      expect(first.releaseMock).not.toHaveBeenCalled();
-      expect(second.releaseMock).not.toHaveBeenCalled();
+      expect(revoke).toHaveBeenCalledWith('blob:downloaded');
+      expect(revoke).toHaveBeenCalledWith('blob:sharing');
+      expect(downloaded.releaseMock).not.toHaveBeenCalled();
+      expect(sharing.releaseMock).not.toHaveBeenCalled();
 
       vi.advanceTimersByTime(10_000);
-      expect(first.releaseMock).not.toHaveBeenCalled();
+      expect(downloaded.releaseMock).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();
     }

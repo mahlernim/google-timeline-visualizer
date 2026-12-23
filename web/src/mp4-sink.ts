@@ -15,6 +15,10 @@ import { acquireExportLock, createUniqueExportFileName } from './opfs-storage';
 import type { ExportLockManager, HeldExportLock } from './opfs-storage';
 import { MAX_OUTPUT_BYTES } from './video-format';
 
+export const OPFS_STORAGE_MARGIN_BYTES = 16 * 1024 * 1024;
+export const DEFAULT_OPFS_REQUEST_TIMEOUT_MS = 30_000;
+export const DEFAULT_OPFS_ABORT_TIMEOUT_MS = 5_000;
+
 export interface Mp4ExportResult {
   readonly file: File;
   readonly size: number;
@@ -24,8 +28,8 @@ export interface Mp4ExportResult {
 
 export interface Mp4OutputSink {
   readonly kind: 'opfs' | 'memory';
-  write(data: Uint8Array, position: number): Promise<void>;
-  finalize(): Promise<Mp4ExportResult>;
+  write(data: Uint8Array, position: number, signal?: AbortSignal): Promise<void>;
+  finalize(signal?: AbortSignal): Promise<Mp4ExportResult>;
   abort(): Promise<void>;
 }
 
@@ -36,9 +40,18 @@ export interface WorkerLike {
   terminate(): void;
 }
 
+export interface StorageEstimateLike {
+  readonly quota?: number;
+  readonly usage?: number;
+}
+
+export type EstimateStorageFn = () => Promise<StorageEstimateLike>;
+
 export interface OpfsSinkOptions {
   readonly maxBytes: number;
   readonly fileName?: string;
+  readonly signal?: AbortSignal;
+  readonly requestTimeoutMs?: number;
   readonly abortTimeoutMs?: number;
   readonly getRoot?: () => Promise<OpfsDirectoryHandleLike>;
   readonly locks?: ExportLockManager;
@@ -47,8 +60,19 @@ export interface OpfsSinkOptions {
 
 export interface CreateSinkOptions {
   readonly maxBytes?: number;
-  readonly opfs?: Omit<OpfsSinkOptions, 'maxBytes'>;
+  readonly estimatedBytes?: number;
+  readonly signal?: AbortSignal;
+  readonly estimateStorage?: EstimateStorageFn;
+  readonly opfs?: Omit<OpfsSinkOptions, 'maxBytes' | 'signal'>;
   readonly sinkFactory?: () => Promise<Mp4OutputSink> | Mp4OutputSink;
+}
+
+function createAbortError(message = 'Video creation was cancelled.'): DOMException {
+  return new DOMException(message, 'AbortError');
+}
+
+function isAbortError(error: unknown): boolean {
+  return !!error && typeof error === 'object' && (error as { name?: unknown }).name === 'AbortError';
 }
 
 function mapWorkerError(code: OpfsErrorCode, message: string): Error {
@@ -59,8 +83,32 @@ function mapWorkerError(code: OpfsErrorCode, message: string): Error {
     );
   }
   if (code === 'outputTooLarge') return new Error('outputTooLarge');
-  if (code === 'invalidOutput') return new Error('Invalid MP4 output');
+  if (code === 'invalidOutput' || code === 'writeFailed' || code === 'finalizeFailed') {
+    return new AppError('errorEncoderOutput', message || 'The video encoder did not produce a valid MP4 file.');
+  }
   return new Error(message || 'OPFS export failed');
+}
+
+export async function hasEnoughOpfsStorage(
+  estimatedBytes: number | undefined,
+  estimateStorage?: EstimateStorageFn,
+  marginBytes: number = OPFS_STORAGE_MARGIN_BYTES,
+): Promise<boolean> {
+  if (estimatedBytes === undefined || estimatedBytes <= 0) return true;
+  const estimate = estimateStorage ?? (
+    typeof globalThis.navigator?.storage?.estimate === 'function'
+      ? () => globalThis.navigator.storage.estimate()
+      : undefined
+  );
+  if (!estimate) return true;
+  try {
+    const info = await estimate();
+    if (typeof info.quota !== 'number' || typeof info.usage !== 'number') return true;
+    if (!Number.isFinite(info.quota) || !Number.isFinite(info.usage)) return true;
+    return (info.quota - info.usage) >= estimatedBytes + marginBytes;
+  } catch {
+    return true;
+  }
 }
 
 export class MemoryMp4Sink implements Mp4OutputSink {
@@ -72,15 +120,17 @@ export class MemoryMp4Sink implements Mp4OutputSink {
     this.maxBytes = maxBytes;
   }
 
-  async write(data: Uint8Array, position: number): Promise<void> {
+  async write(data: Uint8Array, position: number, signal?: AbortSignal): Promise<void> {
+    if (signal?.aborted) throw createAbortError();
     if (!Number.isSafeInteger(position) || position < 0 || position + data.byteLength > this.maxBytes) {
       throw new Error('outputTooLarge');
     }
     this.buffer.write(data, position);
   }
 
-  async finalize(): Promise<Mp4ExportResult> {
+  async finalize(signal?: AbortSignal): Promise<Mp4ExportResult> {
     try {
+      if (signal?.aborted) throw createAbortError();
       const blob = this.buffer.blob();
       const file = new File([blob], MP4_EXPORT_FILENAME, { type: 'video/mp4' });
       let released = false;
@@ -106,6 +156,7 @@ export class MemoryMp4Sink implements Mp4OutputSink {
 interface PendingRequest {
   resolve(response: OpfsWorkerResponse): void;
   reject(error: Error): void;
+  cleanup(): void;
 }
 
 export class OpfsMp4Sink implements Mp4OutputSink {
@@ -114,6 +165,7 @@ export class OpfsMp4Sink implements Mp4OutputSink {
   private readonly getRoot: () => Promise<OpfsDirectoryHandleLike>;
   private readonly fileName: string;
   private readonly lock: HeldExportLock;
+  private readonly requestTimeoutMs: number;
   private readonly abortTimeoutMs: number;
   private readonly pending = new Map<number, PendingRequest>();
   private nextId = 1;
@@ -126,12 +178,14 @@ export class OpfsMp4Sink implements Mp4OutputSink {
     getRoot: () => Promise<OpfsDirectoryHandleLike>,
     fileName: string,
     lock: HeldExportLock,
+    requestTimeoutMs: number,
     abortTimeoutMs: number,
   ) {
     this.worker = worker;
     this.getRoot = getRoot;
     this.fileName = fileName;
     this.lock = lock;
+    this.requestTimeoutMs = requestTimeoutMs;
     this.abortTimeoutMs = abortTimeoutMs;
 
     this.worker.addEventListener('message', (event) => {
@@ -139,6 +193,7 @@ export class OpfsMp4Sink implements Mp4OutputSink {
       const entry = this.pending.get(response.id);
       if (!entry) return;
       this.pending.delete(response.id);
+      entry.cleanup();
       entry.resolve(response);
     });
     this.worker.addEventListener('error', () => {
@@ -147,6 +202,7 @@ export class OpfsMp4Sink implements Mp4OutputSink {
   }
 
   static async open(options: OpfsSinkOptions): Promise<OpfsMp4Sink> {
+    if (options.signal?.aborted) throw createAbortError();
     const getRoot = options.getRoot ?? (() => navigator.storage.getDirectory() as unknown as Promise<OpfsDirectoryHandleLike>);
     const locks = options.locks ?? (navigator as Navigator & { locks?: ExportLockManager }).locks;
     if (!locks) throw new Error('Web Locks API unavailable.');
@@ -156,6 +212,11 @@ export class OpfsMp4Sink implements Mp4OutputSink {
     const fileName = options.fileName ?? createUniqueExportFileName();
     const lock = await acquireExportLock(locks, fileName);
 
+    if (options.signal?.aborted) {
+      await lock.release();
+      throw createAbortError();
+    }
+
     let worker: WorkerLike | null = null;
     try {
       worker = createWorker();
@@ -164,13 +225,25 @@ export class OpfsMp4Sink implements Mp4OutputSink {
       throw error;
     }
 
-    const sink = new OpfsMp4Sink(worker, getRoot, fileName, lock, options.abortTimeoutMs ?? 5000);
+    const sink = new OpfsMp4Sink(
+      worker,
+      getRoot,
+      fileName,
+      lock,
+      options.requestTimeoutMs ?? DEFAULT_OPFS_REQUEST_TIMEOUT_MS,
+      options.abortTimeoutMs ?? DEFAULT_OPFS_ABORT_TIMEOUT_MS,
+    );
     try {
-      const response = await sink.send({
-        kind: 'open',
-        fileName,
-        maxBytes: options.maxBytes,
-      });
+      const response = await sink.send(
+        {
+          kind: 'open',
+          fileName,
+          maxBytes: options.maxBytes,
+        },
+        undefined,
+        options.signal,
+        sink.requestTimeoutMs,
+      );
       if (!response.ok) throw mapWorkerError(response.code, response.message);
       return sink;
     } catch (error) {
@@ -180,8 +253,12 @@ export class OpfsMp4Sink implements Mp4OutputSink {
   }
 
   private rejectAll(error: Error): void {
-    for (const entry of this.pending.values()) entry.reject(error);
+    const entries = [...this.pending.values()];
     this.pending.clear();
+    for (const entry of entries) {
+      entry.cleanup();
+      entry.reject(error);
+    }
   }
 
   private send(
@@ -191,19 +268,55 @@ export class OpfsMp4Sink implements Mp4OutputSink {
       | { readonly kind: 'finalize' }
       | { readonly kind: 'abort' },
     transfer?: Transferable[],
+    signal?: AbortSignal,
+    timeoutMs: number = this.requestTimeoutMs,
   ): Promise<OpfsWorkerResponse> {
+    if (signal?.aborted) {
+      return Promise.reject(createAbortError());
+    }
     if (this.workerTerminated) {
       return Promise.reject(new Error('OPFS worker already terminated.'));
     }
     const id = this.nextId++;
     const message = { id, ...payload } as OpfsWorkerRequest;
     return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const onAbort = (): void => {
+        const active = this.pending.get(id);
+        if (!active) return;
+        this.pending.delete(id);
+        active.cleanup();
+        active.reject(createAbortError());
+      };
+      const cleanup = (): void => {
+        if (timer !== undefined) {
+          clearTimeout(timer);
+          timer = undefined;
+        }
+        signal?.removeEventListener('abort', onAbort);
+      };
+
+      this.pending.set(id, { resolve, reject, cleanup });
+      signal?.addEventListener('abort', onAbort, { once: true });
+      if (Number.isFinite(timeoutMs) && timeoutMs > 0) {
+        timer = setTimeout(() => {
+          const active = this.pending.get(id);
+          if (!active) return;
+          this.pending.delete(id);
+          active.cleanup();
+          active.reject(new Error('OPFS worker request timed out.'));
+        }, timeoutMs);
+      }
+
       try {
         if (transfer && transfer.length > 0) this.worker.postMessage(message, transfer);
         else this.worker.postMessage(message);
       } catch (error) {
-        this.pending.delete(id);
+        const active = this.pending.get(id);
+        if (active) {
+          this.pending.delete(id);
+          active.cleanup();
+        }
         reject(error instanceof Error ? error : new Error(String(error)));
       }
     });
@@ -228,7 +341,8 @@ export class OpfsMp4Sink implements Mp4OutputSink {
     }
   }
 
-  async write(data: Uint8Array, position: number): Promise<void> {
+  async write(data: Uint8Array, position: number, signal?: AbortSignal): Promise<void> {
+    if (signal?.aborted) throw createAbortError();
     if (this.finalized || this.aborted) {
       throw new Error('OPFS sink is no longer writable.');
     }
@@ -238,19 +352,30 @@ export class OpfsMp4Sink implements Mp4OutputSink {
     const response = await this.send(
       { kind: 'write', data: copy, position },
       [copy.buffer],
+      signal,
     );
     if (!response.ok) throw mapWorkerError(response.code, response.message);
   }
 
-  async finalize(): Promise<Mp4ExportResult> {
+  async finalize(signal?: AbortSignal): Promise<Mp4ExportResult> {
+    if (signal?.aborted) {
+      await this.abort();
+      throw createAbortError();
+    }
     if (this.finalized || this.aborted) {
       throw new Error('OPFS sink already finalized or aborted.');
     }
     this.finalized = true;
     try {
-      const response = await this.send({ kind: 'finalize' });
+      const response = await this.send({ kind: 'finalize' }, undefined, signal);
       if (!response.ok) throw mapWorkerError(response.code, response.message);
       this.terminateWorker();
+
+      if (signal?.aborted) {
+        await this.removeFileFallback();
+        await this.lock.release();
+        throw createAbortError();
+      }
 
       const root = await this.getRoot();
       const dir = await root.getDirectoryHandle(OPFS_EXPORT_DIR, { create: false });
@@ -293,16 +418,9 @@ export class OpfsMp4Sink implements Mp4OutputSink {
     let acked = false;
     try {
       if (!this.workerTerminated) {
-        const ackPromise = this.send({ kind: 'abort' }).then(() => { acked = true; });
-        let timer: ReturnType<typeof setTimeout> | undefined;
-        const timeoutPromise = new Promise<void>((resolve) => {
-          timer = setTimeout(resolve, this.abortTimeoutMs);
-        });
-        try {
-          await Promise.race([ackPromise.catch(() => undefined), timeoutPromise]);
-        } finally {
-          if (timer !== undefined) clearTimeout(timer);
-        }
+        await this.send({ kind: 'abort' }, undefined, undefined, this.abortTimeoutMs)
+          .then((response) => { acked = response.ok; })
+          .catch(() => undefined);
       }
     } finally {
       this.terminateWorker();
@@ -326,14 +444,22 @@ export function canAttemptOpfs(env?: {
 }
 
 export async function createMp4OutputSink(options: CreateSinkOptions = {}): Promise<Mp4OutputSink> {
+  if (options.signal?.aborted) throw createAbortError();
   if (options.sinkFactory) return options.sinkFactory();
   const maxBytes = options.maxBytes ?? MAX_OUTPUT_BYTES;
   const injectedOpfs = options.opfs?.getRoot && options.opfs?.locks && options.opfs?.createWorker;
   if (injectedOpfs || canAttemptOpfs()) {
-    try {
-      return await OpfsMp4Sink.open({ maxBytes, ...options.opfs });
-    } catch {
-      // Fall back safely to the 64 MiB in-memory buffer if OPFS initialization fails.
+    const enoughSpace = await hasEnoughOpfsStorage(options.estimatedBytes, options.estimateStorage);
+    if (options.signal?.aborted) throw createAbortError();
+    if (enoughSpace) {
+      try {
+        return await OpfsMp4Sink.open({ maxBytes, signal: options.signal, ...options.opfs });
+      } catch (error) {
+        if (isAbortError(error) || options.signal?.aborted) {
+          throw isAbortError(error) ? error : createAbortError();
+        }
+        // Fall back safely to the 64 MiB in-memory buffer if OPFS initialization fails.
+      }
     }
   }
   return new MemoryMp4Sink(maxBytes);

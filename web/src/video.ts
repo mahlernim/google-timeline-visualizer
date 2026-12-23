@@ -25,51 +25,60 @@ export async function createJourneyMp4(
     );
   }
 
-  if (estimatedOutputBytes(options.format, options.durationSeconds) > MAX_OUTPUT_BYTES) throw new Error('outputTooLarge');
+  const estimatedBytes = estimatedOutputBytes(options.format, options.durationSeconds);
+  if (estimatedBytes > MAX_OUTPUT_BYTES) throw new Error('outputTooLarge');
   const { width, height, frameRate: fps, bitrate, codec } = options.format;
   if (canvas.width !== width || canvas.height !== height) {
     throw new AppError('errorCanvasSize', 'The preview is not using the selected video format size.');
   }
 
-  const frameDuration = 1 / fps;
-  const frameCount = Math.max(1, Math.round(options.durationSeconds * fps));
-  const outroFrameCount = Math.min(Math.round(OUTRO_SECONDS * fps), frameCount - 1);
-  const journeyFrameCount = frameCount - outroFrameCount;
+  options.signal?.throwIfAborted();
   const sink = await createMp4OutputSink({
     maxBytes: MAX_OUTPUT_BYTES,
+    estimatedBytes,
+    signal: options.signal,
     sinkFactory: options.createSink,
   });
-  const target = new StreamTarget(
-    new WritableStream({
-      write: ({ data, position }) => sink.write(data, position),
-    }),
-    { chunked: true, chunkSize: STREAM_TARGET_CHUNK_BYTES },
-  );
-  target.onwrite = (_start, end) => { if (end > MAX_OUTPUT_BYTES) throw new Error('outputTooLarge'); };
-  const output = new Output({
-    format: new Mp4OutputFormat({ fastStart: 'reserve' }),
-    target,
-  });
-  const source = new CanvasSource(canvas, {
-    codec: 'avc',
-    fullCodecString: codec,
-    quality: new Quality({ bitrate }),
-    keyFrameInterval: 1,
-    hardwareAcceleration: 'no-preference',
-  });
-  output.addVideoTrack(source, { frameRate: fps, maximumPacketCount: frameCount });
-  output.setMetadataTags({ title: options.overlay.title });
 
+  // Start cleanup scope immediately after acquiring the sink so setup errors release it.
+  let output: Output | null = null;
   let cancelPromise: Promise<void> | null = null;
-  const cancelOutput = (): Promise<void> => cancelPromise ??= output.cancel().catch(() => undefined);
+  const cancelOutput = (): Promise<void> => {
+    if (!output) return Promise.resolve();
+    return cancelPromise ??= output.cancel().catch(() => undefined);
+  };
   const onAbort = (): void => { void cancelOutput(); };
   options.signal?.addEventListener('abort', onAbort, { once: true });
 
-  // Include start failures in cancellation so retries cannot retain codec or OPFS resources.
   let finalizedResult: Mp4ExportResult | null = null;
   let handedOff = false;
   try {
     options.signal?.throwIfAborted();
+    const frameDuration = 1 / fps;
+    const frameCount = Math.max(1, Math.round(options.durationSeconds * fps));
+    const outroFrameCount = Math.min(Math.round(OUTRO_SECONDS * fps), frameCount - 1);
+    const journeyFrameCount = frameCount - outroFrameCount;
+    const target = new StreamTarget(
+      new WritableStream({
+        write: ({ data, position }) => sink.write(data, position, options.signal),
+      }),
+      { chunked: true, chunkSize: STREAM_TARGET_CHUNK_BYTES },
+    );
+    target.onwrite = (_start, end) => { if (end > MAX_OUTPUT_BYTES) throw new Error('outputTooLarge'); };
+    output = new Output({
+      format: new Mp4OutputFormat({ fastStart: 'reserve' }),
+      target,
+    });
+    const source = new CanvasSource(canvas, {
+      codec: 'avc',
+      fullCodecString: codec,
+      quality: new Quality({ bitrate }),
+      keyFrameInterval: 1,
+      hardwareAcceleration: 'no-preference',
+    });
+    output.addVideoTrack(source, { frameRate: fps, maximumPacketCount: frameCount });
+    output.setMetadataTags({ title: options.overlay.title });
+
     await output.start();
     for (let frame = 0; frame < frameCount; frame += 1) {
       if (options.signal?.aborted) {
@@ -91,9 +100,10 @@ export async function createJourneyMp4(
 
     await output.finalize();
     try {
-      finalizedResult = await sink.finalize();
+      finalizedResult = await sink.finalize(options.signal);
     } catch (error) {
-      if (error instanceof AppError || (error instanceof Error && error.message === 'outputTooLarge')) {
+      if (error instanceof AppError
+        || (error instanceof Error && (error.message === 'outputTooLarge' || error.name === 'AbortError'))) {
         throw error;
       }
       throw new AppError('errorEncoderOutput', 'The video encoder did not produce a valid MP4 file.');

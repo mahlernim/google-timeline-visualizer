@@ -15,116 +15,132 @@ export interface ResultLifecycleOptions {
 export interface ResultLifecycle {
   adopt(result: Mp4ExportResult, url: string): void;
   current(): ActiveExportResult | null;
-  beginShare(): void;
-  endShare(): void;
+  beginShare(): () => void;
   markDownloaded(): void;
   release(options?: { immediate?: boolean }): void;
   handlePageHide(): void;
 }
 
-interface DetachedEntry {
+interface ResultRecord {
   readonly result: Mp4ExportResult;
   readonly url: string;
-  timer: ReturnType<typeof setTimeout> | null;
+  downloaded: boolean;
+  pendingShares: number;
+  retired: boolean;
   released: boolean;
+  timer: ReturnType<typeof setTimeout> | null;
 }
 
 /**
  * Coordinates finished MP4 lifetime across UI replacement, Web Share, downloads, and pagehide.
- * - Active shares defer file removal and Web Lock release until share() settles.
+ * - Pending shares are tracked per result so an unsettled share on an older result cannot block
+ *   cleanup of later results, and a downloaded result keeps its grace period after share settles.
  * - Downloaded OPFS files remain on disk for a grace period so the browser download can finish.
- * - pagehide cancels timers and revokes object URLs without racy teardown deletes; closing the
- *   tab releases the Web Lock so the next startup sweep reclaims any remaining OPFS file.
+ * - pagehide attempts best-effort release for idle results while leaving active shares/downloads
+ *   untouched (leftovers are reclaimed by the next startup sweep).
  */
 export function createResultLifecycle(options: ResultLifecycleOptions): ResultLifecycle {
   const downloadGraceMs = options.downloadGraceMs ?? 60_000;
   const setTimer = options.setTimer ?? ((cb, ms) => setTimeout(cb, ms));
   const clearTimer = options.clearTimer ?? ((timer) => clearTimeout(timer));
 
-  let active: { result: Mp4ExportResult; url: string; downloaded: boolean } | null = null;
-  let shareDepth = 0;
-  const pendingShareReleases: Array<{ result: Mp4ExportResult; url: string }> = [];
-  const graceEntries = new Set<DetachedEntry>();
+  let active: ResultRecord | null = null;
+  const detached = new Set<ResultRecord>();
 
-  const executeRelease = (entry: { result: Mp4ExportResult; url: string }): void => {
-    options.revokeObjectUrl(entry.url);
-    void entry.result.release().catch(() => undefined);
+  const cancelTimer = (record: ResultRecord): void => {
+    if (record.timer !== null) {
+      clearTimer(record.timer);
+      record.timer = null;
+    }
   };
 
-  const clearEntry = (entry: DetachedEntry): void => {
-    if (entry.released) return;
-    entry.released = true;
-    if (entry.timer !== null) {
-      clearTimer(entry.timer);
-      entry.timer = null;
+  const executeRelease = (record: ResultRecord): void => {
+    if (record.released) return;
+    record.released = true;
+    cancelTimer(record);
+    detached.delete(record);
+    options.revokeObjectUrl(record.url);
+    void record.result.release().catch(() => undefined);
+  };
+
+  const scheduleGrace = (record: ResultRecord): void => {
+    if (record.released || record.timer !== null) return;
+    detached.add(record);
+    record.timer = setTimer(() => executeRelease(record), downloadGraceMs);
+  };
+
+  const settleRetired = (record: ResultRecord, immediate: boolean): void => {
+    if (record.released) return;
+    if (record.pendingShares > 0 && !immediate) {
+      detached.add(record);
+      return;
     }
-    graceEntries.delete(entry);
-    executeRelease(entry);
+    if (record.downloaded && record.result.kind === 'opfs' && !immediate) {
+      scheduleGrace(record);
+      return;
+    }
+    executeRelease(record);
   };
 
   const release = (releaseOptions?: { immediate?: boolean }): void => {
     if (!active) return;
     const current = active;
     active = null;
-
-    if (shareDepth > 0 && !releaseOptions?.immediate) {
-      pendingShareReleases.push({ result: current.result, url: current.url });
-      return;
-    }
-
-    if (current.downloaded && current.result.kind === 'opfs' && !releaseOptions?.immediate) {
-      const entry: DetachedEntry = {
-        result: current.result,
-        url: current.url,
-        timer: null,
-        released: false,
-      };
-      entry.timer = setTimer(() => clearEntry(entry), downloadGraceMs);
-      graceEntries.add(entry);
-      return;
-    }
-
-    executeRelease(current);
+    current.retired = true;
+    settleRetired(current, releaseOptions?.immediate === true);
   };
 
   return {
     adopt(result, url) {
       release();
-      active = { result, url, downloaded: false };
+      active = {
+        result,
+        url,
+        downloaded: false,
+        pendingShares: 0,
+        retired: false,
+        released: false,
+        timer: null,
+      };
     },
     current() {
       return active ? { result: active.result, url: active.url } : null;
     },
     beginShare() {
-      shareDepth += 1;
-    },
-    endShare() {
-      shareDepth = Math.max(0, shareDepth - 1);
-      if (shareDepth === 0 && pendingShareReleases.length > 0) {
-        const queued = pendingShareReleases.splice(0);
-        for (const entry of queued) executeRelease(entry);
-      }
+      const record = active;
+      if (!record) return () => undefined;
+      record.pendingShares += 1;
+      let ended = false;
+      return () => {
+        if (ended) return;
+        ended = true;
+        record.pendingShares = Math.max(0, record.pendingShares - 1);
+        if (record.retired && record.pendingShares === 0) {
+          settleRetired(record, false);
+        }
+      };
     },
     markDownloaded() {
       if (active) active.downloaded = true;
     },
     release,
     handlePageHide() {
-      for (const entry of [...graceEntries]) {
-        if (entry.timer !== null) {
-          clearTimer(entry.timer);
-          entry.timer = null;
-        }
-        options.revokeObjectUrl(entry.url);
-        entry.released = true;
+      for (const record of [...detached]) {
+        cancelTimer(record);
+        options.revokeObjectUrl(record.url);
+        record.released = true;
       }
-      graceEntries.clear();
+      detached.clear();
       if (active) {
-        options.revokeObjectUrl(active.url);
+        const current = active;
         active = null;
-      }
-      for (const entry of pendingShareReleases.splice(0)) {
-        options.revokeObjectUrl(entry.url);
+        current.retired = true;
+        if (current.pendingShares === 0 && !current.downloaded) {
+          executeRelease(current);
+        } else {
+          options.revokeObjectUrl(current.url);
+          current.released = true;
+        }
       }
     },
   };
