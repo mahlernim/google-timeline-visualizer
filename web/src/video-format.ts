@@ -134,7 +134,7 @@ export function videoFormatAtFrameRate(
 }
 
 export function videoFormatSupportKey(format: VideoFormat): string {
-  return `${format.key}@${format.frameRate}`;
+  return `${format.key}@${format.frameRate}@${format.bitrate}`;
 }
 
 export const ALL_VIDEO_FORMATS: readonly VideoFormat[] = VIDEO_FORMATS.flatMap((format) =>
@@ -209,7 +209,43 @@ export function createFormatProbe(): (format: VideoFormat) => Promise<string | n
 }
 
 export const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
+const OUTPUT_OVERHEAD_BYTES = 1024 * 1024;
+const OUTPUT_HEADROOM_FACTOR = 1.25;
+
 export function estimatedOutputBytes(format: VideoFormat, durationSeconds: number): number {
   // Allow bitrate variability and metadata before committing encoding resources.
-  return Math.ceil(format.bitrate * durationSeconds / 8 * 1.25) + 1024 * 1024;
+  return Math.ceil(format.bitrate * durationSeconds / 8 * OUTPUT_HEADROOM_FACTOR) + OUTPUT_OVERHEAD_BYTES;
+}
+
+export function minWebBitrate(shortEdge: number): number {
+  if (shortEdge <= 480) return 1_500_000;
+  if (shortEdge <= 720) return 2_500_000;
+  if (shortEdge <= 1080) return 4_000_000;
+  return 10_000_000;
+}
+
+/**
+ * Lowers target bitrate so eligible web exports stay within maxBytes without increasing RAM.
+ * Returns the original format unchanged if it already fits or if fitting would drop below
+ * the resolution quality floor (leaving outputTooLarge to guard extreme presets).
+ */
+export function fitFormatToOutputLimit(
+  format: VideoFormat,
+  durationSeconds: number,
+  maxBytes: number = MAX_OUTPUT_BYTES,
+): VideoFormat {
+  if (durationSeconds <= 0 || estimatedOutputBytes(format, durationSeconds) <= maxBytes) {
+    return format;
+  }
+  const availableBytes = maxBytes - OUTPUT_OVERHEAD_BYTES;
+  if (availableBytes <= 0) return format;
+  const maxBitrate = Math.floor((availableBytes * 8) / (durationSeconds * OUTPUT_HEADROOM_FACTOR));
+  if (maxBitrate < minWebBitrate(format.shortEdge) || maxBitrate >= format.bitrate) {
+    return format;
+  }
+  return {
+    ...format,
+    bitrate: maxBitrate,
+    codecCandidates: codecCandidates(format.width, format.height, format.frameRate, maxBitrate),
+  };
 }
