@@ -201,4 +201,5 @@ export const ja: Strings = {
   qualityFullHd: '1080p · 30 fps（フルHD）',
   rangeTooLargeIos: '選択したデータはブラウザで処理するには大きすぎます。期間を短くして再試行してください。',
   errorNoEncoderIos: 'このブラウザではMP4動画を作成できません。H.264対応の最新Safariで開いてください。',
+  retryWithImageMapButton: '画像地図で再試行',
 };

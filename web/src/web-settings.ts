@@ -37,6 +37,14 @@ export function selectNoEncoderKey(ios: boolean): 'errorNoEncoderIos' | 'errorNo
   return ios ? 'errorNoEncoderIos' : 'errorNoEncoder';
 }
 
+export function canRetryWithImageMap(
+  isVectorError: boolean,
+  mapStyle: 'vector' | 'raster',
+  step: number,
+): boolean {
+  return isVectorError && mapStyle === 'vector' && (step === 2 || step === 3);
+}
+
 export interface AdvancedSettingsSyncInput {
   readonly wasAdvanced: boolean;
   readonly simpleQuality: string;

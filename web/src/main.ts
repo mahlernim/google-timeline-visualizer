@@ -21,6 +21,7 @@ import {
   isSimpleQualityPreset,
   formatSimpleModeSummary,
   selectNoEncoderKey,
+  canRetryWithImageMap,
   syncAdvancedFieldsFromSimple,
 } from './web-settings';
 import { createBrowserExportWakeLock } from './wake-lock';
@@ -107,6 +108,8 @@ const probe = createFormatProbe();
 const QUICK_PREVIEW_SECONDS = 8;
 const workflowStatus = el('workflow-status');
 const errorMessage = el('error-message');
+const retryRasterButton = el<HTMLButtonElement>('retry-raster-button');
+let retryRasterAction: 'preview' | 'export' | null = null;
 const layout = platformLayout(navigator.userAgent, navigator.maxTouchPoints);
 const ios = isIosDevice(navigator.userAgent, navigator.maxTouchPoints);
 const standalone = isStandaloneDisplay();
@@ -246,6 +249,7 @@ function renderStatus(): void {
   el('progress-label').textContent = statusText() + (busy && step <= 1 ? ' · ' + i18n.formatPercent(progress.value) : '');
   el('error-message').hidden = errorText === null;
   el('error-message').textContent = errorText?.() ?? '';
+  retryRasterButton.hidden = busy || retryRasterAction === null;
 }
 function fail(error: unknown): void {
   const code = error instanceof ImportError ? error.code : error instanceof Error ? error.message : '';
@@ -367,6 +371,7 @@ function stop(reason: StopReason = 'cancel_button'): void {
   if (!busy) controller = null;
   if (step === 0 && !scan) resetSource();
   releasePreview();
+  retryRasterAction = null;
   statusText = () => f('paused');
   refresh();
 }
@@ -381,6 +386,7 @@ async function job(
   controller = ownController;
   busy = true;
   errorText = null;
+  retryRasterAction = null;
   progress.value = 0;
   statusText = () => f(label);
   refresh();
@@ -410,6 +416,7 @@ function showStep(target: number, stopReason: StopReason = 'step_nav'): void {
   step = target;
   statusText = () => '';
   errorText = null;
+  retryRasterAction = null;
   refresh();
   focusStep();
   emitStepView(step);
@@ -535,7 +542,7 @@ next.addEventListener('click', async () => {
     });
   }
 });
-previewButton.addEventListener('click', async () => {
+async function runPreview(): Promise<void> {
   if (!requireConsent()) return;
   releasePreview();
   const previewStyle = currentMapStyle();
@@ -569,9 +576,12 @@ previewButton.addEventListener('click', async () => {
     statusText = () => i18n.t('progressPreviewComplete');
   }, (error) => {
     trackEvent('preview_error', { map_style: previewStyle, error_code: classifyPreviewError(error), ...deviceContext });
+    if (canRetryWithImageMap(error instanceof VectorMapError, previewStyle, step)) {
+      retryRasterAction = 'preview';
+    }
   });
-});
-createButton.addEventListener('click', async () => {
+}
+async function runExport(): Promise<void> {
   if (!supportedFormat || !encoder || !requireConsent()) return;
   const format = supportedFormat;
   const videoEncoder = encoder;
@@ -619,7 +629,20 @@ createButton.addEventListener('click', async () => {
     }
   }, (error) => {
     exportTracker.fail(error);
+    if (canRetryWithImageMap(error instanceof VectorMapError, style, step)) {
+      retryRasterAction = 'export';
+    }
   });
+}
+previewButton.addEventListener('click', () => { void runPreview(); });
+createButton.addEventListener('click', () => { void runExport(); });
+retryRasterButton.addEventListener('click', () => {
+  const action = retryRasterAction;
+  if (!action || busy) return;
+  retryRasterAction = null;
+  mapStyle.value = 'raster';
+  if (action === 'export') void runExport();
+  else void runPreview();
 });
 sourceInput.addEventListener('change', () => { const selected = sourceInput.files?.[0]; if (selected) { sourceInput.value = ''; void load(selected, selected.name); } });
 el('continue-raw-data').addEventListener('click', () => { rawDialog.close(); showStep(1); });
@@ -628,6 +651,7 @@ rawDialog.addEventListener('cancel', () => { stop('raw_dialog_cancel'); resetSou
 mapStyle.addEventListener('change', () => {
   stop('map_style_change');
   releaseResult();
+  retryRasterAction = null;
   statusText = () => '';
   errorText = null;
   refresh();
@@ -648,6 +672,7 @@ form.addEventListener('input', () => {
   releasePreview();
   releaseResult();
   errorText = null;
+  retryRasterAction = null;
   refresh();
 });
 advanced.addEventListener('change', () => {
@@ -703,6 +728,7 @@ window.addEventListener('pageshow', (event) => {
     simpleQuality.value = defaultSimpleQuality(ios);
     unitSelect.value = unitPreference;
     advanced.checked = false;
+    retryRasterAction = null;
     helpOpenTracker.setOpen(helpPanel, ios);
     localize();
   }

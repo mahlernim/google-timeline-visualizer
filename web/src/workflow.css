@@ -10,6 +10,7 @@
 #advanced-fields{margin-top:16px;padding-top:12px;border-top:1px solid #eadde3}
 .workflow-status p:empty{display:none}
 .workflow-actions{margin-top:16px}
+.retry-raster{margin-top:10px}
 canvas,video{max-width:100%}
 #journey-canvas,#result-video{display:block;width:min(100%,calc(60vh * var(--preview-aspect,1)));height:auto;aspect-ratio:var(--preview-aspect,1);margin:16px auto;border-radius:14px}
 @media(max-width:440px){.steps button{flex-direction:column;gap:2px;font-size:11px}

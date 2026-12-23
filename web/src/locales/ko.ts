@@ -203,4 +203,5 @@ export const ko: Strings = {
   qualityFullHd: '1080p · 30 fps (Full HD)',
   rangeTooLargeIos: '선택한 데이터가 브라우저에서 처리하기에 너무 큽니다. 날짜 범위를 줄여 다시 시도하세요.',
   errorNoEncoderIos: '이 브라우저에서는 MP4 동영상을 만들 수 없습니다. H.264를 지원하는 최신 Safari에서 열어 주세요.',
+  retryWithImageMapButton: '이미지 지도로 다시 시도',
 };

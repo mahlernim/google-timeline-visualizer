@@ -209,4 +209,5 @@ export const de: Strings = {
   qualityFullHd: '1080p · 30 fps (Full HD)',
   rangeTooLargeIos: 'Diese Auswahl ist für den Browser zu groß. Wähle einen kürzeren Zeitraum und versuche es erneut.',
   errorNoEncoderIos: 'Dieser Browser kann kein MP4-Video erstellen. Öffne diese Seite in einer aktuellen Version von Safari mit H.264-Unterstützung.',
+  retryWithImageMapButton: 'Mit Bildkarte erneut versuchen',
 };

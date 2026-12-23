@@ -198,4 +198,5 @@ export const zhTW: Strings = {
   qualityFullHd: '1080p · 30 fps（Full HD）',
   rangeTooLargeIos: '所選資料對瀏覽器而言過大。請縮短日期範圍後再試一次。',
   errorNoEncoderIos: '此瀏覽器無法建立 MP4 影片。請在支援 H.264 的最新版 Safari 中開啟此頁面。',
+  retryWithImageMapButton: '使用圖像地圖重試',
 };

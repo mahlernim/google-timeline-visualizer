@@ -218,4 +218,5 @@ export const ptBR: Strings = {
   qualityFullHd: '1080p · 30 fps (Full HD)',
   rangeTooLargeIos: 'A seleção é muito grande para o navegador. Escolha um período menor e tente novamente.',
   errorNoEncoderIos: 'Este navegador não consegue criar vídeo MP4. Abra esta página em uma versão atualizada do Safari com suporte a H.264.',
+  retryWithImageMapButton: 'Tentar novamente com mapa de imagens',
 };

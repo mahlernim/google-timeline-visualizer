@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  canRetryWithImageMap,
   defaultSimpleQuality,
   formatSimpleModeSummary,
   resolveSimpleQuality,
@@ -89,5 +90,16 @@ describe('web preset validation', () => {
       frameRate: '60',
       duration: '30',
     });
+  });
+
+  it('shows image-map retry only for vector failures in vector mode during preview or export', () => {
+    expect(canRetryWithImageMap(true, 'vector', 2)).toBe(true);
+    expect(canRetryWithImageMap(true, 'vector', 3)).toBe(true);
+    expect(canRetryWithImageMap(true, 'raster', 2)).toBe(false);
+    expect(canRetryWithImageMap(true, 'raster', 3)).toBe(false);
+    expect(canRetryWithImageMap(false, 'vector', 2)).toBe(false);
+    expect(canRetryWithImageMap(false, 'vector', 3)).toBe(false);
+    expect(canRetryWithImageMap(true, 'vector', 0)).toBe(false);
+    expect(canRetryWithImageMap(true, 'vector', 1)).toBe(false);
   });
 });

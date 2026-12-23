@@ -161,4 +161,5 @@ export const id: Strings = {
   qualityFullHd: '1080p · 30 fps (Full HD)',
   rangeTooLargeIos: 'Pilihan ini terlalu besar untuk browser. Pilih rentang tanggal yang lebih singkat lalu coba lagi.',
   errorNoEncoderIos: 'Browser ini tidak dapat membuat video MP4. Buka halaman ini di Safari terbaru yang mendukung H.264.',
+  retryWithImageMapButton: 'Coba lagi dengan peta standar',
   };

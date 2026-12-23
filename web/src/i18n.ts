@@ -244,6 +244,7 @@ export interface Strings {
   qualityFullHd: string;
   rangeTooLargeIos: string;
   errorNoEncoderIos: string;
+  retryWithImageMapButton: string;
 }
 
 export type StringKey = keyof Strings;
