@@ -157,4 +157,54 @@ describe('result lifecycle', () => {
       vi.useRealTimers();
     }
   });
+
+  it('releases a downloaded result on pagehide once the grace window has elapsed', () => {
+    vi.useFakeTimers();
+    try {
+      const revoke = vi.fn();
+      const lifecycle = createResultLifecycle({ revokeObjectUrl: revoke, downloadGraceMs: 5000 });
+      const res = fakeResult('opfs');
+
+      lifecycle.adopt(res, 'blob:expired-dl');
+      lifecycle.markDownloaded();
+      vi.advanceTimersByTime(5000);
+      lifecycle.handlePageHide();
+
+      expect(revoke).toHaveBeenCalledWith('blob:expired-dl');
+      expect(res.releaseMock).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('waits only the remaining grace window on release and deletes immediately once expired', () => {
+    vi.useFakeTimers();
+    try {
+      const revoke = vi.fn();
+      const lifecycle = createResultLifecycle({ revokeObjectUrl: revoke, downloadGraceMs: 5000 });
+
+      const partial = fakeResult('opfs');
+      lifecycle.adopt(partial, 'blob:partial');
+      lifecycle.markDownloaded();
+      vi.advanceTimersByTime(3000);
+      lifecycle.release();
+      expect(partial.releaseMock).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(1999);
+      expect(partial.releaseMock).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(revoke).toHaveBeenCalledWith('blob:partial');
+      expect(partial.releaseMock).toHaveBeenCalledTimes(1);
+
+      const expired = fakeResult('opfs');
+      lifecycle.adopt(expired, 'blob:expired');
+      lifecycle.markDownloaded();
+      vi.advanceTimersByTime(5000);
+      lifecycle.release();
+      expect(revoke).toHaveBeenCalledWith('blob:expired');
+      expect(expired.releaseMock).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

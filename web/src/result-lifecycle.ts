@@ -8,6 +8,7 @@ export interface ActiveExportResult {
 export interface ResultLifecycleOptions {
   readonly revokeObjectUrl: (url: string) => void;
   readonly downloadGraceMs?: number;
+  readonly now?: () => number;
   readonly setTimer?: (callback: () => void, ms: number) => ReturnType<typeof setTimeout>;
   readonly clearTimer?: (timer: ReturnType<typeof setTimeout>) => void;
 }
@@ -24,7 +25,7 @@ export interface ResultLifecycle {
 interface ResultRecord {
   readonly result: Mp4ExportResult;
   readonly url: string;
-  downloaded: boolean;
+  downloadedAt: number | null;
   pendingShares: number;
   retired: boolean;
   released: boolean;
@@ -41,11 +42,17 @@ interface ResultRecord {
  */
 export function createResultLifecycle(options: ResultLifecycleOptions): ResultLifecycle {
   const downloadGraceMs = options.downloadGraceMs ?? 60_000;
+  const now = options.now ?? (() => Date.now());
   const setTimer = options.setTimer ?? ((cb, ms) => setTimeout(cb, ms));
   const clearTimer = options.clearTimer ?? ((timer) => clearTimeout(timer));
 
   let active: ResultRecord | null = null;
   const detached = new Set<ResultRecord>();
+
+  const remainingDownloadGraceMs = (record: ResultRecord): number => {
+    if (record.downloadedAt === null || record.result.kind !== 'opfs') return 0;
+    return Math.max(0, downloadGraceMs - (now() - record.downloadedAt));
+  };
 
   const cancelTimer = (record: ResultRecord): void => {
     if (record.timer !== null) {
@@ -63,10 +70,10 @@ export function createResultLifecycle(options: ResultLifecycleOptions): ResultLi
     void record.result.release().catch(() => undefined);
   };
 
-  const scheduleGrace = (record: ResultRecord): void => {
+  const scheduleGrace = (record: ResultRecord, delayMs: number): void => {
     if (record.released || record.timer !== null) return;
     detached.add(record);
-    record.timer = setTimer(() => executeRelease(record), downloadGraceMs);
+    record.timer = setTimer(() => executeRelease(record), delayMs);
   };
 
   const settleRetired = (record: ResultRecord, immediate: boolean): void => {
@@ -75,8 +82,9 @@ export function createResultLifecycle(options: ResultLifecycleOptions): ResultLi
       detached.add(record);
       return;
     }
-    if (record.downloaded && record.result.kind === 'opfs' && !immediate) {
-      scheduleGrace(record);
+    const remaining = remainingDownloadGraceMs(record);
+    if (remaining > 0 && !immediate) {
+      scheduleGrace(record, remaining);
       return;
     }
     executeRelease(record);
@@ -96,7 +104,7 @@ export function createResultLifecycle(options: ResultLifecycleOptions): ResultLi
       active = {
         result,
         url,
-        downloaded: false,
+        downloadedAt: null,
         pendingShares: 0,
         retired: false,
         released: false,
@@ -121,7 +129,7 @@ export function createResultLifecycle(options: ResultLifecycleOptions): ResultLi
       };
     },
     markDownloaded() {
-      if (active) active.downloaded = true;
+      if (active) active.downloadedAt = now();
     },
     release,
     handlePageHide() {
@@ -135,7 +143,7 @@ export function createResultLifecycle(options: ResultLifecycleOptions): ResultLi
         const current = active;
         active = null;
         current.retired = true;
-        if (current.pendingShares === 0 && !current.downloaded) {
+        if (current.pendingShares === 0 && remainingDownloadGraceMs(current) === 0) {
           executeRelease(current);
         } else {
           options.revokeObjectUrl(current.url);
