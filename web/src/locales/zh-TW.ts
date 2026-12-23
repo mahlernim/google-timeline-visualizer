@@ -165,11 +165,11 @@ export const zhTW: Strings = {
 
   errorAccuracyLimit: '請輸入零或正數的精準度上限，或將此欄留白。',
   errorMapConsent: '向 CARTO 請求地圖資源前，請先確認地圖隱私權聲明。',
-  errorMalformedJson: '這個檔案不是有效或完整的 JSON 檔案。',
+  errorMalformedJson: '這個檔案不是有效或完整的 JSON 檔案。請選擇匯出的 Timeline.json 或 location-history.json，而非 ZIP 壓縮檔或其他檔案類型。',
   errorLegacyFormat: '這是舊版的 Google Takeout 格式。請改從手機匯出時間軸資料。',
   errorRawSignalsOnly: '此匯出檔含有原始訊號，但沒有重建的時間軸行程。',
   errorUnsupportedFormat: '時間軸 JSON 必須是陣列，或包含 semanticSegments。',
-  errorNoUsableLocations: '此時間軸匯出檔不包含可用的紀錄點。',
+  errorNoUsableLocations: '此檔案中找不到已儲存的位置紀錄。請確認 Google 地圖中的時間軸已開啟，記錄幾天行程後再重新匯出並重試。',
   errorFileUnreadable: '無法讀取所選的檔案。',
   errorSampleUnavailable: '無法載入虛構範例。',
   errorPreviewFailed: '預覽失敗。',

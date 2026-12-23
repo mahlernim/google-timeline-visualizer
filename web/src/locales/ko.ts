@@ -170,11 +170,11 @@ export const ko: Strings = {
 
   errorAccuracyLimit: '0 이상의 정확도 한도를 입력하거나 비워 두세요.',
   errorMapConsent: 'CARTO에 지도 리소스를 요청하기 전에 지도 개인정보 안내를 확인해 주세요.',
-  errorMalformedJson: '올바르거나 완전한 JSON 파일이 아닙니다.',
+  errorMalformedJson: '올바르거나 완전한 JSON 파일이 아닙니다. ZIP 압축 파일이나 다른 파일 대신 내보낸 Timeline.json 또는 location-history.json 파일을 선택해 주세요.',
   errorLegacyFormat: '이 파일은 이전 Google 테이크아웃 형식입니다. 휴대전화에서 타임라인 데이터를 내보내 주세요.',
   errorRawSignalsOnly: '이 내보내기 파일에는 원시 신호만 있고 재구성된 타임라인 이동 경로가 없습니다.',
   errorUnsupportedFormat: 'Timeline JSON은 배열이거나 semanticSegments를 포함해야 합니다.',
-  errorNoUsableLocations: '이 타임라인 내보내기 파일에는 사용할 수 있는 위치 정보가 없습니다.',
+  errorNoUsableLocations: '이 파일에 저장된 위치 기록이 없습니다. Google 지도에서 타임라인 기록이 켜져 있는지 확인한 뒤, 며칠간 기록이 쌓이면 다시 내보내 시도해 주세요.',
   errorFileUnreadable: '선택한 파일을 읽을 수 없습니다.',
   errorSampleUnavailable: '가상 샘플을 불러오지 못했습니다.',
   errorPreviewFailed: '미리보기에 실패했습니다.',

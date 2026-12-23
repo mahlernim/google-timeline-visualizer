@@ -176,11 +176,11 @@ export const de: Strings = {
 
   errorAccuracyLimit: 'Null oder eine positive Zahl eingeben oder das Feld leer lassen.',
   errorMapConsent: 'Bestätigen Sie den Datenschutzhinweis zur Karte, bevor Kartenressourcen von CARTO angefordert werden.',
-  errorMalformedJson: 'Diese Datei enthält kein gültiges oder vollständiges JSON.',
+  errorMalformedJson: 'Diese Datei enthält kein gültiges oder vollständiges JSON. Wähle die exportierte Datei Timeline.json oder location-history.json statt eines ZIP-Archivs oder eines anderen Dateityps.',
   errorLegacyFormat: 'Dies ist ein älteres Google Takeout-Format. Exportieren Sie die Timeline-Daten stattdessen vom Telefon.',
   errorRawSignalsOnly: 'Dieser Export enthält Rohsignale, aber keine rekonstruierten Timeline-Reisen.',
   errorUnsupportedFormat: 'Timeline-JSON muss ein Array sein oder semanticSegments enthalten.',
-  errorNoUsableLocations: 'Dieser Timeline-Export enthält keine verwendbaren Standortpunkte.',
+  errorNoUsableLocations: 'In dieser Datei wurde kein gespeicherter Standortverlauf gefunden. Prüfe, ob die Zeitachse in Google Maps aktiviert ist, und versuche den Export nach einigen Tagen mit aufgezeichneten Reisen erneut.',
   errorFileUnreadable: 'Die ausgewählte Datei konnte nicht gelesen werden.',
   errorSampleUnavailable: 'Das fiktive Beispiel konnte nicht geladen werden.',
   errorPreviewFailed: 'Vorschau fehlgeschlagen.',

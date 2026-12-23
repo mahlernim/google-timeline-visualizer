@@ -170,11 +170,11 @@ export const zhCN: Strings = {
 
   errorAccuracyLimit: '请输入非负的精度上限，或者留空。',
   errorMapConsent: '在向 CARTO 请求地图资源之前，请先确认地图隐私声明。',
-  errorMalformedJson: '此文件不是有效或完整的 JSON 文件。',
+  errorMalformedJson: '此文件不是有效或完整的 JSON 文件。请选择导出的 Timeline.json 或 location-history.json，而不是 ZIP 压缩包或其他文件类型。',
   errorLegacyFormat: '这是旧版 Google Takeout 格式。请改为从手机导出 Timeline 数据。',
   errorRawSignalsOnly: '此导出文件包含原始信号，但没有重建的 Timeline 旅程。',
   errorUnsupportedFormat: 'Timeline JSON 必须是数组，或包含 semanticSegments。',
-  errorNoUsableLocations: '此 Timeline 导出文件不包含可用的位置点。',
+  errorNoUsableLocations: '此文件中没有找到已保存的位置记录。请确认 Google 地图中的时间轴已开启，记录几天行程后重新导出并重试。',
   errorFileUnreadable: '无法读取所选文件。',
   errorSampleUnavailable: '无法加载虚构示例。',
   errorPreviewFailed: '预览失败。',
