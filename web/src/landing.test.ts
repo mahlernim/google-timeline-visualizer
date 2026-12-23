@@ -89,6 +89,7 @@ describe('landing priorities', () => {
     expect(appHtml).toContain('id="quality-simple"');
     expect(appHtml).toContain('id="homescreen-hint"');
     expect(appHtml).toContain('id="retry-raster-button"');
+    expect(appHtml).toMatch(/id="workflow-error-slot"[\s\S]*?<\/div>\s*<button id="retry-raster-button"/);
     expect(appHtml).toContain('id="android-handoff"');
     expect(appHtml).toContain('id="android-handoff-play"');
     expect(appHtml).toContain('id="android-handoff-apk"');
