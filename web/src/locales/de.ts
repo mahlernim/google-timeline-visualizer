@@ -200,4 +200,13 @@ export const de: Strings = {
   hintSelectWiderPeriod: 'Wählen Sie einen Zeitraum mit mindestens zwei verschiedenen Standorten.',
   warnFormatLockedExporting: 'Das Videoformat kann nicht geändert werden, während ein Video erstellt wird.',
   warnFormatLockedPreparing: 'Das Videoformat kann nicht geändert werden, während die Karte vorbereitet wird.',
+
+  inAppBrowserHint: 'Öffne diese Seite in Safari, damit Dateiauswahl und MP4-Speicherung zuverlässig funktionieren.',
+  exportFileHintIos: 'Wähle unten die exportierte JSON-Datei aus der Dateien-App.',
+  qualityLabel: 'Videoqualität',
+  qualityLight: '480p · 15 fps (Leicht)',
+  qualityHd: '720p · 30 fps (HD)',
+  qualityFullHd: '1080p · 30 fps (Full HD)',
+  rangeTooLargeIos: 'Diese Auswahl ist für den Browser zu groß. Wähle einen kürzeren Zeitraum und versuche es erneut.',
+  errorNoEncoderIos: 'Dieser Browser kann kein MP4-Video erstellen. Öffne diese Seite in einer aktuellen Version von Safari mit H.264-Unterstützung.',
 };

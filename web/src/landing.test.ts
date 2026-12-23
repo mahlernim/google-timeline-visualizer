@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { preferAndroid, mayAutoplay, isIosDevice, platformLayout, isInAppBrowser } from './device';
+import { preferAndroid, mayAutoplay, isIosDevice, platformLayout, isInAppBrowser, landingPresentation } from './device';
 import { FLOW_STRINGS } from './flow-i18n';
 import { LOCALES } from './language';
 
@@ -54,5 +54,45 @@ describe('landing priorities', () => {
     ['Mozilla/5.0 (Linux; Android 13; Pixel 6) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36', false, false],
   ])('detects in-app browser for %s (standalone=%s)', (agent, standalone, expected) => {
     expect(isInAppBrowser(agent, standalone)).toBe(expected);
+  });
+  it('configures tailored landing presentation per platform', () => {
+    expect(landingPresentation('ios')).toEqual({
+      datasetPlatform: 'ios',
+      androidFirst: false,
+      androidDisclosureOpen: false,
+      showIosHighlight: true,
+      webHintKey: 'iosWebHint',
+    });
+    expect(landingPresentation('android')).toEqual({
+      datasetPlatform: 'android',
+      androidFirst: true,
+      androidDisclosureOpen: true,
+      showIosHighlight: false,
+      webHintKey: 'webHint',
+    });
+    expect(landingPresentation('other')).toEqual({
+      datasetPlatform: 'web',
+      androidFirst: false,
+      androidDisclosureOpen: true,
+      showIosHighlight: false,
+      webHintKey: 'webHint',
+    });
+  });
+  it('includes iOS landing disclosure, quality selector, and 1080p option in HTML', () => {
+    const landingHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    expect(landingHtml).toContain('id="android-disclosure"');
+    expect(landingHtml).toContain('id="ios-highlight"');
+    expect(landingHtml).toContain('id="web-hint"');
+
+    const appHtml = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
+    expect(appHtml).toContain('id="in-app-banner"');
+    expect(appHtml).toContain('id="quality-simple"');
+    expect(appHtml).toContain('id="homescreen-hint"');
+    expect(appHtml).toContain('<option value="1080">1080p</option>');
+  });
+  it('does not hardcode 480p or 15 fps in simpleHint across locales', () => {
+    for (const locale of LOCALES) {
+      expect(FLOW_STRINGS[locale].simpleHint, locale).not.toMatch(/480p|15\s*fps/i);
+    }
   });
 });

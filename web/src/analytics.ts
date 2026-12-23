@@ -298,3 +298,35 @@ export function createExportAnalyticsTracker(emit: AnalyticsEmit = trackEvent): 
     },
   };
 }
+
+export interface HelpOpenTracker {
+  setOpen(details: { open: boolean }, open: boolean): void;
+  handleToggle(isOpen: boolean): void;
+}
+
+/**
+ * Distinguishes programmatic `<details>` expansion/collapse from user-initiated opens.
+ * Browsers queue `<details>` `toggle` events asynchronously, so registering the listener
+ * after setting `details.open = true` does not prevent the automatic event from firing.
+ */
+export function createHelpOpenTracker(onUserOpen: () => void): HelpOpenTracker {
+  let ignoreNextOpen = false;
+  return {
+    setOpen(details, open) {
+      if (open && !details.open) ignoreNextOpen = true;
+      else if (!open) ignoreNextOpen = false;
+      details.open = open;
+    },
+    handleToggle(isOpen) {
+      if (!isOpen) {
+        ignoreNextOpen = false;
+        return;
+      }
+      if (ignoreNextOpen) {
+        ignoreNextOpen = false;
+        return;
+      }
+      onUserOpen();
+    },
+  };
+}

@@ -189,4 +189,13 @@ export const zhTW: Strings = {
   hintSelectWiderPeriod: '請選擇至少包含兩個不同地點的期間。',
   warnFormatLockedExporting: '建立影片時無法變更影片格式。',
   warnFormatLockedPreparing: '準備地圖時無法變更影片格式。',
+
+  inAppBrowserHint: '為確保檔案選擇與 MP4 儲存穩定，請在 Safari 中開啟此頁面。',
+  exportFileHintIos: '在下方從「檔案」App 選擇匯出的 JSON 檔案。',
+  qualityLabel: '影片畫質',
+  qualityLight: '480p · 15 fps（輕量）',
+  qualityHd: '720p · 30 fps（HD）',
+  qualityFullHd: '1080p · 30 fps（Full HD）',
+  rangeTooLargeIos: '所選資料對瀏覽器而言過大。請縮短日期範圍後再試一次。',
+  errorNoEncoderIos: '此瀏覽器無法建立 MP4 影片。請在支援 H.264 的最新版 Safari 中開啟此頁面。',
 };

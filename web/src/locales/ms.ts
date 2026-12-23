@@ -163,4 +163,13 @@ export const ms: Strings = {
   hintSelectWiderPeriod: 'Pilih tempoh yang mengandungi sekurang-kurangnya dua lokasi berbeza.',
   warnFormatLockedExporting: 'Format video tidak boleh ditukar semasa video sedang dicipta.',
   warnFormatLockedPreparing: 'Format video tidak boleh ditukar semasa peta sedang disediakan.',
+
+  inAppBrowserHint: 'Untuk pemilihan fail dan penyimpanan MP4 yang lancar, buka halaman ini dalam Safari.',
+  exportFileHintIos: 'Pilih fail JSON yang dieksport daripada aplikasi Fail di bawah.',
+  qualityLabel: 'Kualiti video',
+  qualityLight: '480p · 15 fps (Ringan)',
+  qualityHd: '720p · 30 fps (HD)',
+  qualityFullHd: '1080p · 30 fps (Full HD)',
+  rangeTooLargeIos: 'Pilihan ini terlalu besar untuk pelayar. Pilih julat tarikh yang lebih pendek dan cuba lagi.',
+  errorNoEncoderIos: 'Pelayar ini tidak dapat mencipta video MP4. Buka halaman ini dalam Safari terkini yang menyokong H.264.',
 };

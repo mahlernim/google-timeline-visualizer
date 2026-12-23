@@ -209,4 +209,13 @@ export const fr: Strings = {
   hintSelectWiderPeriod: 'Choisissez une période contenant au moins deux positions différentes.',
   warnFormatLockedExporting: 'Le format vidéo ne peut pas être modifié pendant la création d’une vidéo.',
   warnFormatLockedPreparing: 'Le format vidéo ne peut pas être modifié pendant la préparation de la carte.',
+
+  inAppBrowserHint: 'Pour sélectionner des fichiers et enregistrer des MP4 de manière fiable, ouvrez cette page dans Safari.',
+  exportFileHintIos: 'Sélectionnez ci-dessous le fichier JSON enregistré dans l’app Fichiers.',
+  qualityLabel: 'Qualité vidéo',
+  qualityLight: '480p · 15 fps (légère)',
+  qualityHd: '720p · 30 fps (HD)',
+  qualityFullHd: '1080p · 30 fps (Full HD)',
+  rangeTooLargeIos: 'Cette sélection est trop volumineuse pour le navigateur. Choisissez une période plus courte et réessayez.',
+  errorNoEncoderIos: 'Ce navigateur ne peut pas créer de vidéo MP4. Ouvrez cette page dans une version récente de Safari compatible H.264.',
 };

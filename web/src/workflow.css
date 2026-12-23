@@ -25,6 +25,7 @@ canvas,video{max-width:100%}
 #import-filename{margin:0 0 10px;font-weight:650}#import-work p{font-size:14px;margin-bottom:6px}#import-work progress{height:12px;margin:4px 0 14px}
 #size-estimate{padding-top:14px;border-top:1px solid #eadde3;margin-top:18px}
 .size-warning{margin:10px 0 0;padding:12px;border-radius:12px;background:#fff0e2;color:#793900;font-size:14px}
+.in-app-banner{margin:10px 0 14px;padding:12px;border:1px solid #e7c2b3;border-radius:12px;background:#fff5ee;color:#72320d;font-size:14px}
 :focus-visible,.file-button:focus-within{outline:3px solid #bd0050;outline-offset:4px}
 [data-panel] h2{scroll-margin-top:20px}
 @media(max-width:440px){.language-control select{max-width:116px}.app-header{gap:8px}.app-header .brand{font-size:14px}}

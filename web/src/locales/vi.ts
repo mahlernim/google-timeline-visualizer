@@ -192,4 +192,17 @@ export const vi: Strings = {
     "Không thể đổi định dạng video khi đang tạo video.",
   warnFormatLockedPreparing:
     "Không thể đổi định dạng video khi đang chuẩn bị bản đồ.",
+
+  inAppBrowserHint:
+    "Để chọn tệp và lưu MP4 ổn định, hãy mở trang này trong Safari.",
+  exportFileHintIos:
+    "Chọn tệp JSON đã xuất từ ứng dụng Tệp bên dưới.",
+  qualityLabel: "Chất lượng video",
+  qualityLight: "480p · 15 fps (Nhẹ)",
+  qualityHd: "720p · 30 fps (HD)",
+  qualityFullHd: "1080p · 30 fps (Full HD)",
+  rangeTooLargeIos:
+    "Lựa chọn này quá lớn đối với trình duyệt. Hãy chọn khoảng ngày ngắn hơn rồi thử lại.",
+  errorNoEncoderIos:
+    "Trình duyệt này không thể tạo video MP4. Hãy mở trang này bằng Safari phiên bản mới hỗ trợ H.264.",
 };

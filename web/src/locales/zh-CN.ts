@@ -194,4 +194,13 @@ export const zhCN: Strings = {
   hintSelectWiderPeriod: '请选择至少包含两个不同位置的时间段。',
   warnFormatLockedExporting: '创建视频期间无法更改视频格式。',
   warnFormatLockedPreparing: '准备地图期间无法更改视频格式。',
+
+  inAppBrowserHint: '为确保文件选择和 MP4 保存顺畅，请在 Safari 中打开此页面。',
+  exportFileHintIos: '在下方从“文件”应用选择导出的 JSON 文件。',
+  qualityLabel: '视频画质',
+  qualityLight: '480p · 15 fps（轻量）',
+  qualityHd: '720p · 30 fps（HD）',
+  qualityFullHd: '1080p · 30 fps（全高清）',
+  rangeTooLargeIos: '所选数据对浏览器来说过大。请缩短日期范围后重试。',
+  errorNoEncoderIos: '此浏览器无法创建 MP4 视频。请在支持 H.264 的最新版 Safari 中打开此页面。',
 };

@@ -209,4 +209,13 @@ export const ptBR: Strings = {
   hintSelectWiderPeriod: 'Selecione um período com pelo menos duas localizações diferentes.',
   warnFormatLockedExporting: 'O formato de vídeo não pode ser alterado enquanto um vídeo está sendo criado.',
   warnFormatLockedPreparing: 'O formato de vídeo não pode ser alterado enquanto o mapa está sendo preparado.',
+
+  inAppBrowserHint: 'Para selecionar arquivos e salvar MP4 com segurança, abra esta página no Safari.',
+  exportFileHintIos: 'Selecione abaixo o arquivo JSON salvo no app Arquivos.',
+  qualityLabel: 'Qualidade do vídeo',
+  qualityLight: '480p · 15 fps (Leve)',
+  qualityHd: '720p · 30 fps (HD)',
+  qualityFullHd: '1080p · 30 fps (Full HD)',
+  rangeTooLargeIos: 'A seleção é muito grande para o navegador. Escolha um período menor e tente novamente.',
+  errorNoEncoderIos: 'Este navegador não consegue criar vídeo MP4. Abra esta página em uma versão atualizada do Safari com suporte a H.264.',
 };

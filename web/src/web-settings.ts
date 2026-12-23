@@ -1,7 +1,72 @@
-export const WEB_RESOLUTIONS = [480, 720, 1024, 1920] as const;
+export const WEB_RESOLUTIONS = [480, 720, 1024, 1080, 1920] as const;
 export const WEB_FRAME_RATES = [15, 30, 60] as const;
 export const WEB_DURATIONS = [15, 20, 30, 45, 60] as const;
 export const DEFAULT_RAW_ACCURACY = 100;
+
+export type SimpleQualityPreset = '480' | '720' | '1080';
+
+export interface SimpleQualityConfig {
+  readonly preset: SimpleQualityPreset;
+  readonly resolution: 480 | 720 | 1080;
+  readonly frameRate: 15 | 30;
+}
+
+export const SIMPLE_QUALITY_PRESETS: Readonly<Record<SimpleQualityPreset, SimpleQualityConfig>> = {
+  '480': { preset: '480', resolution: 480, frameRate: 15 },
+  '720': { preset: '720', resolution: 720, frameRate: 30 },
+  '1080': { preset: '1080', resolution: 1080, frameRate: 30 },
+};
+
+export function isSimpleQualityPreset(value: string): value is SimpleQualityPreset {
+  return value === '480' || value === '720' || value === '1080';
+}
+
+export function defaultSimpleQuality(ios: boolean): SimpleQualityPreset {
+  return ios ? '720' : '480';
+}
+
+export function resolveSimpleQuality(value: string): SimpleQualityConfig {
+  return isSimpleQualityPreset(value) ? SIMPLE_QUALITY_PRESETS[value] : SIMPLE_QUALITY_PRESETS['480'];
+}
+
+export function formatSimpleModeSummary(label: string, config: SimpleQualityConfig): string {
+  return `${label} · ${config.resolution}p · ${config.frameRate} fps`;
+}
+
+export function selectNoEncoderKey(ios: boolean): 'errorNoEncoderIos' | 'errorNoEncoder' {
+  return ios ? 'errorNoEncoderIos' : 'errorNoEncoder';
+}
+
+export interface AdvancedSettingsSyncInput {
+  readonly wasAdvanced: boolean;
+  readonly simpleQuality: string;
+  readonly simpleDuration: string;
+  readonly resolution: string;
+  readonly frameRate: string;
+  readonly duration: string;
+}
+
+export interface AdvancedSettingsSyncResult {
+  readonly resolution: string;
+  readonly frameRate: string;
+  readonly duration: string;
+}
+
+export function syncAdvancedFieldsFromSimple(state: AdvancedSettingsSyncInput): AdvancedSettingsSyncResult {
+  if (state.wasAdvanced) {
+    return {
+      resolution: state.resolution,
+      frameRate: state.frameRate,
+      duration: state.duration,
+    };
+  }
+  const simple = resolveSimpleQuality(state.simpleQuality);
+  return {
+    resolution: String(simple.resolution),
+    frameRate: String(simple.frameRate),
+    duration: state.simpleDuration,
+  };
+}
 
 export function validateWebSettings(resolution: number, fps: number, duration: number): boolean {
   return (WEB_RESOLUTIONS as readonly number[]).includes(resolution)

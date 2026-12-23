@@ -12,6 +12,7 @@ import {
   resolveLocale,
 } from './i18n';
 import type { LocaleTag, Params, PluralEntry, StringKey, Strings } from './i18n';
+import { selectNoEncoderKey } from './web-settings';
 
 const PLACEHOLDER = /\{([a-zA-Z][a-zA-Z0-9_]*)\}/g;
 
@@ -437,6 +438,15 @@ describe('catalog completeness', () => {
     expect(en.fileStatusLoadingSample.endsWith('…')).toBe(true);
     expect(en.fileStatusReading.endsWith('…')).toBe(true);
     expect(en.footerMapAttribution).toBe('Map data © OpenStreetMap contributors and © CARTO.');
+  });
+
+  it('uses iOS-specific error and limit guidance without directing iOS visitors to Android', () => {
+    expect(selectNoEncoderKey(true)).toBe('errorNoEncoderIos');
+    expect(selectNoEncoderKey(false)).toBe('errorNoEncoder');
+    for (const locale of LOCALES) {
+      expect(CATALOGS[locale].rangeTooLargeIos, locale).not.toMatch(/android/i);
+      expect(CATALOGS[locale].errorNoEncoderIos, locale).not.toMatch(/android/i);
+    }
   });
 });
 
