@@ -209,4 +209,7 @@ export const en: Strings = {
   qualityFullHd: '1080p · 30 fps (Full HD)',
   rangeTooLargeIos: 'This selection is too large for the browser. Choose a shorter date range and try again.',
   errorNoEncoderIos: 'This browser cannot create MP4 video. Open this page in an up-to-date Safari browser with H.264 support.',
+  retryWithImageMapButton: 'Retry with image map',
+  androidHandoffTitle: 'Enjoy even more in the Android app',
+  androidHandoffBody: 'No ads, 1080p and 4K exports without browser memory limits, and a built-in trip journal.',
 };

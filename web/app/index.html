@@ -282,11 +282,20 @@
           <a id="download-link" class="button secondary" download="timeline-journey.mp4" data-i18n="downloadButton">Download MP4</a>
         </div>
         <p id="homescreen-hint" class="status" hidden data-i18n="addToHomeScreenHint">To keep this app on your iPhone, use Safari’s Share menu and choose Add to Home Screen.</p>
+        <aside id="android-handoff" class="android-handoff" hidden aria-labelledby="android-handoff-title">
+          <h3 id="android-handoff-title" data-i18n="androidHandoffTitle">Enjoy even more in the Android app</h3>
+          <p data-i18n="androidHandoffBody">No ads, 1080p and 4K exports without browser memory limits, and a built-in trip journal.</p>
+          <div class="actions">
+            <a id="android-handoff-play" class="button" href="https://play.google.com/store/apps/details?id=dev.mahlernim.timelinevisualizer" target="_blank" rel="noopener noreferrer" data-flow="playTesting">Get it on Google Play</a>
+            <a id="android-handoff-apk" class="button secondary" href="__APK_URL__" target="_blank" rel="noopener noreferrer" data-flow="downloadApk">Download APK</a>
+          </div>
+        </aside>
       </section>
       <div id="workflow-status-slot"><div id="workflow-status" class="workflow-status" role="status" aria-live="polite">
         <p id="progress-label"></p><progress id="export-progress" aria-labelledby="progress-label" value="0" max="1" hidden></progress>
       </div></div>
       <div id="workflow-error-slot"><p id="error-message" class="error" role="alert" hidden></p></div>
+      <button id="retry-raster-button" class="secondary retry-raster" type="button" hidden data-i18n="retryWithImageMapButton">Retry with image map</button>
       <div id="workflow-actions" class="actions workflow-actions">
         <button id="back-button" class="secondary" type="button" data-flow="back" hidden>Back</button>
         <button id="next-button" type="button" hidden>Go to preview</button>

@@ -206,4 +206,8 @@ export const vi: Strings = {
     "Lựa chọn này quá lớn đối với trình duyệt. Hãy chọn khoảng ngày ngắn hơn rồi thử lại.",
   errorNoEncoderIos:
     "Trình duyệt này không thể tạo video MP4. Hãy mở trang này bằng Safari phiên bản mới hỗ trợ H.264.",
+  retryWithImageMapButton: "Thử lại với bản đồ ảnh",
+  androidHandoffTitle: "Trải nghiệm tốt hơn trên ứng dụng Android",
+  androidHandoffBody:
+    "Không quảng cáo, xuất 1080p và 4K không lo giới hạn bộ nhớ trình duyệt, kèm nhật ký hành trình tích hợp.",
 };

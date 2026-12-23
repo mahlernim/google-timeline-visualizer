@@ -201,4 +201,7 @@ export const ja: Strings = {
   qualityFullHd: '1080p · 30 fps（フルHD）',
   rangeTooLargeIos: '選択したデータはブラウザで処理するには大きすぎます。期間を短くして再試行してください。',
   errorNoEncoderIos: 'このブラウザではMP4動画を作成できません。H.264対応の最新Safariで開いてください。',
+  retryWithImageMapButton: '画像地図で再試行',
+  androidHandoffTitle: 'Androidアプリなら、もっと快適に',
+  androidHandoffBody: '広告なし。ブラウザのメモリ制限を気にせず1080p/4Kで書き出せ、旅の記録機能も使えます。',
 };

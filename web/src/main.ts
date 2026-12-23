@@ -21,6 +21,8 @@ import {
   isSimpleQualityPreset,
   formatSimpleModeSummary,
   selectNoEncoderKey,
+  canRetryWithImageMap,
+  showAndroidExportHandoff,
   syncAdvancedFieldsFromSimple,
 } from './web-settings';
 import { createBrowserExportWakeLock } from './wake-lock';
@@ -107,12 +109,15 @@ const probe = createFormatProbe();
 const QUICK_PREVIEW_SECONDS = 8;
 const workflowStatus = el('workflow-status');
 const errorMessage = el('error-message');
+const retryRasterButton = el<HTMLButtonElement>('retry-raster-button');
+let retryRasterAction: 'preview' | 'export' | null = null;
 const layout = platformLayout(navigator.userAgent, navigator.maxTouchPoints);
 const ios = isIosDevice(navigator.userAgent, navigator.maxTouchPoints);
 const standalone = isStandaloneDisplay();
 const inApp = isInAppBrowser(navigator.userAgent, standalone);
+const deviceContext = { platform_layout: layout, is_in_app_browser: inApp } as const;
 const helpPanel = el<HTMLDetailsElement>('export-help');
-const exportTracker = createExportAnalyticsTracker();
+const exportTracker = createExportAnalyticsTracker(trackEvent, deviceContext);
 let helpPlatform: 'android' | 'ios' = 'android';
 function currentMapStyle(): MapStyleValue {
   return mapStyle.value === 'raster' ? 'raster' : 'vector';
@@ -127,7 +132,7 @@ function formatMeta(format: { aspectRatio: VideoAspectRatio; shortEdge: number; 
 }
 function emitStepView(target: number): void {
   if (target === 0 || target === 1 || target === 2 || target === 3) {
-    trackEvent('step_view', { step: target, platform_layout: layout, is_in_app_browser: inApp });
+    trackEvent('step_view', { step: target, ...deviceContext });
   }
 }
 
@@ -148,7 +153,7 @@ if (ios) {
   fileHint.setAttribute('data-i18n', 'exportFileHintIos');
 }
 const helpOpenTracker = createHelpOpenTracker(() => {
-  trackEvent('export_help_open', { help_platform: helpPlatform });
+  trackEvent('export_help_open', { help_platform: helpPlatform, ...deviceContext });
 });
 helpPanel.addEventListener('toggle', () => {
   helpOpenTracker.handleToggle(helpPanel.open);
@@ -236,6 +241,7 @@ function releaseResult(): void {
   resultVideo.hidden = true;
   resultActions.hidden = true;
   el('homescreen-hint').hidden = true;
+  el('android-handoff').hidden = true;
   download.removeAttribute('href');
   if (resultUrl) URL.revokeObjectURL(resultUrl);
   resultUrl = null;
@@ -245,6 +251,7 @@ function renderStatus(): void {
   el('progress-label').textContent = statusText() + (busy && step <= 1 ? ' · ' + i18n.formatPercent(progress.value) : '');
   el('error-message').hidden = errorText === null;
   el('error-message').textContent = errorText?.() ?? '';
+  retryRasterButton.hidden = busy || retryRasterAction === null;
 }
 function fail(error: unknown): void {
   const code = error instanceof ImportError ? error.code : error instanceof Error ? error.message : '';
@@ -305,6 +312,7 @@ function refresh(): void {
   el('simple-quality-field').hidden = advanced.checked;
   el('simple-duration-field').hidden = advanced.checked;
   el('homescreen-hint').hidden = !(ios && !standalone && resultFile !== null);
+  el('android-handoff').hidden = !showAndroidExportHandoff(layout, resultFile !== null);
   el('month-range-fields').classList.toggle('hidden', exact.checked);
   el('exact-date-fields').classList.toggle('hidden', !exact.checked);
   el('raw-signals-row').classList.toggle('hidden', !scan?.hasRaw);
@@ -366,6 +374,7 @@ function stop(reason: StopReason = 'cancel_button'): void {
   if (!busy) controller = null;
   if (step === 0 && !scan) resetSource();
   releasePreview();
+  retryRasterAction = null;
   statusText = () => f('paused');
   refresh();
 }
@@ -380,6 +389,7 @@ async function job(
   controller = ownController;
   busy = true;
   errorText = null;
+  retryRasterAction = null;
   progress.value = 0;
   statusText = () => f(label);
   refresh();
@@ -409,6 +419,7 @@ function showStep(target: number, stopReason: StopReason = 'step_nav'): void {
   step = target;
   statusText = () => '';
   errorText = null;
+  retryRasterAction = null;
   refresh();
   focusStep();
   emitStepView(step);
@@ -444,6 +455,7 @@ async function load(fileToRead: Blob, name: string): Promise<void> {
       has_semantic: scan.hasSemantic,
       has_raw: scan.hasRaw,
       file_size_bucket: fileSizeBucket(fileToRead.size),
+      ...deviceContext,
     });
     raw.checked = !scan.hasSemantic && scan.hasRaw;
     if (raw.checked) {
@@ -459,7 +471,7 @@ async function load(fileToRead: Blob, name: string): Promise<void> {
     } else { showStep(1); }
     statusText = () => '';
   }, (error) => {
-    trackEvent('timeline_import_error', { error_code: classifyImportError(error), step: 0 });
+    trackEvent('timeline_import_error', { error_code: classifyImportError(error), step: 0, ...deviceContext });
   });
 }
 function validSettings(): boolean {
@@ -496,7 +508,7 @@ next.addEventListener('click', async () => {
       showStep(2);
       localize();
     }, (error) => {
-      trackEvent('timeline_import_error', { error_code: classifyImportError(error), step: 1 });
+      trackEvent('timeline_import_error', { error_code: classifyImportError(error), step: 1, ...deviceContext });
     });
   } else if (step === 2 && requireConsent()) {
     releasePreview();
@@ -533,12 +545,12 @@ next.addEventListener('click', async () => {
     });
   }
 });
-previewButton.addEventListener('click', async () => {
+async function runPreview(): Promise<void> {
   if (!requireConsent()) return;
   releasePreview();
   const previewStyle = currentMapStyle();
   const previewAspect = aspect.value as VideoAspectRatio;
-  trackEvent('preview_start', { map_style: previewStyle, aspect_ratio: previewAspect });
+  trackEvent('preview_start', { map_style: previewStyle, aspect_ratio: previewAspect, ...deviceContext });
   await job('working', async (signal, current) => {
     renderer = await import('./renderer');
     signal.throwIfAborted();
@@ -563,13 +575,16 @@ previewButton.addEventListener('click', async () => {
     }
     renderer.releaseJourney(prepared);
     prepared = null;
-    trackEvent('preview_complete', { map_style: previewStyle, aspect_ratio: previewAspect });
+    trackEvent('preview_complete', { map_style: previewStyle, aspect_ratio: previewAspect, ...deviceContext });
     statusText = () => i18n.t('progressPreviewComplete');
   }, (error) => {
-    trackEvent('preview_error', { map_style: previewStyle, error_code: classifyPreviewError(error) });
+    trackEvent('preview_error', { map_style: previewStyle, error_code: classifyPreviewError(error), ...deviceContext });
+    if (canRetryWithImageMap(error instanceof VectorMapError, previewStyle, step)) {
+      retryRasterAction = 'preview';
+    }
   });
-});
-createButton.addEventListener('click', async () => {
+}
+async function runExport(): Promise<void> {
   if (!supportedFormat || !encoder || !requireConsent()) return;
   const format = supportedFormat;
   const videoEncoder = encoder;
@@ -617,7 +632,20 @@ createButton.addEventListener('click', async () => {
     }
   }, (error) => {
     exportTracker.fail(error);
+    if (canRetryWithImageMap(error instanceof VectorMapError, style, step)) {
+      retryRasterAction = 'export';
+    }
   });
+}
+previewButton.addEventListener('click', () => { void runPreview(); });
+createButton.addEventListener('click', () => { void runExport(); });
+retryRasterButton.addEventListener('click', () => {
+  const action = retryRasterAction;
+  if (!action || busy) return;
+  retryRasterAction = null;
+  mapStyle.value = 'raster';
+  if (action === 'export') void runExport();
+  else void runPreview();
 });
 sourceInput.addEventListener('change', () => { const selected = sourceInput.files?.[0]; if (selected) { sourceInput.value = ''; void load(selected, selected.name); } });
 el('continue-raw-data').addEventListener('click', () => { rawDialog.close(); showStep(1); });
@@ -626,12 +654,13 @@ rawDialog.addEventListener('cancel', () => { stop('raw_dialog_cancel'); resetSou
 mapStyle.addEventListener('change', () => {
   stop('map_style_change');
   releaseResult();
+  retryRasterAction = null;
   statusText = () => '';
   errorText = null;
   refresh();
 });
 consent.addEventListener('change', () => {
-  if (consent.checked) trackEvent('map_consent_accept', { map_style: currentMapStyle() });
+  if (consent.checked) trackEvent('map_consent_accept', { map_style: currentMapStyle(), ...deviceContext });
 });
 cancel.addEventListener('click', () => stop('cancel_button'));
 back.addEventListener('click', () => showStep(Math.max(0, step - 1), 'back'));
@@ -646,6 +675,7 @@ form.addEventListener('input', () => {
   releasePreview();
   releaseResult();
   errorText = null;
+  retryRasterAction = null;
   refresh();
 });
 advanced.addEventListener('change', () => {
@@ -677,19 +707,25 @@ share.addEventListener('click', async () => {
   if (!resultFile || typeof navigator.share !== 'function') return;
   try {
     await navigator.share({ files: [resultFile], title: title.value });
-    trackEvent('export_share', { outcome: 'success' });
+    trackEvent('export_share', { outcome: 'success', ...deviceContext });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') {
-      trackEvent('export_share', { outcome: 'cancelled' });
+      trackEvent('export_share', { outcome: 'cancelled', ...deviceContext });
     } else {
-      trackEvent('export_share', { outcome: 'unavailable' });
+      trackEvent('export_share', { outcome: 'unavailable', ...deviceContext });
       errorText = () => i18n.t('errorShareUnavailable');
       renderStatus();
     }
   }
 });
 download.addEventListener('click', () => {
-  if (resultUrl) trackEvent('export_download', {});
+  if (resultUrl) trackEvent('export_download', { ...deviceContext });
+});
+el('android-handoff-play').addEventListener('click', () => {
+  trackEvent('export_android_cta', { cta: 'play_store', ...deviceContext });
+});
+el('android-handoff-apk').addEventListener('click', () => {
+  trackEvent('export_android_cta', { cta: 'apk_download', ...deviceContext });
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && step === 2 && busy) stop('visibility_hidden'); });
 window.addEventListener('languagechange', localize);
@@ -701,6 +737,7 @@ window.addEventListener('pageshow', (event) => {
     simpleQuality.value = defaultSimpleQuality(ios);
     unitSelect.value = unitPreference;
     advanced.checked = false;
+    retryRasterAction = null;
     helpOpenTracker.setOpen(helpPanel, ios);
     localize();
   }

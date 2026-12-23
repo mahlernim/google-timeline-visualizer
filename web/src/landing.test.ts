@@ -88,6 +88,12 @@ describe('landing priorities', () => {
     expect(appHtml).toContain('id="in-app-banner"');
     expect(appHtml).toContain('id="quality-simple"');
     expect(appHtml).toContain('id="homescreen-hint"');
+    expect(appHtml).toContain('id="retry-raster-button"');
+    expect(appHtml).toMatch(/id="workflow-error-slot"[\s\S]*?<\/div>\s*<button id="retry-raster-button"/);
+    expect(appHtml).toContain('id="android-handoff"');
+    expect(appHtml).toContain('id="android-handoff-play"');
+    expect(appHtml).toContain('id="android-handoff-apk"');
+    expect(appHtml).toContain('href="__APK_URL__"');
     expect(appHtml).toContain('<option value="1080">1080p</option>');
   });
   it('does not hardcode 480p or 15 fps in simpleHint across locales', () => {

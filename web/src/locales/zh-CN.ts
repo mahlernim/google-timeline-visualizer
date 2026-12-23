@@ -203,4 +203,7 @@ export const zhCN: Strings = {
   qualityFullHd: '1080p · 30 fps（全高清）',
   rangeTooLargeIos: '所选数据对浏览器来说过大。请缩短日期范围后重试。',
   errorNoEncoderIos: '此浏览器无法创建 MP4 视频。请在支持 H.264 的最新版 Safari 中打开此页面。',
+  retryWithImageMapButton: '使用图像地图重试',
+  androidHandoffTitle: '在 Android 应用中获得更好体验',
+  androidHandoffBody: '无广告，突破浏览器内存限制导出 1080p/4K 视频，还提供旅行日志功能。',
 };
