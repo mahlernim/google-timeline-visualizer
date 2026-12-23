@@ -243,7 +243,7 @@
         </label>
         </div>
         <p id="size-estimate" class="status" aria-live="polite"></p>
-        <p id="format-warning" class="size-warning" hidden data-flow="sizeLimitHint">Above the 64 MiB export limit. Reduce duration, resolution, or frame rate. You can still preview.</p>
+        <p id="format-warning" class="size-warning" hidden>Above the export limit. Reduce duration, resolution, or frame rate. You can still preview.</p>
       </section>
       <section id="preview-card" class="card" data-panel="2" hidden>
         <h2 tabindex="-1" data-flow="quickPreview">Quick preview · 8 seconds</h2>
@@ -281,6 +281,7 @@
           <button id="share-button" type="button" data-i18n="shareButton">Share video</button>
           <a id="download-link" class="button secondary" download="timeline-journey.mp4" data-i18n="downloadButton">Download MP4</a>
         </div>
+        <p id="share-limit-hint" class="status" hidden data-i18n="shareLimitDownloadHint">Videos over 50 MiB cannot be shared directly in this browser. Use Download MP4 instead.</p>
         <p id="homescreen-hint" class="status" hidden data-i18n="addToHomeScreenHint">To keep this app on your iPhone, use Safari’s Share menu and choose Add to Home Screen.</p>
         <aside id="android-handoff" class="android-handoff" hidden aria-labelledby="android-handoff-title">
           <h3 id="android-handoff-title" data-i18n="androidHandoffTitle">Enjoy even more in the Android app</h3>

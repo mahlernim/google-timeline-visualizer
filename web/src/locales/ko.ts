@@ -207,4 +207,7 @@ export const ko: Strings = {
   retryWithImageMapButton: '이미지 지도로 다시 시도',
   androidHandoffTitle: 'Android 앱에서 더 쾌적하게 만들어 보세요',
   androidHandoffBody: '광고 없이, 브라우저 메모리 제한 없는 1080p/4K 내보내기와 여행 일지 기능을 이용할 수 있습니다.',
+  sizeLimitHint: '내보내기 한도인 {limit} MiB를 초과합니다. 길이, 해상도 또는 프레임 속도를 줄여 주세요. 미리보기는 계속 사용할 수 있습니다.',
+  errorOutputTooLarge: '영상이 웹 한도인 {limit} MiB를 초과합니다. 길이, 해상도 또는 프레임 속도를 낮추세요.',
+  shareLimitDownloadHint: '50 MiB를 넘는 영상은 이 브라우저에서 바로 공유할 수 없습니다. MP4 다운로드를 이용해 주세요.',
 };

@@ -44,8 +44,6 @@ export const flowVi = {
     "Lựa chọn này quá lớn cho bản xem trước trên web. Hãy chọn khoảng ngày ngắn hơn hoặc dùng ứng dụng Android.",
   invalidDates: "Chọn ngày bắt đầu và kết thúc hợp lệ.",
   importFailed: "Không thể đọc tệp. Hãy chọn lại.",
-  outputTooLarge:
-    "Video vượt quá giới hạn web 64 MiB. Hãy giảm thời lượng, độ phân giải hoặc tốc độ khung hình.",
   exportHint: "Giữ thẻ này mở trong khi tạo video.",
   previewHint:
     "Bản xem trước dùng ít điểm ảnh hơn để trình duyệt vẫn phản hồi.",
@@ -69,8 +67,6 @@ export const flowVi = {
   quickPreview: "Xem trước nhanh · 8 giây",
   exportDuration: "Thời lượng video",
   estimatedSize: "Kích thước tệp ước tính",
-  sizeLimitHint:
-    "Vượt quá giới hạn xuất 64 MiB. Hãy giảm thời lượng, độ phân giải hoặc tốc độ khung hình. Bạn vẫn có thể xem trước.",
   toPreview: "Đi tới xem trước",
   exportSettings: "Cài đặt xuất",
   changeFile: "Chọn tệp khác",

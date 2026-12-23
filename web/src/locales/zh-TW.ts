@@ -202,4 +202,7 @@ export const zhTW: Strings = {
   retryWithImageMapButton: '使用圖像地圖重試',
   androidHandoffTitle: '在 Android 應用程式中享有更佳體驗',
   androidHandoffBody: '無廣告，不受瀏覽器記憶體限制匯出 1080p/4K 影片，並提供旅遊日誌功能。',
+  sizeLimitHint: '超過 {limit} MiB 的匯出上限。請降低長度、解析度或影格率。仍可使用預覽。',
+  errorOutputTooLarge: '影片超出網頁版 {limit} MiB 限制。請降低長度、解析度或影格率。',
+  shareLimitDownloadHint: '超過 50 MiB 的影片無法在此瀏覽器直接分享。請改用下載 MP4。',
 };

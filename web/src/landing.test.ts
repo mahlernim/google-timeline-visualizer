@@ -1,6 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { preferAndroid, mayAutoplay, isIosDevice, platformLayout, isInAppBrowser, landingPresentation } from './device';
+import {
+  CHROMIUM_MAX_SHARE_BYTES,
+  preferAndroid,
+  mayAutoplay,
+  isIosDevice,
+  isChromiumEngine,
+  isShareBlockedByChromiumLimit,
+  platformLayout,
+  isInAppBrowser,
+  landingPresentation,
+} from './device';
 import { FLOW_STRINGS } from './flow-i18n';
 import { LOCALES } from './language';
 
@@ -94,7 +104,30 @@ describe('landing priorities', () => {
     expect(appHtml).toContain('id="android-handoff-play"');
     expect(appHtml).toContain('id="android-handoff-apk"');
     expect(appHtml).toContain('href="__APK_URL__"');
+    expect(appHtml).toContain('id="share-limit-hint"');
+    expect(appHtml).not.toContain('data-flow="sizeLimitHint"');
     expect(appHtml).toContain('<option value="1080">1080p</option>');
+  });
+  it('detects Chromium engine while excluding Safari and all iOS WebKit browsers', () => {
+    expect(isChromiumEngine('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36', 5)).toBe(true);
+    expect(isChromiumEngine('Mozilla/5.0 (Linux; Android 14; SM-S921N) AppleWebKit/537.36 SamsungBrowser/27.0 Chrome/125.0 Mobile Safari/537.36', 5)).toBe(true);
+    expect(isChromiumEngine('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/131.0 EdgA/131.0 Mobile Safari/537.36', 5)).toBe(true);
+    expect(isChromiumEngine('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36', 0)).toBe(true);
+    expect(isChromiumEngine('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36 Edg/131.0', 0)).toBe(true);
+    expect(isChromiumEngine('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36', 0, [{ brand: 'Google Chrome' }])).toBe(true);
+
+    // iOS Chrome and Edge still run WebKit and are NOT subject to Chromium's 50 MiB share limit.
+    expect(isChromiumEngine('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 CriOS/131.0 Mobile/15E148 Safari/604.1', 5)).toBe(false);
+    expect(isChromiumEngine('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 EdgiOS/131.0 Mobile/15E148 Safari/604.1', 5)).toBe(false);
+    expect(isChromiumEngine('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1', 5)).toBe(false);
+    expect(isChromiumEngine('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 Safari/605.1.15', 5)).toBe(false);
+    expect(isChromiumEngine('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 Safari/605.1.15', 0)).toBe(false);
+    expect(isChromiumEngine('Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0', 5)).toBe(false);
+    expect(isChromiumEngine('Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0', 0)).toBe(false);
+
+    expect(isShareBlockedByChromiumLimit(CHROMIUM_MAX_SHARE_BYTES, true)).toBe(false);
+    expect(isShareBlockedByChromiumLimit(CHROMIUM_MAX_SHARE_BYTES + 1, true)).toBe(true);
+    expect(isShareBlockedByChromiumLimit(CHROMIUM_MAX_SHARE_BYTES + 1, false)).toBe(false);
   });
   it('does not hardcode 480p or 15 fps in simpleHint across locales', () => {
     for (const locale of LOCALES) {

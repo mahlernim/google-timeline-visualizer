@@ -23,9 +23,11 @@ movement, location filtering, and raw signals. Resolution choices are 480p,
 720p, 1024p, 1080p, and 1920p (the short edge), with frame rates of 15, 30, or
 60 fps. Raw accuracy stays at the existing 100-meter default without a separate
 control. All numeric video settings use validated selections. When a selected
-high-resolution or longer duration exceeds the 64 MiB in-memory export cap at
-the default Android-parity bitrate, the web app lowers the target bitrate down
-to a resolution quality floor so eligible exports still fit safely in memory.
+high-resolution or longer duration exceeds the active export limit (up to
+256 MiB via OPFS streaming when available and quota allows, or 64 MiB for the
+in-memory fallback) at the default Android-parity bitrate, the web app lowers
+the target bitrate down to a resolution quality floor so eligible exports still
+fit safely.
 Every new session starts in simple mode (defaulting to 720p at 30 fps on iOS and
 480p at 15 fps elsewhere). Unsupported export configurations remain explicit and
 never silently change the user's selection.
@@ -69,8 +71,14 @@ logo. The application footer links the provider logo to CARTO.
 
 The encoder loads only when entering Export. Only the selected configuration is
 probed, with serialized, cached probes. Full-size canvases exist only during export.
-MP4 output reserves metadata space using the known frame count and is limited to
-64 MiB, checked both by a conservative estimate and while writing actual output.
+MP4 output reserves metadata space using the known frame count and is written
+to a temporary local OPFS file via a dedicated worker when supported (up to
+256 MiB, gated by `navigator.storage.estimate()`), automatically falling back to
+the 64 MiB in-memory buffer when unavailable or low on space. Limits are checked
+both by a conservative estimate and while writing actual output. On
+Chromium-engine browsers (excluding Safari and iOS WebKit browsers), Share is
+hidden for finished files over 50 MiB with a download hint to avoid Chromium's
+Web Share file-size limit.
 Cancel waits for resource cleanup before another job can start.
 
 ## Privacy and browser support

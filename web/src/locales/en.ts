@@ -213,4 +213,7 @@ export const en: Strings = {
   retryWithImageMapButton: 'Retry with image map',
   androidHandoffTitle: 'Enjoy even more in the Android app',
   androidHandoffBody: 'No ads, 1080p and 4K exports without browser memory limits, and a built-in trip journal.',
+  sizeLimitHint: 'Above the {limit} MiB export limit. Reduce duration, resolution, or frame rate. You can still preview.',
+  errorOutputTooLarge: 'This video exceeds the {limit} MiB web limit. Reduce the duration, resolution, or frame rate.',
+  shareLimitDownloadHint: 'Videos over 50 MiB cannot be shared directly in this browser. Use Download MP4 instead.',
 };

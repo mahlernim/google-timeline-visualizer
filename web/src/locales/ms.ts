@@ -176,4 +176,7 @@ export const ms: Strings = {
   retryWithImageMapButton: 'Cuba lagi dengan peta standard',
   androidHandoffTitle: 'Lebih lancar dalam aplikasi Android',
   androidHandoffBody: 'Tanpa iklan, eksport 1080p dan 4K tanpa had memori pelayar, serta jurnal perjalanan terbina dalam.',
+  sizeLimitHint: 'Melebihi had eksport {limit} MiB. Kurangkan tempoh, resolusi, atau kadar bingkai. Anda masih boleh mempratonton.',
+  errorOutputTooLarge: 'Video ini melebihi had web {limit} MiB. Kurangkan tempoh, resolusi, atau kadar bingkai.',
+  shareLimitDownloadHint: 'Video melebihi 50 MiB tidak boleh dikongsi terus dalam pelayar ini. Gunakan Muat turun MP4.',
 };

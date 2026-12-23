@@ -12,6 +12,7 @@ import {
   estimatedOutputBytes,
   fitFormatToOutputLimit,
   minWebBitrate,
+  MAX_OPFS_OUTPUT_BYTES,
   MAX_OUTPUT_BYTES,
   resolveVideoFormat,
   STREAM_TARGET_CHUNK_BYTES,
@@ -268,6 +269,20 @@ describe('fitFormatToOutputLimit', () => {
     expect(fitted).toBe(extreme);
     expect(estimatedOutputBytes(fitted, 60)).toBeGreaterThan(MAX_OUTPUT_BYTES);
   });
+
+  it('preserves full Android-parity bitrate under the 256 MiB OPFS limit and fits larger presets', () => {
+    const portrait1080 = buildVideoFormat('portrait', 1080, 30);
+    expect(fitFormatToOutputLimit(portrait1080, 60, MAX_OPFS_OUTPUT_BYTES)).toBe(portrait1080);
+
+    const portrait720 = buildVideoFormat('portrait', 720, 60);
+    expect(fitFormatToOutputLimit(portrait720, 60, MAX_OPFS_OUTPUT_BYTES)).toBe(portrait720);
+
+    const extreme = buildVideoFormat('portrait', 1920, 60);
+    const fitted = fitFormatToOutputLimit(extreme, 60, MAX_OPFS_OUTPUT_BYTES);
+    expect(fitted.bitrate).toBeGreaterThanOrEqual(minWebBitrate(1920));
+    expect(fitted.bitrate).toBeLessThan(extreme.bitrate);
+    expect(estimatedOutputBytes(fitted, 60)).toBeLessThanOrEqual(MAX_OPFS_OUTPUT_BYTES);
+  });
 });
 
 describe('resolveVideoFormat', () => {
@@ -473,6 +488,92 @@ describe('createJourneyMp4', () => {
       .rejects.toBe(setupError);
     expect(abort).toHaveBeenCalledTimes(1);
     expect(encoder.cancel).not.toHaveBeenCalled();
+  });
+
+  it('refits bitrate and re-probes codec when OPFS falls back to memory at export start', async () => {
+    const original = buildVideoFormat('portrait', 1080, 30);
+    const fullFormat: ResolvedVideoFormat = { ...original, codec: 'avc1.420028' };
+    const exportCanvas = { width: fullFormat.width, height: fullFormat.height } as HTMLCanvasElement;
+    const probeFormat = vi.fn(async (_format: VideoFormat) => 'avc1.42002a');
+    const onMemoryFallback = vi.fn();
+    const memorySink: Mp4OutputSink = {
+      kind: 'memory',
+      write: async () => undefined,
+      finalize: async () => ({
+        file: new File([new Uint8Array(12)], 'timeline-journey.mp4', { type: 'video/mp4' }),
+        size: 12,
+        kind: 'memory',
+        release: async () => undefined,
+      }),
+      abort: async () => undefined,
+    };
+
+    const result = await createJourneyMp4(exportCanvas, journey, {
+      ...options,
+      durationSeconds: 60,
+      format: fullFormat,
+      maxOutputBytes: MAX_OPFS_OUTPUT_BYTES,
+      probeFormat,
+      onMemoryFallback,
+      createSink: () => memorySink,
+    });
+
+    expect(probeFormat).toHaveBeenCalledTimes(1);
+    const refittedArg = probeFormat.mock.calls[0][0];
+    expect(refittedArg.bitrate).toBeLessThan(fullFormat.bitrate);
+    expect(estimatedOutputBytes(refittedArg, 60)).toBeLessThanOrEqual(MAX_OUTPUT_BYTES);
+    expect(onMemoryFallback).toHaveBeenCalledWith(MAX_OUTPUT_BYTES, { ...refittedArg, codec: 'avc1.42002a' });
+    await result.release();
+  });
+
+  it('throws outputTooLarge and aborts memory fallback when refit cannot stay within 64 MiB', async () => {
+    const fittedForOpfs = fitFormatToOutputLimit(buildVideoFormat('portrait', 1920, 60), 60, MAX_OPFS_OUTPUT_BYTES);
+    const extreme: ResolvedVideoFormat = { ...fittedForOpfs, codec: 'avc1.640033' };
+    const exportCanvas = { width: extreme.width, height: extreme.height } as HTMLCanvasElement;
+    const abort = vi.fn(async () => undefined);
+    const onMemoryFallback = vi.fn();
+    const memorySink: Mp4OutputSink = {
+      kind: 'memory',
+      write: async () => undefined,
+      finalize: async () => { throw new Error('Should not finalize'); },
+      abort,
+    };
+
+    await expect(createJourneyMp4(exportCanvas, journey, {
+      ...options,
+      durationSeconds: 60,
+      format: extreme,
+      maxOutputBytes: MAX_OPFS_OUTPUT_BYTES,
+      onMemoryFallback,
+      createSink: () => memorySink,
+    })).rejects.toThrow('outputTooLarge');
+    expect(onMemoryFallback).toHaveBeenCalledWith(MAX_OUTPUT_BYTES, null);
+    expect(abort).toHaveBeenCalledTimes(1);
+  });
+
+  it('throws errorFormatUnsupported and aborts memory fallback when refitted codec probe fails', async () => {
+    const fullFormat: ResolvedVideoFormat = { ...buildVideoFormat('portrait', 1080, 30), codec: 'avc1.420028' };
+    const exportCanvas = { width: fullFormat.width, height: fullFormat.height } as HTMLCanvasElement;
+    const abort = vi.fn(async () => undefined);
+    const onMemoryFallback = vi.fn();
+    const memorySink: Mp4OutputSink = {
+      kind: 'memory',
+      write: async () => undefined,
+      finalize: async () => { throw new Error('Should not finalize'); },
+      abort,
+    };
+
+    await expect(createJourneyMp4(exportCanvas, journey, {
+      ...options,
+      durationSeconds: 60,
+      format: fullFormat,
+      maxOutputBytes: MAX_OPFS_OUTPUT_BYTES,
+      probeFormat: async () => null,
+      onMemoryFallback,
+      createSink: () => memorySink,
+    })).rejects.toSatisfy((err: unknown) => err instanceof AppError && err.code === 'errorFormatUnsupported');
+    expect(onMemoryFallback).toHaveBeenCalledWith(MAX_OUTPUT_BYTES, null);
+    expect(abort).toHaveBeenCalledTimes(1);
   });
 
   // drawFrame only checks the aspect ratio, so this runtime check is the last thing standing

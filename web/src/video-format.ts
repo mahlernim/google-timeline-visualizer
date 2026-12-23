@@ -8,6 +8,12 @@ export interface ExportOptions {
   format: ResolvedVideoFormat;
   onProgress?: (fraction: number) => void;
   signal?: AbortSignal;
+  /** Requested output ceiling (defaults to MAX_OUTPUT_BYTES). */
+  maxOutputBytes?: number;
+  /** Optional codec probe override used when refitting on memory fallback. */
+  probeFormat?: (format: VideoFormat) => Promise<string | null>;
+  /** Notified if OPFS falls back to the 64 MiB memory sink when export starts. */
+  onMemoryFallback?: (fallbackMaxBytes: number, refitted: ResolvedVideoFormat | null) => void;
   /** Optional sink override used by unit tests. */
   createSink?: () => Promise<Mp4OutputSink> | Mp4OutputSink;
 }
@@ -212,6 +218,7 @@ export function createFormatProbe(): (format: VideoFormat) => Promise<string | n
 }
 
 export const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
+export const MAX_OPFS_OUTPUT_BYTES = 256 * 1024 * 1024;
 const OUTPUT_OVERHEAD_BYTES = 1024 * 1024;
 const OUTPUT_HEADROOM_FACTOR = 1.25;
 

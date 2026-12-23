@@ -72,6 +72,26 @@ export function landingPresentation(layout: PlatformLayout): LandingPresentation
   };
 }
 
+export const CHROMIUM_MAX_SHARE_BYTES = 50 * 1024 * 1024;
+
+export function isChromiumEngine(
+  userAgent: string,
+  maxTouchPoints = 0,
+  brands?: ReadonlyArray<{ readonly brand: string }>,
+): boolean {
+  // All iOS and iPadOS browsers (including CriOS and EdgiOS) use WebKit, not Chromium/Blink.
+  if (isIosDevice(userAgent, maxTouchPoints)) return false;
+  if (brands && brands.length > 0) {
+    return brands.some((entry) => /Chromium|Google Chrome|Microsoft Edge|Opera|Brave/i.test(entry.brand));
+  }
+  return !/Firefox\/|FxiOS/i.test(userAgent)
+    && /\b(?:Chrome|Chromium|Edg|EdgA|OPR|SamsungBrowser|Brave)\/\d+/i.test(userAgent);
+}
+
+export function isShareBlockedByChromiumLimit(fileSizeBytes: number, chromiumEngine: boolean): boolean {
+  return chromiumEngine && fileSizeBytes > CHROMIUM_MAX_SHARE_BYTES;
+}
+
 export function mayAutoplay(reducedMotion: boolean, saveData: boolean): boolean {
   return !reducedMotion && !saveData;
 }
