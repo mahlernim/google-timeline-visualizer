@@ -130,6 +130,8 @@ export const id: Strings = {
   errorAccuracyLimit: 'Masukkan batas akurasi nol atau positif, atau kosongkan.',
   errorMapConsent: 'Konfirmasikan pemberitahuan privasi peta sebelum meminta sumber daya peta dari CARTO.',
   errorMalformedJson: 'Ini bukan file JSON yang valid atau lengkap. Pilih file Timeline.json atau location-history.json hasil ekspor, bukan arsip ZIP atau jenis file lain.',
+  errorEmptyFile: 'File ini kosong. Tunggu hingga penyimpanan ekspor Linimasa selesai, lalu pilih file lokal Timeline.json atau location-history.json yang lengkap.',
+  errorTruncatedJson: 'File JSON ini tampak tidak lengkap atau terpotong. Tunggu hingga penyimpanan ekspor Linimasa selesai, lalu pilih file lokal Timeline.json atau location-history.json yang lengkap.',
   errorLegacyFormat: 'Ini adalah format Google Takeout lama. Ekspor data Linimasa dari ponsel Anda.',
   errorRawSignalsOnly: 'Ekspor ini berisi sinyal mentah, tetapi tidak ada perjalanan Linimasa yang direkonstruksi.',
   errorUnsupportedFormat: 'JSON Linimasa harus berupa array atau berisi semanticSegments.',

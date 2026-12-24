@@ -186,6 +186,8 @@ export const es: Strings = {
   errorAccuracyLimit: 'Introduce un límite de precisión no negativo o deja el campo vacío.',
   errorMapConsent: 'Confirma el aviso de privacidad del mapa antes de solicitar recursos de mapa a CARTO.',
   errorMalformedJson: 'Este archivo no es un JSON válido o completo. Elige el archivo Timeline.json o location-history.json exportado en lugar de un archivo ZIP u otro tipo de archivo.',
+  errorEmptyFile: 'Este archivo está vacío. Espera a que termine de guardarse la exportación de Timeline y elige el archivo local completo Timeline.json o location-history.json.',
+  errorTruncatedJson: 'Este archivo JSON parece incompleto o cortado. Espera a que termine de guardarse la exportación de Timeline y elige el archivo local completo Timeline.json o location-history.json.',
   errorLegacyFormat: 'Este es un formato antiguo de Google Takeout. Exporta los datos de Timeline desde tu teléfono.',
   errorRawSignalsOnly: 'Esta exportación contiene señales sin procesar, pero no viajes de Timeline reconstruidos.',
   errorUnsupportedFormat: 'El JSON de Timeline debe ser un array o contener semanticSegments.',

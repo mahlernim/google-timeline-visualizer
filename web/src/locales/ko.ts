@@ -171,6 +171,8 @@ export const ko: Strings = {
   errorAccuracyLimit: '0 이상의 정확도 한도를 입력하거나 비워 두세요.',
   errorMapConsent: 'CARTO에 지도 리소스를 요청하기 전에 지도 개인정보 안내를 확인해 주세요.',
   errorMalformedJson: '올바르거나 완전한 JSON 파일이 아닙니다. ZIP 압축 파일이나 다른 파일 대신 내보낸 Timeline.json 또는 location-history.json 파일을 선택해 주세요.',
+  errorEmptyFile: '파일이 비어 있습니다. 타임라인 내보내기 저장이 완료될 때까지 기다린 뒤, 기기에 저장된 완전한 Timeline.json 또는 location-history.json 파일을 선택해 주세요.',
+  errorTruncatedJson: 'JSON 파일이 끝까지 저장되지 않았거나 중간에 잘려 있습니다. 타임라인 내보내기 저장이 완료될 때까지 기다린 뒤, 기기에 저장된 완전한 Timeline.json 또는 location-history.json 파일을 선택해 주세요.',
   errorLegacyFormat: '이 파일은 이전 Google 테이크아웃 형식입니다. 휴대전화에서 타임라인 데이터를 내보내 주세요.',
   errorRawSignalsOnly: '이 내보내기 파일에는 원시 신호만 있고 재구성된 타임라인 이동 경로가 없습니다.',
   errorUnsupportedFormat: 'Timeline JSON은 배열이거나 semanticSegments를 포함해야 합니다.',

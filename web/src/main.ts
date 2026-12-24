@@ -272,13 +272,16 @@ function renderStatus(): void {
 function fail(error: unknown): void {
   const code = error instanceof ImportError ? error.code : error instanceof Error ? error.message : '';
   const parseKeys: Record<string, TextKey> = {
-    'malformed-json': 'errorMalformedJson', 'legacy-format': 'errorLegacyFormat',
+    'malformed-json': 'errorMalformedJson', 'empty-file': 'errorEmptyFile',
+    'truncated-json': 'errorTruncatedJson', 'legacy-format': 'errorLegacyFormat',
     'unsupported-format': 'errorUnsupportedFormat', 'no-usable-locations': 'errorNoUsableLocations',
   };
   if (code === 'rangeTooLarge' && ios) {
     errorText = () => i18n.t('rangeTooLargeIos');
   } else if (code === 'outputTooLarge') {
     errorText = () => i18n.t('errorOutputTooLarge', { limit: activeMaxMiB() });
+  } else if (code === 'file-unreadable') {
+    errorText = () => f('importFailed');
   } else if (['rangeTooLarge', 'invalidDates', 'invalidSettings', 'importFailed'].includes(code)) {
     errorText = () => f(code as FlowKey);
   } else if (parseKeys[code]) errorText = () => i18n.t(parseKeys[code]);

@@ -17,6 +17,9 @@ export type ShareOutcome = 'success' | 'cancelled' | 'unavailable';
 
 export type ImportErrorCode =
   | 'malformed-json'
+  | 'empty-file'
+  | 'truncated-json'
+  | 'file-unreadable'
   | 'legacy-format'
   | 'unsupported-format'
   | 'no-usable-locations'
@@ -133,6 +136,9 @@ const ALLOWED_KEYS: { [K in AnalyticsEventName]: ReadonlyArray<keyof AnalyticsEv
 
 const IMPORT_ERROR_CODES = new Set<ImportErrorCode>([
   'malformed-json',
+  'empty-file',
+  'truncated-json',
+  'file-unreadable',
   'legacy-format',
   'unsupported-format',
   'no-usable-locations',

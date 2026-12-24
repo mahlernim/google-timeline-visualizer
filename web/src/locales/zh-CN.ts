@@ -171,6 +171,8 @@ export const zhCN: Strings = {
   errorAccuracyLimit: '请输入非负的精度上限，或者留空。',
   errorMapConsent: '在向 CARTO 请求地图资源之前，请先确认地图隐私声明。',
   errorMalformedJson: '此文件不是有效或完整的 JSON 文件。请选择导出的 Timeline.json 或 location-history.json，而不是 ZIP 压缩包或其他文件类型。',
+  errorEmptyFile: '此文件为空。请等待 Timeline 导出保存完成，然后选择保存在本地的完整 Timeline.json 或 location-history.json 文件。',
+  errorTruncatedJson: '此 JSON 文件似乎不完整或被截断。请等待 Timeline 导出保存完成，然后选择保存在本地的完整 Timeline.json 或 location-history.json 文件。',
   errorLegacyFormat: '这是旧版 Google Takeout 格式。请改为从手机导出 Timeline 数据。',
   errorRawSignalsOnly: '此导出文件包含原始信号，但没有重建的 Timeline 旅程。',
   errorUnsupportedFormat: 'Timeline JSON 必须是数组，或包含 semanticSegments。',

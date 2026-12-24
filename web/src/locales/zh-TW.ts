@@ -166,6 +166,8 @@ export const zhTW: Strings = {
   errorAccuracyLimit: '請輸入零或正數的精準度上限，或將此欄留白。',
   errorMapConsent: '向 CARTO 請求地圖資源前，請先確認地圖隱私權聲明。',
   errorMalformedJson: '這個檔案不是有效或完整的 JSON 檔案。請選擇匯出的 Timeline.json 或 location-history.json，而非 ZIP 壓縮檔或其他檔案類型。',
+  errorEmptyFile: '這個檔案是空的。請等待時間軸匯出儲存完成，再選擇儲存在裝置上的完整 Timeline.json 或 location-history.json 檔案。',
+  errorTruncatedJson: '這個 JSON 檔案似乎不完整或遭到截斷。請等待時間軸匯出儲存完成，再選擇儲存在裝置上的完整 Timeline.json 或 location-history.json 檔案。',
   errorLegacyFormat: '這是舊版的 Google Takeout 格式。請改從手機匯出時間軸資料。',
   errorRawSignalsOnly: '此匯出檔含有原始訊號，但沒有重建的時間軸行程。',
   errorUnsupportedFormat: '時間軸 JSON 必須是陣列，或包含 semanticSegments。',

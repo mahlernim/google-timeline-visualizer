@@ -16,6 +16,20 @@ const CHUNK_BYTES = 64 * 1024;
 const MAX_RECORD_BYTES = 16 * 1024 * 1024;
 type RecordKind = 'semantic' | 'raw';
 
+async function readChunk(file: Blob, position: number, signal?: AbortSignal): Promise<Uint8Array> {
+  signal?.throwIfAborted();
+  let buffer: ArrayBuffer;
+  try {
+    buffer = await file.slice(position, position + CHUNK_BYTES).arrayBuffer();
+  } catch (error) {
+    signal?.throwIfAborted();
+    if (error instanceof DOMException && error.name === 'AbortError') throw error;
+    throw new ImportError('file-unreadable');
+  }
+  signal?.throwIfAborted();
+  return new Uint8Array(buffer);
+}
+
 async function records(
   file: Blob,
   receive: (kind: RecordKind, value: unknown, span: { start: number; end: number; group: number }) => void,
@@ -36,16 +50,21 @@ async function records(
   let parserBase = 0;
   try {
     for (let position = 0; position < file.size; position += CHUNK_BYTES) {
-      signal?.throwIfAborted();
-      const chunk = new Uint8Array(await file.slice(position, position + CHUNK_BYTES).arrayBuffer());
+      let chunk = await readChunk(file, position, signal);
+      let chunkStart = position;
+      if (position === 0 && chunk.length >= 3
+        && chunk[0] === 0xef && chunk[1] === 0xbb && chunk[2] === 0xbf) {
+        chunk = chunk.subarray(3);
+        chunkStart = 3;
+      }
       if (!parser) {
         const first = chunk.find((byte) => ![9, 10, 13, 32].includes(byte));
-        if (first === undefined) { progress?.(Math.min(1, (position + chunk.length) / file.size)); continue; }
+        if (first === undefined) { progress?.(Math.min(1, (chunkStart + chunk.length) / file.size)); continue; }
         rootArray = first === 91;
         if (!rootArray && first !== 123) throw new ImportError('unsupported-format');
         supported = rootArray;
-        parserBase = position;
-        lastRecordOffset = position;
+        parserBase = chunkStart;
+        lastRecordOffset = chunkStart;
         parser = new JSONParser({
           paths: rootArray ? ['$.*'] : ['$.semanticSegments.*', '$.rawSignals.*'],
           keepStack: false,
@@ -76,11 +95,20 @@ async function records(
       }
       if (position - lastRecordOffset > MAX_RECORD_BYTES) throw new ImportError('rangeTooLarge');
       parser.write(chunk);
-      progress?.(Math.min(1, (position + chunk.length) / file.size));
+      progress?.(Math.min(1, (chunkStart + chunk.length) / file.size));
     }
     signal?.throwIfAborted();
-    if (!parser) throw new ImportError('malformed-json');
-    if (!parser.isEnded) parser.end();
+    if (!parser) throw new ImportError('empty-file');
+    if (!parser.isEnded) {
+      try {
+        parser.end();
+      } catch (error) {
+        if (error instanceof ImportError || error instanceof TimelineParseError
+          || (error instanceof DOMException && error.name === 'AbortError')) throw error;
+        if (legacy && !supported) throw new ImportError('legacy-format');
+        throw new ImportError('truncated-json');
+      }
+    }
     if (!supported) throw new ImportError(legacy ? 'legacy-format' : 'unsupported-format');
   } catch (error) {
     if (error instanceof ImportError || error instanceof TimelineParseError

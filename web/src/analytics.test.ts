@@ -103,6 +103,10 @@ describe('web funnel analytics', () => {
 
   it('classifies errors strictly against allowlists', () => {
     expect(classifyImportError(new ImportError('rangeTooLarge'))).toBe('rangeTooLarge');
+    expect(classifyImportError(new ImportError('file-unreadable'))).toBe('file-unreadable');
+    expect(classifyImportError(new ImportError('empty-file'))).toBe('empty-file');
+    expect(classifyImportError(new ImportError('truncated-json'))).toBe('truncated-json');
+    expect(classifyImportError(new ImportError('importFailed'))).toBe('importFailed');
     expect(classifyImportError(new AppError('errorTooFewPoints', 'detail'))).toBe('errorTooFewPoints');
     expect(classifyImportError(new Error('sensitive file path /Users/me/Timeline.json'))).toBe('unknown');
 
