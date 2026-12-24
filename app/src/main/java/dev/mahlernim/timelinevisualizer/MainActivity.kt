@@ -17,6 +17,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.text.InputType
+import android.text.method.DigitsKeyListener
 import android.text.format.Formatter
 import android.util.Log
 import android.view.View
@@ -4082,7 +4083,9 @@ class MainActivity : AppCompatActivity() {
         val existing = cameraSettings.effectiveExportFormat
         val input = TextInputEditText(this).apply {
             id = R.id.customFrameRateInput
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            keyListener = DigitsKeyListener.getInstance("0123456789.,")
+            setRawInputType(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+            imeHintLocales = resources.configuration.locales
             setText(existing.frameRate.displayValue)
             selectAll()
         }
