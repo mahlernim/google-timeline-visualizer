@@ -9,7 +9,7 @@ import com.google.gson.JsonParser
 class VideoQualityTest {
     @Test
     fun zeroAndInvalidFrameRatesReturnNull() {
-        listOf("0", "00", "0.0", "0.00", "0.000", "", "-1", ".", "99999999999999999999").forEach {
+        listOf("0", "00", "0.0", "0.00", "0.000", "0,0", "0,000", "", "-1", ".", ",", "29,97,1", "29.97,1", "99999999999999999999").forEach {
             assertEquals(it, null, FrameRate.parse(it))
             assertEquals(it, null, ExportFormatSettings.parseFrameRate(it))
         }
@@ -67,10 +67,17 @@ class VideoQualityTest {
         assertEquals(FrameRate.of(15), ExportFormatSettings.parseFrameRate("15"))
         assertEquals(FrameRate.of(30_000, 1_001), ExportFormatSettings.parseFrameRate("29.97"))
         assertEquals("29.97", ExportFormatSettings.parseFrameRate("29.97")?.displayValue)
+        assertEquals(FrameRate.of(24_000, 1_001), FrameRate.parse("23,976"))
+        assertEquals(FrameRate.of(30_000, 1_001), FrameRate.parse("29,97"))
+        assertEquals(FrameRate.of(60_000, 1_001), FrameRate.parse("59,94"))
+        assertEquals(FrameRate.of(120_000, 1_001), FrameRate.parse("119,88"))
+        assertEquals(FrameRate.of(49, 2), FrameRate.parse("24,5"))
         assertEquals(FrameRate.of(240), ExportFormatSettings.parseFrameRate("240"))
         assertEquals(null, ExportFormatSettings.parseFrameRate("240.001"))
+        assertEquals(null, ExportFormatSettings.parseFrameRate("240,001"))
         assertEquals(null, ExportFormatSettings.parseFrameRate("241"))
         assertEquals(null, ExportFormatSettings.parseFrameRate("29.9700"))
+        assertEquals(null, ExportFormatSettings.parseFrameRate("29,9700"))
     }
 
     @Test

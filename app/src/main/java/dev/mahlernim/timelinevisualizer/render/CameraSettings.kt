@@ -109,7 +109,7 @@ class FrameRate private constructor(
         }
 
         fun parse(raw: CharSequence?): FrameRate? {
-            val value = raw?.toString()?.trim().orEmpty()
+            val value = raw?.toString()?.trim().orEmpty().replace(',', '.')
             INPUT_ALIASES[value]?.let { return it }
             if (!value.matches(Regex("[0-9]+(?:\\.[0-9]{1,3})?"))) return null
             val scale = value.substringAfter('.', "").length

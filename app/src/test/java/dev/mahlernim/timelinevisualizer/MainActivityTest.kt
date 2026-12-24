@@ -4,12 +4,16 @@ import android.app.Notification
 import com.google.android.material.materialswitch.MaterialSwitch
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.net.Uri
 import android.os.Looper
+import android.text.InputType
+import android.text.method.DigitsKeyListener
 import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
@@ -863,6 +867,55 @@ class MainActivityTest {
         assertEquals(activity.getString(R.string.custom_frame_rate_selected, "119.88"), frameRate.text.toString())
         assertEquals(2160, CameraSettingsPreferences(context).load().activeVideoFormat.width)
         assertEquals(FrameRate.of(120_000, 1_001), CameraSettingsPreferences(context).load().activeVideoFormat.frameRate)
+    }
+
+    @Test
+    fun customFrameRateDialogAcceptsCommaTypingAndPasteAndRejectsMalformedCommaInput() {
+        val activity = launchActivity()
+        activity.findViewById<View>(R.id.navigationSettings).performClick()
+        val frameRate = activity.findViewById<AutoCompleteTextView>(R.id.frameRateDropdown)
+
+        // Typed comma input
+        frameRate.onItemClickListener?.onItemClick(null, null, 3, 3)
+        val typeDialog = ShadowDialog.getLatestDialog() as AlertDialog
+        val typeInput = typeDialog.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.customFrameRateInput)!!
+        assertEquals(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL, typeInput.inputType)
+        assertEquals(1, typeInput.maxLines)
+        assertTrue(typeInput.keyListener is DigitsKeyListener)
+        typeInput.editableText!!.replace(0, typeInput.editableText!!.length, "29,97")
+        assertEquals("29,97", typeInput.text.toString())
+        typeDialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+        assertTrue(!typeDialog.isShowing)
+        assertEquals(FrameRate.of(30_000, 1_001), CameraSettingsPreferences(context).load().activeVideoFormat.frameRate)
+        assertEquals(activity.getString(R.string.custom_frame_rate_selected, "29.97"), frameRate.text.toString())
+
+        // Pasted comma input
+        val clipboard = activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("fps", "23,976"))
+        frameRate.onItemClickListener?.onItemClick(null, null, 3, 3)
+        val pasteDialog = ShadowDialog.getLatestDialog() as AlertDialog
+        val pasteInput = pasteDialog.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.customFrameRateInput)!!
+        pasteInput.selectAll()
+        assertTrue(pasteInput.onTextContextMenuItem(android.R.id.paste))
+        assertEquals("23,976", pasteInput.text.toString())
+        pasteDialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+        assertTrue(!pasteDialog.isShowing)
+        assertEquals(FrameRate.of(24_000, 1_001), CameraSettingsPreferences(context).load().activeVideoFormat.frameRate)
+        assertEquals(activity.getString(R.string.custom_frame_rate_selected, "23.976"), frameRate.text.toString())
+
+        // Malformed comma input keeps dialog open with range error
+        frameRate.onItemClickListener?.onItemClick(null, null, 3, 3)
+        val invalidDialog = ShadowDialog.getLatestDialog() as AlertDialog
+        val invalidInput = invalidDialog.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.customFrameRateInput)!!
+        invalidInput.editableText!!.replace(0, invalidInput.editableText!!.length, "29,97,1")
+        invalidDialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+        assertTrue(invalidDialog.isShowing)
+        val layout = invalidInput.parent.parent as com.google.android.material.textfield.TextInputLayout
+        assertEquals(
+            activity.getString(R.string.custom_frame_rate_range, 15, 240),
+            layout.error.toString(),
+        )
+        invalidDialog.dismiss()
     }
 
     @Test
