@@ -194,6 +194,7 @@ export const ptBR: Strings = {
   errorNoUsableLocations: 'Nenhum histórico de localização salvo foi encontrado neste arquivo. Verifique se a Linha do tempo está ativada no Google Maps e tente exportar novamente após alguns dias de registros.',
   errorFileUnreadable: 'Não foi possível ler o arquivo selecionado.',
   errorSampleUnavailable: 'Não foi possível carregar o exemplo fictício.',
+  errorMapTilesFailed: 'Não foi possível carregar as imagens do mapa. Verifique sua conexão e tente novamente.',
   errorPreviewFailed: 'A visualização falhou.',
   errorExportFailed: 'A criação do vídeo falhou.',
   errorShareUnavailable: 'Não foi possível compartilhar o vídeo. Selecione Baixar MP4 para salvá-lo.',

@@ -458,6 +458,7 @@ describe('catalog completeness', () => {
       expect(CATALOGS[locale].errorEmptyFile, locale).toContain('location-history.json');
       expect(CATALOGS[locale].errorTruncatedJson, locale).toContain('Timeline.json');
       expect(CATALOGS[locale].errorTruncatedJson, locale).toContain('location-history.json');
+      expect(CATALOGS[locale].errorMapTilesFailed.length, locale).toBeGreaterThan(15);
       expect(CATALOGS[locale].errorNoUsableLocations.length, locale).toBeGreaterThan(40);
     }
   });

@@ -173,6 +173,7 @@ export const vi: Strings = {
     "Không tìm thấy lịch sử vị trí nào được lưu trong tệp này. Hãy kiểm tra xem Dòng thời gian đã bật trong Google Maps chưa, rồi xuất và thử lại sau vài ngày có dữ liệu.",
   errorFileUnreadable: "Không thể đọc tệp đã chọn.",
   errorSampleUnavailable: "Không thể tải mẫu hư cấu.",
+  errorMapTilesFailed: "Không thể tải hình ảnh bản đồ. Hãy kiểm tra kết nối và thử lại.",
   errorPreviewFailed: "Xem trước thất bại.",
   errorExportFailed: "Tạo video thất bại.",
   errorShareUnavailable:

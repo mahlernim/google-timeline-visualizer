@@ -179,6 +179,7 @@ export const ko: Strings = {
   errorNoUsableLocations: '이 파일에 저장된 위치 기록이 없습니다. Google 지도에서 타임라인 기록이 켜져 있는지 확인한 뒤, 며칠간 기록이 쌓이면 다시 내보내 시도해 주세요.',
   errorFileUnreadable: '선택한 파일을 읽을 수 없습니다.',
   errorSampleUnavailable: '가상 샘플을 불러오지 못했습니다.',
+  errorMapTilesFailed: '지도 이미지를 불러오지 못했습니다. 연결 상태를 확인한 뒤 다시 시도해 주세요.',
   errorPreviewFailed: '미리보기에 실패했습니다.',
   errorExportFailed: '동영상 만들기에 실패했습니다.',
   errorShareUnavailable: '동영상을 공유할 수 없습니다. MP4 다운로드를 선택해 저장하세요.',

@@ -13,7 +13,7 @@ import {
   trackEvent,
 } from './analytics';
 import type { AnalyticsEmit, AnalyticsEventName, DeviceContext, ExportFormatMeta } from './analytics';
-import { AppError, VectorMapError } from './errors';
+import { AppError, EncoderError, fallbackErrorTextKey, TileLoadError, VectorMapError } from './errors';
 import { ImportError } from './import-types';
 
 const MIB = 1024 * 1024;
@@ -114,6 +114,10 @@ describe('web funnel analytics', () => {
     expect(classifyExportError(new VectorMapError())).toBe('vectorFailed');
     expect(classifyExportError(new AppError('errorNoEncoder', 'no encoder'))).toBe('errorNoEncoder');
     expect(classifyExportError(new AppError('errorEncoderOutput', 'invalid mp4'))).toBe('errorEncoderOutput');
+    expect(classifyExportError(new EncoderError('encoding failed'))).toBe('errorEncoderFailed');
+    expect(classifyExportError(new TileLoadError('errorTileFetch'))).toBe('errorTileFetch');
+    expect(classifyExportError(new TileLoadError('errorTileDecode'))).toBe('errorTileDecode');
+    expect(classifyExportError(new TileLoadError('errorTileBudget'))).toBe('errorTileBudget');
     expect(classifyExportError(new AppError('errorStorageFull', 'quota exceeded'))).toBe('errorStorageFull');
     expect(classifyExportError(new AppError('errorCanvasUnavailable', 'no context'))).toBe('errorCanvasUnavailable');
     expect(classifyExportError(new AppError('errorAspectRatio', 'aspect mismatch'))).toBe('errorAspectRatio');
@@ -123,11 +127,21 @@ describe('web funnel analytics', () => {
     expect(classifyExportError(new Error('unexpected encoder stack trace'))).toBe('unknown');
 
     expect(classifyPreviewError(new VectorMapError())).toBe('vectorFailed');
+    expect(classifyPreviewError(new TileLoadError('errorTileFetch'))).toBe('errorTileFetch');
+    expect(classifyPreviewError(new TileLoadError('errorTileDecode'))).toBe('errorTileDecode');
+    expect(classifyPreviewError(new TileLoadError('errorTileBudget'))).toBe('errorTileBudget');
     expect(classifyPreviewError(new AppError('errorCanvasUnavailable', 'no context'))).toBe('errorCanvasUnavailable');
     expect(classifyPreviewError(new AppError('errorAspectRatio', 'aspect mismatch'))).toBe('errorAspectRatio');
     expect(classifyPreviewError(new AppError('errorPreviewFailed', 'boom'))).toBe('errorPreviewFailed');
     expect(classifyPreviewError(new AppError('errorTooFewPoints', 'too few'))).toBe('errorTooFewPoints');
     expect(classifyPreviewError(new Error('raw error text'))).toBe('unknown');
+
+    expect(fallbackErrorTextKey(new TileLoadError('errorTileFetch'), 'errorPreviewFailed')).toBe('errorMapTilesFailed');
+    expect(fallbackErrorTextKey(new TileLoadError('errorTileDecode'), 'errorExportFailed')).toBe('errorMapTilesFailed');
+    expect(fallbackErrorTextKey(new TileLoadError('errorTileBudget'), 'errorExportFailed')).toBe('errorMapTilesFailed');
+    expect(fallbackErrorTextKey(new EncoderError('boom'), 'errorPreviewFailed')).toBe('errorExportFailed');
+    expect(fallbackErrorTextKey(new Error('boom'), 'errorExportFailed')).toBe('errorExportFailed');
+    expect(fallbackErrorTextKey(new Error('boom'), 'errorPreviewFailed')).toBe('errorPreviewFailed');
   });
 
   it('preserves step and device context on timeline_import_error and strips forbidden fields', () => {

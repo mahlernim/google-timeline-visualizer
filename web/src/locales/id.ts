@@ -138,6 +138,7 @@ export const id: Strings = {
   errorNoUsableLocations: 'Tidak ada riwayat lokasi tersimpan di file ini. Pastikan Linimasa aktif di Google Maps, lalu ekspor dan coba lagi setelah beberapa hari perjalanan tercatat.',
   errorFileUnreadable: 'File yang dipilih tidak dapat dibaca.',
   errorSampleUnavailable: 'Contoh fiktif tidak dapat dimuat.',
+  errorMapTilesFailed: 'Gambar peta tidak dapat dimuat. Periksa koneksi Anda dan coba lagi.',
   errorPreviewFailed: 'Pratinjau gagal.',
   errorExportFailed: 'Pembuatan video gagal.',
   errorShareUnavailable: 'Tidak dapat membagikan video. Pilih Unduh MP4 untuk menyimpannya.',

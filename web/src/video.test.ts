@@ -24,7 +24,7 @@ import {
 } from './video';
 import type { ResolvedVideoFormat, VideoFormat, VideoFrameRate } from './video';
 import type { Mp4OutputSink } from './mp4-sink';
-import { AppError } from './errors';
+import { AppError, EncoderError, TileLoadError } from './errors';
 import type { PreparedJourney } from './types';
 
 // The encoder is the resource under test, so mediabunny is replaced by a recorder that
@@ -364,8 +364,13 @@ describe('createJourneyMp4', () => {
   });
 
   it('releases a partially started encoder on startup failure', async () => {
-    encoder.start.mockRejectedValueOnce(new Error('Allocation failed'));
-    await expect(createJourneyMp4(canvas, journey, options)).rejects.toThrow('Allocation failed');
+    const failure = new Error('Allocation failed');
+    encoder.start.mockRejectedValueOnce(failure);
+    await expect(createJourneyMp4(canvas, journey, options)).rejects.toMatchObject({
+      name: 'EncoderError',
+      code: 'errorEncoderFailed',
+      cause: failure,
+    });
     expect(encoder.cancel).toHaveBeenCalledTimes(1);
   });
 
@@ -376,7 +381,9 @@ describe('createJourneyMp4', () => {
     const failure = new Error('Encoding error');
     encoder.add.mockRejectedValueOnce(failure);
 
-    await expect(createJourneyMp4(canvas, journey, options)).rejects.toBe(failure);
+    const err = await createJourneyMp4(canvas, journey, options).catch((error) => error);
+    expect(err).toBeInstanceOf(EncoderError);
+    expect(err).toMatchObject({ code: 'errorEncoderFailed', cause: failure });
     expect(encoder.cancel).toHaveBeenCalledTimes(1);
     expect(encoder.finalize).not.toHaveBeenCalled();
   });
@@ -385,7 +392,9 @@ describe('createJourneyMp4', () => {
     const failure = new Error('Muxing error');
     encoder.finalize.mockRejectedValueOnce(failure);
 
-    await expect(createJourneyMp4(canvas, journey, options)).rejects.toBe(failure);
+    const err = await createJourneyMp4(canvas, journey, options).catch((error) => error);
+    expect(err).toBeInstanceOf(EncoderError);
+    expect(err).toMatchObject({ code: 'errorEncoderFailed', cause: failure });
     expect(encoder.cancel).toHaveBeenCalledTimes(1);
   });
 
@@ -412,7 +421,37 @@ describe('createJourneyMp4', () => {
     encoder.add.mockRejectedValueOnce(failure);
     encoder.cancel.mockRejectedValueOnce(new Error('Output has already been canceled.'));
 
-    await expect(createJourneyMp4(canvas, journey, options)).rejects.toBe(failure);
+    await expect(createJourneyMp4(canvas, journey, options)).rejects.toMatchObject({
+      name: 'EncoderError',
+      code: 'errorEncoderFailed',
+      cause: failure,
+    });
+  });
+
+  it('preserves AbortError when cancelled while source.add() or output.finalize() is pending', async () => {
+    const addController = new AbortController();
+    encoder.add.mockImplementationOnce(async () => {
+      addController.abort();
+      throw new Error('Output has been canceled.');
+    });
+    await expect(createJourneyMp4(canvas, journey, { ...options, signal: addController.signal }))
+      .rejects.toMatchObject({ name: 'AbortError' });
+
+    const finalizeController = new AbortController();
+    encoder.finalize.mockImplementationOnce(async () => {
+      finalizeController.abort();
+      throw new Error('Output has been canceled.');
+    });
+    await expect(createJourneyMp4(canvas, journey, { ...options, signal: finalizeController.signal }))
+      .rejects.toMatchObject({ name: 'AbortError' });
+  });
+
+  it('keeps TileLoadError raised inside the frame loop distinct from encoder errors', async () => {
+    const tileError = new TileLoadError('errorTileFetch');
+    vi.mocked(drawJourneyFrame).mockRejectedValueOnce(tileError);
+    await expect(createJourneyMp4(canvas, journey, options)).rejects.toBe(tileError);
+    expect(encoder.cancel).toHaveBeenCalledTimes(1);
+    expect(encoder.finalize).not.toHaveBeenCalled();
   });
 
   it('finalizes without cancelling when every frame encodes and uses 2 MiB chunked StreamTarget', async () => {

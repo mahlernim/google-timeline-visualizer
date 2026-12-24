@@ -2,7 +2,7 @@ import { StreamTarget, CanvasSource, Mp4OutputFormat, Output, Quality } from 'me
 import { createMp4OutputSink } from './mp4-sink';
 import type { Mp4ExportResult } from './mp4-sink';
 import { frameAtElapsedSeconds, OUTRO_SECONDS } from './animation';
-import { AppError } from './errors';
+import { AppError, EncoderError, TileLoadError, VectorMapError } from './errors';
 import { drawJourneyFrame } from './renderer';
 import type { PreparedJourney } from './types';
 
@@ -107,7 +107,25 @@ export async function createJourneyMp4(
     output.addVideoTrack(source, { frameRate: fps, maximumPacketCount: frameCount });
     output.setMetadataTags({ title: options.overlay.title });
 
-    await output.start();
+    const runEncoderStep = async <T>(step: () => Promise<T>): Promise<T> => {
+      try {
+        return await step();
+      } catch (error) {
+        if (options.signal?.aborted) {
+          throw new DOMException('Video creation was cancelled.', 'AbortError');
+        }
+        if (error instanceof AppError
+          || error instanceof VectorMapError
+          || error instanceof TileLoadError
+          || error instanceof EncoderError
+          || (error instanceof Error && (error.message === 'outputTooLarge' || error.name === 'AbortError'))) {
+          throw error;
+        }
+        throw new EncoderError('Video encoding failed.', { cause: error });
+      }
+    };
+
+    await runEncoderStep(() => output!.start());
     for (let frame = 0; frame < frameCount; frame += 1) {
       if (options.signal?.aborted) {
         throw new DOMException('Video creation was cancelled.', 'AbortError');
@@ -122,11 +140,11 @@ export async function createJourneyMp4(
           options.durationSeconds,
         );
       await drawJourneyFrame(canvas, journey, animationFrame, options.overlay, options.signal);
-      await source.add(frame * frameDuration, frameDuration, { keyFrame: frame % fps === 0 });
+      await runEncoderStep(() => source.add(frame * frameDuration, frameDuration, { keyFrame: frame % fps === 0 }));
       options.onProgress?.((frame + 1) / frameCount);
     }
 
-    await output.finalize();
+    await runEncoderStep(() => output!.finalize());
     try {
       finalizedResult = await sink.finalize(options.signal);
     } catch (error) {

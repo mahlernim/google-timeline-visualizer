@@ -148,6 +148,7 @@ export const ms: Strings = {
   errorNoUsableLocations: 'Tiada sejarah lokasi tersimpan ditemui dalam fail ini. Pastikan Garis Masa diaktifkan dalam Google Maps, kemudian eksport dan cuba lagi selepas beberapa hari perjalanan direkodkan.',
   errorFileUnreadable: 'Fail yang dipilih tidak dapat dibaca.',
   errorSampleUnavailable: 'Contoh rekaan tidak dapat dimuatkan.',
+  errorMapTilesFailed: 'Imej peta tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi.',
   errorPreviewFailed: 'Pratonton gagal.',
   errorExportFailed: 'Penciptaan video gagal.',
   errorShareUnavailable: 'Tidak dapat berkongsi video. Pilih Muat turun MP4 untuk menyimpannya.',

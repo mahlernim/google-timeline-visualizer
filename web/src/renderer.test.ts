@@ -1,21 +1,25 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   blendViewport,
   buildCameraTrack,
   cameraViewportAt,
   overviewViewport,
 } from './camera';
+import { TileLoadError } from './errors';
 import { cumulativeDistances, overviewRouteSegments, unwrapJourneyPoints } from './geo';
 import {
   ASPECT_EPSILON,
   cartoTileUrl,
   drawFrame,
   drawJourneyFrame,
+  parseRetryAfterMs,
+  prepareJourney,
   releaseJourney,
   MAP_ATTRIBUTION,
   MIN_PREVIEW_SHORT_EDGE,
   previewCanvasSize,
   requiredTiles,
+  TILE_MAX_RETRIES,
   trailWindowDistance,
 } from './renderer';
 import type { GeoPoint, PreparedJourney, RenderSize, TimelineFrame, Viewport } from './types';
@@ -525,5 +529,261 @@ describe('vector export integration', () => {
     const journey = { ...preparedAt(FORMATS[0]), vectorBackground: {draw:vi.fn(async () => { throw aborted; }),dispose:vi.fn()} };
     await expect(drawJourneyFrame(output.canvas,journey,{journeyProgress:.5,outroProgress:0},text)).rejects.toBe(aborted);
     expect(output.calls).toEqual([]);
+  });
+});
+
+describe('raster tile retry, Retry-After pacing, and classification', () => {
+  const text = { title: 'Journey', periodLabel: '2026', separator: ' · ', formatDistance: () => '123 km' };
+  const routePoints: GeoPoint[] = KOREAN_ROUTE.map(([latitude, longitude], index) => ({
+    instant: new Date(index * 60_000),
+    latitude,
+    longitude,
+  }));
+  const okResponse = () => new Response(new Uint8Array([1, 2, 3]), { status: 200 });
+  const fakeBitmap = () => ({ width: 256, height: 256, close: vi.fn() }) as unknown as ImageBitmap;
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('parses Retry-After seconds, HTTP dates, and invalid values', () => {
+    const now = Date.UTC(2026, 11, 24, 1, 0, 0);
+    expect(parseRetryAfterMs('2', now)).toBe(2000);
+    expect(parseRetryAfterMs(' 0 ', now)).toBe(0);
+    expect(parseRetryAfterMs(new Date(now + 4000).toUTCString(), now)).toBe(4000);
+    expect(parseRetryAfterMs(new Date(now - 5000).toUTCString(), now)).toBe(0);
+    expect(parseRetryAfterMs('not-a-date', now)).toBeNull();
+    expect(parseRetryAfterMs(null, now)).toBeNull();
+  });
+
+  it('retries transient network and HTTP 503 failures and succeeds', async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockImplementation(async () => okResponse());
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => fakeBitmap()));
+
+    const journey = await prepareJourney(routePoints, FORMATS[0], 'steady', 15, undefined, undefined, 'raster');
+    const output = recordingCanvas(480, 480);
+    const run = drawJourneyFrame(output.canvas, journey, { journeyProgress: 1, outroProgress: 1 }, text);
+    await vi.runAllTimersAsync();
+    await run;
+    expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(3);
+    releaseJourney(journey);
+  });
+
+  it('fails immediately on non-retryable HTTP 404 without retrying', async () => {
+    const fetchMock = vi.fn(async (_url: string) => new Response(null, { status: 404 }));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => fakeBitmap()));
+
+    const singleTile: GeoPoint[] = [
+      { instant: new Date(0), latitude: 37.5665, longitude: 126.9780 },
+      { instant: new Date(60_000), latitude: 37.5666, longitude: 126.9781 },
+    ];
+    const journey = await prepareJourney(singleTile, FORMATS[0], 'steady', 15, undefined, undefined, 'raster');
+    const output = recordingCanvas(480, 480);
+    const err = await drawJourneyFrame(output.canvas, journey, { journeyProgress: 0, outroProgress: 0 }, text)
+      .catch((error) => error);
+    expect(err).toBeInstanceOf(TileLoadError);
+    expect(err).toMatchObject({ code: 'errorTileFetch' });
+    // Two parallel loaders may each fetch a distinct tile once, never more than once per tile.
+    const uniqueUrls = new Set(fetchMock.mock.calls.map(([url]) => String(url)));
+    expect(fetchMock).toHaveBeenCalledTimes(uniqueUrls.size);
+    releaseJourney(journey);
+  });
+
+  it('classifies createImageBitmap failures as errorTileDecode without retrying', async () => {
+    const fetchMock = vi.fn(async (_url: string) => okResponse());
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => { throw new DOMException('Decode failed', 'InvalidStateError'); }));
+
+    const singleTile: GeoPoint[] = [
+      { instant: new Date(0), latitude: 37.5665, longitude: 126.9780 },
+      { instant: new Date(60_000), latitude: 37.5666, longitude: 126.9781 },
+    ];
+    const journey = await prepareJourney(singleTile, FORMATS[0], 'steady', 15, undefined, undefined, 'raster');
+    const output = recordingCanvas(480, 480);
+    await expect(drawJourneyFrame(output.canvas, journey, { journeyProgress: 0, outroProgress: 0 }, text))
+      .rejects.toMatchObject({ name: 'TileLoadError', code: 'errorTileDecode' });
+    const uniqueUrls = new Set(fetchMock.mock.calls.map(([url]) => String(url)));
+    expect(fetchMock).toHaveBeenCalledTimes(uniqueUrls.size);
+    releaseJourney(journey);
+  });
+
+  it('fails fast when Retry-After exceeds the retry budget', async () => {
+    const fetchMock = vi.fn(async () => new Response(null, { status: 429, headers: { 'Retry-After': '30' } }));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => fakeBitmap()));
+
+    const journey = await prepareJourney(routePoints, FORMATS[0], 'steady', 15, undefined, undefined, 'raster');
+    const output = recordingCanvas(480, 480);
+    await expect(drawJourneyFrame(output.canvas, journey, { journeyProgress: 1, outroProgress: 1 }, text))
+      .rejects.toMatchObject({ name: 'TileLoadError', code: 'errorTileFetch' });
+    expect(fetchMock.mock.calls.length).toBeLessThanOrEqual(2);
+    releaseJourney(journey);
+  });
+
+  it('shares Retry-After pauses across parallel loaders and aborts immediately during wait', async () => {
+    vi.useFakeTimers();
+    const deferred: Array<(response: Response) => void> = [];
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) => new Promise<Response>((resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
+      deferred.push(resolve);
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => fakeBitmap()));
+
+    const journey = await prepareJourney(routePoints, FORMATS[2], 'steady', 15, undefined, undefined, 'raster');
+    expect(requiredTiles(journey.overviewViewport).length).toBeGreaterThanOrEqual(3);
+    const output = recordingCanvas(1080, 1080);
+    const framePromise = drawJourneyFrame(output.canvas, journey, { journeyProgress: 1, outroProgress: 1 }, text);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    // Tile A responds 429 with Retry-After: 2 while tile B is still in flight; then B succeeds.
+    deferred[0](new Response(null, { status: 429, headers: { 'Retry-After': '2' } }));
+    deferred[1](okResponse());
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    // Neither A's retry nor a fresh request for tile C may start before 2000ms.
+    await vi.advanceTimersByTimeAsync(1999);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(4);
+    while (deferred.length > 0) {
+      const next = deferred.shift()!;
+      next(okResponse());
+      await vi.advanceTimersByTimeAsync(0);
+    }
+    await framePromise;
+    expect(TILE_MAX_RETRIES).toBe(2);
+    releaseJourney(journey);
+
+    // Abort during the shared Retry-After pause stops immediately with no extra requests.
+    vi.clearAllTimers();
+    const controller = new AbortController();
+    const abortFetch = vi.fn()
+      .mockResolvedValueOnce(new Response(null, { status: 429, headers: { 'Retry-After': '2' } }))
+      .mockImplementation(async () => okResponse());
+    vi.stubGlobal('fetch', abortFetch);
+    const abortJourney = await prepareJourney(routePoints, FORMATS[2], 'steady', 15, controller.signal, undefined, 'raster');
+    const abortPromise = drawJourneyFrame(output.canvas, abortJourney, { journeyProgress: 1, outroProgress: 1 }, text, controller.signal);
+    const rejection = expect(abortPromise).rejects.toMatchObject({ name: 'AbortError' });
+    await vi.advanceTimersByTimeAsync(0);
+    const countBeforeAbort = abortFetch.mock.calls.length;
+    controller.abort();
+    await rejection;
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(abortFetch).toHaveBeenCalledTimes(countBeforeAbort);
+    releaseJourney(abortJourney);
+  });
+
+  it('honors fixed backoff when Retry-After is 0', async () => {
+    vi.useFakeTimers();
+    const seen = new Set<string>();
+    const retried = new Set<string>();
+    const fetchMock = vi.fn(async (url: string) => {
+      if (!seen.has(url)) {
+        seen.add(url);
+        return new Response(null, { status: 503, headers: { 'Retry-After': '0' } });
+      }
+      retried.add(url);
+      return okResponse();
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => fakeBitmap()));
+
+    const singleTile: GeoPoint[] = [
+      { instant: new Date(0), latitude: 37.5665, longitude: 126.9780 },
+      { instant: new Date(60_000), latitude: 37.5666, longitude: 126.9781 },
+    ];
+    const journey = await prepareJourney(singleTile, FORMATS[0], 'steady', 15, undefined, undefined, 'raster');
+    const output = recordingCanvas(480, 480);
+    const framePromise = drawJourneyFrame(output.canvas, journey, { journeyProgress: 0, outroProgress: 0 }, text);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(retried.size).toBe(0);
+
+    await vi.advanceTimersByTimeAsync(299);
+    expect(retried.size).toBe(0);
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(retried.size).toBeGreaterThan(0);
+
+    await vi.runAllTimersAsync();
+    await framePromise;
+    expect(retried.size).toBe(seen.size);
+    releaseJourney(journey);
+  });
+
+  it('stops the sibling loader on terminal over-budget Retry-After before caller cleanup', async () => {
+    vi.useFakeTimers();
+    const deferred: Array<(response: Response) => void> = [];
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) => new Promise<Response>((resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
+      deferred.push(resolve);
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => fakeBitmap()));
+
+    const journey = await prepareJourney(routePoints, FORMATS[2], 'steady', 15, undefined, undefined, 'raster');
+    expect(requiredTiles(journey.overviewViewport).length).toBeGreaterThanOrEqual(4);
+    const output = recordingCanvas(1080, 1080);
+    const framePromise = drawJourneyFrame(output.canvas, journey, { journeyProgress: 1, outroProgress: 1 }, text);
+    const rejection = expect(framePromise).rejects.toMatchObject({ name: 'TileLoadError', code: 'errorTileFetch' });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    // Tile A hits terminal 429 Retry-After: 30 while tile B is still in flight.
+    deferred[0](new Response(null, { status: 429, headers: { 'Retry-After': '30' } }));
+    await rejection;
+
+    // Resolving B before releaseJourney() must not start requests for tiles C or D.
+    deferred[1](okResponse());
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    releaseJourney(journey);
+  });
+
+  it('stops the sibling loader when a tile exhausts retries before caller cleanup', async () => {
+    vi.useFakeTimers();
+    let tileAUrl: string | undefined;
+    let resolveB!: (response: Response) => void;
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+      if (!tileAUrl) {
+        tileAUrl = url;
+      }
+      if (url === tileAUrl) {
+        return Promise.resolve(new Response(null, { status: 503 }));
+      }
+      return new Promise<Response>((resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
+        resolveB = resolve;
+      });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => fakeBitmap()));
+
+    const journey = await prepareJourney(routePoints, FORMATS[2], 'steady', 15, undefined, undefined, 'raster');
+    expect(requiredTiles(journey.overviewViewport).length).toBeGreaterThanOrEqual(4);
+    const output = recordingCanvas(1080, 1080);
+    const framePromise = drawJourneyFrame(output.canvas, journey, { journeyProgress: 1, outroProgress: 1 }, text);
+    const rejection = expect(framePromise).rejects.toMatchObject({ name: 'TileLoadError', code: 'errorTileFetch' });
+    await vi.advanceTimersByTimeAsync(2000);
+    await rejection;
+
+    const expectedCalls = TILE_MAX_RETRIES + 2; // 3 attempts for A + 1 in-flight request for B
+    expect(fetchMock).toHaveBeenCalledTimes(expectedCalls);
+
+    // Resolving B before releaseJourney() must not start requests for tiles C or D.
+    resolveB(okResponse());
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(fetchMock).toHaveBeenCalledTimes(expectedCalls);
+    releaseJourney(journey);
   });
 });

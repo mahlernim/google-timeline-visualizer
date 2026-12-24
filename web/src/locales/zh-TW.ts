@@ -174,6 +174,7 @@ export const zhTW: Strings = {
   errorNoUsableLocations: '此檔案中找不到已儲存的位置紀錄。請確認 Google 地圖中的時間軸已開啟，記錄幾天行程後再重新匯出並重試。',
   errorFileUnreadable: '無法讀取所選的檔案。',
   errorSampleUnavailable: '無法載入虛構範例。',
+  errorMapTilesFailed: '無法載入地圖影像。請檢查網路連線後重試。',
   errorPreviewFailed: '預覽失敗。',
   errorExportFailed: '建立影片失敗。',
   errorShareUnavailable: '無法分享影片。請選擇「下載 MP4」來儲存。',

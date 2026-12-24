@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { TileLoadError } from './errors';
 import { TileCache } from './tile-cache';
 
 describe('decoded tile cache', () => {
@@ -41,5 +42,17 @@ describe('decoded tile cache', () => {
     release({ width: 256, height: 256, close });
     await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
     expect(close).toHaveBeenCalledOnce();
+  });
+  it('closes oversized tiles and throws a typed TileLoadError budget failure', async () => {
+    const close = vi.fn();
+    const cache = new TileCache(async () => ({ width: 512, height: 512, close }), 256 * 256 * 4);
+    await expect(cache.get('huge')).rejects.toMatchObject({
+      name: 'TileLoadError',
+      code: 'errorTileBudget',
+    });
+    expect(close).toHaveBeenCalledOnce();
+    expect(cache.residentBytes).toBe(0);
+    await expect(cache.get('huge')).rejects.toBeInstanceOf(TileLoadError);
+    cache.dispose();
   });
 });
