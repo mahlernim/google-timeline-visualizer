@@ -159,6 +159,28 @@ def test_canonical_terminology_and_compact_buttons():
                 assert element.attrib.get("{http://schemas.android.com/apk/res/android}maxLines") == "1"
 
 
+def test_video_card_more_action_is_icon_with_accessible_label():
+    android = "{http://schemas.android.com/apk/res/android}"
+    app = "{http://schemas.android.com/apk/res-auto}"
+    root = ET.parse(ROOT / "app/src/main/res/layout/item_video.xml").getroot()
+    more_buttons = [
+        element for element in root.iter()
+        if element.attrib.get(android + "id") == "@+id/videoMoreButton"
+    ]
+    assert len(more_buttons) == 1
+    more = more_buttons[0]
+
+    assert android + "text" not in more.attrib
+    assert more.attrib.get(android + "contentDescription") == "@string/more"
+    assert more.attrib.get(app + "icon") == "@android:drawable/ic_menu_more"
+    assert android + "ellipsize" not in more.attrib
+
+    # Watch and Share keep their visible labels and remain in the action row.
+    for button_id, text in (("@+id/videoWatchButton", "@string/watch"), ("@+id/videoShareButton", "@string/share")):
+        button = next(element for element in root.iter() if element.attrib.get(android + "id") == button_id)
+        assert button.attrib.get(android + "text") == text
+
+
 def test_screenshot_alt_text_covers_every_localized_image():
     alt_text = (PLAY_STORE / "assets/alt-text.md").read_text(encoding="utf-8")
     for stem in ("01 Videos", "02 Timeline file", "03 Video style", "04 Video saved", "05 Settings"):
