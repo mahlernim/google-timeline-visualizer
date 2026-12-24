@@ -91,4 +91,26 @@ class VideoExportStateStoreTest {
 
         assertEquals(VideoExportFailureKind.UNKNOWN, store.load().failureKind)
     }
+
+    @Test
+    fun adaptedBitrateMetadataSurvivesCoordinatorRecreationAndClearsWhenNull() {
+        val expected = VideoExportSnapshot(
+            status = VideoExportStatus.COMPLETE,
+            progress = ExportProgress(1f, ExportPhase.COMPLETE, 1, 1, 12_000_000, 40_000_000),
+            outputUri = "content://documents/timeline.mp4",
+            effectiveBitrate = 12_000_000,
+            requestedBitrate = 40_000_000,
+        )
+        store.save(expected)
+
+        VideoExportCoordinator.resetForTest()
+        VideoExportCoordinator.restore(context)
+        assertEquals(12_000_000, VideoExportCoordinator.state.value.effectiveBitrate)
+        assertEquals(40_000_000, VideoExportCoordinator.state.value.requestedBitrate)
+
+        store.save(VideoExportSnapshot(status = VideoExportStatus.COMPLETE))
+        val cleared = store.load()
+        assertEquals(null, cleared.effectiveBitrate)
+        assertEquals(null, cleared.requestedBitrate)
+    }
 }

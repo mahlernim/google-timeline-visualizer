@@ -96,9 +96,10 @@ import dev.mahlernim.timelinevisualizer.export.VideoExportFailureKind
 import dev.mahlernim.timelinevisualizer.export.VideoExportSnapshot
 import dev.mahlernim.timelinevisualizer.export.VideoExportStatus
 import dev.mahlernim.timelinevisualizer.export.VideoExportViewModel
-import dev.mahlernim.timelinevisualizer.export.EncoderSupport
+import dev.mahlernim.timelinevisualizer.export.EncoderProfile
 import dev.mahlernim.timelinevisualizer.export.VideoEncoderSupport
-import dev.mahlernim.timelinevisualizer.export.describe
+import dev.mahlernim.timelinevisualizer.export.describeExportBitrateAdjustment
+import dev.mahlernim.timelinevisualizer.export.resolveVideoFormatStatus
 import dev.mahlernim.timelinevisualizer.journal.JournalDatabase
 import dev.mahlernim.timelinevisualizer.journal.JournalEntity
 import dev.mahlernim.timelinevisualizer.journal.JournalImportResult
@@ -278,7 +279,10 @@ class MainActivity : AppCompatActivity() {
     private val videoLibraryViewModel by viewModels<VideoLibraryViewModel> {
         viewModelFactory { initializer { VideoLibraryViewModel(VideoStore(applicationContext)) } }
     }
+    internal var videoEncoderProfilesOverride: List<EncoderProfile>? = null
     private val videoEncoderProfiles by lazy { VideoEncoderSupport.deviceProfiles() }
+    private fun activeVideoEncoderProfiles(): List<EncoderProfile> =
+        videoEncoderProfilesOverride ?: videoEncoderProfiles
     private var cameraSettings = CameraSettings.DEFAULT
     private var distanceUnitPreference = DistanceUnitPreference.KILOMETERS
     private var videoFormatSupported = true
@@ -3990,10 +3994,10 @@ class MainActivity : AppCompatActivity() {
             },
             false,
         )
-        val warning = videoFormatWarning(settings.activeVideoFormat)
-        videoFormatSupported = warning == null
-        settingsScreen.videoFormatWarningText.text = warning
-        settingsScreen.videoFormatWarningText.visibility = if (warning == null) View.GONE else View.VISIBLE
+        val status = resolveVideoFormatStatus(this, settings.activeVideoFormat, activeVideoEncoderProfiles())
+        videoFormatSupported = status.supported
+        settingsScreen.videoFormatWarningText.text = status.message
+        settingsScreen.videoFormatWarningText.visibility = if (status.message == null) View.GONE else View.VISIBLE
         updateCameraPreparationUi()
         showProgress(editor.timelineSeek.progress / 1000f)
     }
@@ -4005,14 +4009,6 @@ class MainActivity : AppCompatActivity() {
             getString(R.string.custom_resolution_selected, format.width, format.height)
         } else {
             getString(R.string.preset_resolution_selected, selection.shortEdge, format.width, format.height)
-        }
-    }
-
-    private fun videoFormatWarning(format: VideoFormat): String? {
-        if (videoEncoderProfiles.isEmpty()) return null
-        return when (val support = VideoEncoderSupport.select(format, videoEncoderProfiles)) {
-            is EncoderSupport.Supported -> null
-            is EncoderSupport.Unsupported -> support.reason.describe(this, format)
         }
     }
 
@@ -4411,8 +4407,17 @@ class MainActivity : AppCompatActivity() {
                     editor.saveOverviewButton.isEnabled = hasOverview
                     editor.shareOverviewButton.isEnabled = hasOverview
                 }
-                editor.statusText.text = getString(R.string.video_saved)
-                showCompletedExportTray()
+                val bitrateNotice = describeExportBitrateAdjustment(
+                    this,
+                    snapshot.effectiveBitrate,
+                    snapshot.requestedBitrate,
+                )
+                editor.statusText.text = if (bitrateNotice != null) {
+                    "${getString(R.string.video_saved)} · $bitrateNotice"
+                } else {
+                    getString(R.string.video_saved)
+                }
+                showCompletedExportTray(snapshot)
                 if (lastRenderedExportStatus != VideoExportStatus.COMPLETE) renderVideos()
             }
             VideoExportStatus.CANCELLED -> {
@@ -4445,7 +4450,7 @@ class MainActivity : AppCompatActivity() {
         applySystemBarInsets()
     }
 
-    private fun showCompletedExportTray() {
+    private fun showCompletedExportTray(snapshot: VideoExportSnapshot) {
         if (currentScreen == Screen.ONBOARDING) {
             binding.exportStatusTray.visibility = View.GONE
             applySystemBarInsets()
@@ -4458,10 +4463,20 @@ class MainActivity : AppCompatActivity() {
         binding.exportTrayWatchButton.visibility = if (lastVideoUri != null) View.VISIBLE else View.GONE
         binding.exportTrayShareButton.visibility = if (lastVideoUri != null) View.VISIBLE else View.GONE
         binding.exportTrayDismissButton.visibility = View.VISIBLE
-        binding.exportTrayStatusText.setText(R.string.video_ready)
+        val bitrateNotice = describeExportBitrateAdjustment(
+            this,
+            snapshot.effectiveBitrate,
+            snapshot.requestedBitrate,
+        )
+        val readyText = if (bitrateNotice != null) {
+            "${getString(R.string.video_ready)} · $bitrateNotice"
+        } else {
+            getString(R.string.video_ready)
+        }
+        binding.exportTrayStatusText.text = readyText
         applySystemBarInsets()
         if (lastRenderedExportStatus != VideoExportStatus.COMPLETE) {
-            announceExportStatus(getString(R.string.video_ready))
+            announceExportStatus(readyText)
         }
         lastAnnouncedExportPhase = null
     }
@@ -4519,9 +4534,15 @@ class MainActivity : AppCompatActivity() {
             progress,
             SystemClock.elapsedRealtime(),
         )
-        val status = if (remaining != null) {
+        val etaStatus = if (remaining != null) {
             getString(R.string.progress_with_eta, base, formatRemainingTime(remaining))
         } else base
+        val bitrateNotice = describeExportBitrateAdjustment(
+            this,
+            progress.effectiveBitrate,
+            progress.requestedBitrate,
+        )
+        val status = if (bitrateNotice != null) "$etaStatus · $bitrateNotice" else etaStatus
         editor.statusText.text = status
         binding.exportTrayStatusText.text = status
         if (lastAnnouncedExportPhase != progress.phase) {

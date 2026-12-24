@@ -127,6 +127,8 @@ class VideoExportService : Service() {
             ),
         )
         try {
+            var effectiveBitrate: Int? = null
+            var requestedBitrate: Int? = null
             val overview = Mp4Exporter(contentResolver, TileRepository(applicationContext), applicationContext).export(
                 uri,
                 request.journey,
@@ -136,12 +138,18 @@ class VideoExportService : Service() {
                 request.cameraSettings,
                 useVectorBasemap = request.useVectorBasemap,
             ) { progress ->
+                if (progress.effectiveBitrate != null) {
+                    effectiveBitrate = progress.effectiveBitrate
+                    requestedBitrate = progress.requestedBitrate
+                }
                 val snapshot = VideoExportSnapshot(
                     status = VideoExportStatus.RUNNING,
                     progress = progress,
                     startedAtMillis = startedAtMillis,
                     outputUri = request.outputUri,
                     title = request.title,
+                    effectiveBitrate = effectiveBitrate,
+                    requestedBitrate = requestedBitrate,
                 )
                 val now = SystemClock.elapsedRealtime()
                 val shouldNotify = now - lastNotificationAt >= NOTIFICATION_UPDATE_INTERVAL_MS ||
@@ -169,10 +177,12 @@ class VideoExportService : Service() {
             requestStore.clear()
             val completed = VideoExportSnapshot(
                 status = VideoExportStatus.COMPLETE,
-                progress = ExportProgress(1f, ExportPhase.COMPLETE, 1, 1),
+                progress = ExportProgress(1f, ExportPhase.COMPLETE, 1, 1, effectiveBitrate, requestedBitrate),
                 startedAtMillis = startedAtMillis,
                 outputUri = request.outputUri,
                 title = request.title,
+                effectiveBitrate = effectiveBitrate,
+                requestedBitrate = requestedBitrate,
             )
             publish(completed)
             finishForeground()

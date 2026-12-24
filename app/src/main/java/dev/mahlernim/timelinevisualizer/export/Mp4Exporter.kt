@@ -40,7 +40,12 @@ data class ExportProgress(
     val phase: ExportPhase,
     val completed: Int,
     val total: Int,
+    val effectiveBitrate: Int? = null,
+    val requestedBitrate: Int? = null,
 )
+
+internal fun ExportProgress.withEncoder(encoder: EncoderSupport.Supported): ExportProgress =
+    copy(effectiveBitrate = encoder.bitrate, requestedBitrate = encoder.requestedBitrate)
 
 internal class InsufficientJourneyDataException :
     IllegalArgumentException("At least two location points are needed")
@@ -174,6 +179,14 @@ class Mp4Exporter(
         var vector: dev.mahlernim.timelinevisualizer.render.VectorBasemapRenderer? = null
         var exportFailure: Throwable? = null
         try {
+            onProgress(
+                ExportProgress(
+                    PREPARING_PROGRESS_WEIGHT,
+                    ExportPhase.CREATING_VIDEO,
+                    0,
+                    journeyFrameCount,
+                ).withEncoder(encoder),
+            )
             if (useVectorBasemap) vector = dev.mahlernim.timelinevisualizer.render.VectorBasemapRenderer.create(requireNotNull(context),width,height)
             for (frame in 0 until frameCount) {
                 coroutineContext.ensureActive()
@@ -228,7 +241,7 @@ class Mp4Exporter(
                             phase,
                             phaseCompleted,
                             phaseTotal,
-                        ),
+                        ).withEncoder(encoder),
                     )
                 }
             }
@@ -260,7 +273,7 @@ class Mp4Exporter(
                 tiles = preparedTile,
             )
             vector?.drawLogo(overviewCanvas)
-            onProgress(ExportProgress(1f, ExportPhase.COMPLETE, 1, 1))
+            onProgress(ExportProgress(1f, ExportPhase.COMPLETE, 1, 1).withEncoder(encoder))
             overview
         } catch (error: Throwable) {
             exportFailure = error
@@ -296,16 +309,7 @@ class Mp4Exporter(
         val configured = VideoEncoderSupport.firstUsable(candidates) { candidate ->
             val codec = MediaCodec.createByCodecName(candidate.name)
             try {
-                val format = MediaFormat.createVideoFormat(
-                    MediaFormat.MIMETYPE_VIDEO_AVC,
-                    videoFormat.width,
-                    videoFormat.height,
-                ).apply {
-                    setInteger(MediaFormat.KEY_COLOR_FORMAT, candidate.colorFormat)
-                    setInteger(MediaFormat.KEY_BIT_RATE, videoFormat.bitrate)
-                    setFloat(MediaFormat.KEY_FRAME_RATE, videoFormat.frameRate.value.toFloat())
-                    setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
-                }
+                val format = VideoEncoderSupport.createMediaFormat(videoFormat, candidate)
                 codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
                 codec.start()
                 codec

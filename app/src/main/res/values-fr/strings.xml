@@ -331,6 +331,8 @@
     <string name="view_in_library">Voir dans la bibliothèque</string>
     <plurals name="recent_day_recap"><item quantity="one">Récapitulatif du dernier %d jour</item><item quantity="other">Récapitulatif des %d derniers jours</item></plurals>
     <string name="format_not_supported_with_rate">Cet appareil ne peut pas créer une vidéo de %1$d × %2$d à %3$s ips. Choisissez une résolution ou une fréquence d’images inférieure.</string>
+    <string name="format_bitrate_adapted">Cet appareil limite le débit vidéo à %1$s Mbit/s pour %2$d × %3$d à %4$s ips. L’exportation conserve la résolution et la fréquence d’images choisies avec un débit inférieur.</string>
+    <string name="export_bitrate_adjusted">Débit ajusté à %1$s Mbit/s pour cet appareil.</string>
     <string name="resolution_1440">1440p</string><string name="resolution_2160">2160p</string>
     <string name="frame_rate">Fréquence d’images</string><string name="frame_rate_value">%1$s ips</string><string name="custom_action">Personnalisé…</string>
     <string name="preset_resolution_selected">%1$dp · %2$d × %3$d</string><string name="custom_resolution_selected">Personnalisé · %1$d × %2$d</string><string name="custom_frame_rate_selected">Personnalisé · %1$s ips</string>

@@ -16,6 +16,8 @@ data class VideoExportSnapshot(
     val title: String? = null,
     val errorMessage: String? = null,
     val failureKind: VideoExportFailureKind? = null,
+    val effectiveBitrate: Int? = null,
+    val requestedBitrate: Int? = null,
 )
 
 class VideoExportStateStore(context: Context) {
@@ -28,12 +30,20 @@ class VideoExportStateStore(context: Context) {
         val phase = preferences.getString(KEY_PHASE, null)?.let { value ->
             runCatching { ExportPhase.valueOf(value) }.getOrNull()
         }
+        val effectiveBitrate = if (preferences.contains(KEY_EFFECTIVE_BITRATE)) {
+            preferences.getInt(KEY_EFFECTIVE_BITRATE, 0).takeIf { it > 0 }
+        } else null
+        val requestedBitrate = if (preferences.contains(KEY_REQUESTED_BITRATE)) {
+            preferences.getInt(KEY_REQUESTED_BITRATE, 0).takeIf { it > 0 }
+        } else null
         val progress = phase?.let {
             ExportProgress(
                 fraction = preferences.getFloat(KEY_FRACTION, 0f),
                 phase = it,
                 completed = preferences.getInt(KEY_COMPLETED, 0),
                 total = preferences.getInt(KEY_TOTAL, 0),
+                effectiveBitrate = effectiveBitrate,
+                requestedBitrate = requestedBitrate,
             )
         }
         val failureKind = preferences.getString(KEY_FAILURE_KIND, null)?.let { value ->
@@ -47,6 +57,8 @@ class VideoExportStateStore(context: Context) {
             title = preferences.getString(KEY_TITLE, null),
             errorMessage = preferences.getString(KEY_ERROR, null),
             failureKind = failureKind,
+            effectiveBitrate = effectiveBitrate,
+            requestedBitrate = requestedBitrate,
         )
     }
 
@@ -58,6 +70,10 @@ class VideoExportStateStore(context: Context) {
             putString(KEY_TITLE, snapshot.title)
             putString(KEY_ERROR, snapshot.errorMessage)
             putString(KEY_FAILURE_KIND, snapshot.failureKind?.name)
+            val effectiveBitrate = snapshot.effectiveBitrate ?: snapshot.progress?.effectiveBitrate
+            val requestedBitrate = snapshot.requestedBitrate ?: snapshot.progress?.requestedBitrate
+            if (effectiveBitrate != null) putInt(KEY_EFFECTIVE_BITRATE, effectiveBitrate) else remove(KEY_EFFECTIVE_BITRATE)
+            if (requestedBitrate != null) putInt(KEY_REQUESTED_BITRATE, requestedBitrate) else remove(KEY_REQUESTED_BITRATE)
             snapshot.progress?.let { progress ->
                 putString(KEY_PHASE, progress.phase.name)
                 putFloat(KEY_FRACTION, progress.fraction)
@@ -88,6 +104,8 @@ class VideoExportStateStore(context: Context) {
         private const val KEY_TITLE = "title"
         private const val KEY_ERROR = "error"
         private const val KEY_FAILURE_KIND = "failure_kind"
+        private const val KEY_EFFECTIVE_BITRATE = "effective_bitrate"
+        private const val KEY_REQUESTED_BITRATE = "requested_bitrate"
     }
 }
 

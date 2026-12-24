@@ -186,6 +186,8 @@
     <string name="format_landscape_1080">Ngang · 1920×1080</string>
     <string name="format_not_supported">Thiết bị này không thể tạo video %1$d×%2$d. Hãy chọn định dạng khác.</string>
     <string name="format_not_supported_with_rate">Thiết bị này không thể tạo video %1$d×%2$d ở %3$s fps. Hãy chọn độ phân giải hoặc tốc độ khung hình thấp hơn.</string>
+    <string name="format_bitrate_adapted">Thiết bị này giới hạn tốc độ bit video ở mức %1$s Mbps cho %2$d×%3$d ở %4$s fps. Video xuất ra sẽ giữ nguyên độ phân giải và tốc độ khung hình bạn chọn với tốc độ bit thấp hơn.</string>
+    <string name="export_bitrate_adjusted">Đã điều chỉnh tốc độ bit thành %1$s Mbps cho thiết bị này.</string>
     <string name="restore_advanced_defaults">Khôi phục mặc định</string>
     <string name="advanced_defaults_restored">Đã khôi phục cài đặt nâng cao</string>
     <string name="use_exact_dates">Chọn ngày chính xác</string>
