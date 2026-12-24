@@ -41,5 +41,9 @@ class LocalizedLanguageResourcesTest {
         assertTrue(adaptedBitrate.contains("3840"))
         assertTrue(adaptedBitrate.contains("2160"))
         assertTrue(adaptedBitrate.contains("30"))
+
+        val adjustedBitrate = context.getString(R.string.export_bitrate_adjusted, "12")
+        assertFalse(adjustedBitrate.contains("%1\$s"))
+        assertTrue(adjustedBitrate.contains("12"))
     }
 }

@@ -969,6 +969,57 @@ class MainActivityTest {
     }
 
     @Test
+    fun fallbackEncoderBitrateReductionAppearsDuringAndAfterExportEvenWithoutInitialWarning() {
+        val uhd = dev.mahlernim.timelinevisualizer.render.ExportFormatSettings(2160, 30)
+            .format(dev.mahlernim.timelinevisualizer.render.VideoAspectRatio.LANDSCAPE)
+        val fullProfile = dev.mahlernim.timelinevisualizer.export.EncoderProfile(
+            name = "hw.full",
+            hardwareAccelerated = true,
+            widthRange = 240..3840,
+            heightRange = 240..3840,
+            widthAlignment = 2,
+            heightAlignment = 2,
+            bitrateRange = 1_000_000..60_000_000,
+            maxFrameRateFor = { _, _ -> 60.0 },
+            colorFormats = setOf(android.media.MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Planar),
+        )
+        val cappedProfile = fullProfile.copy(name = "hw.capped", bitrateRange = 1_000_000..12_000_000)
+
+        val initialStatus = dev.mahlernim.timelinevisualizer.export.resolveVideoFormatStatus(
+            context,
+            uhd,
+            listOf(fullProfile, cappedProfile),
+        )
+        assertTrue(initialStatus.supported)
+        assertEquals(null, initialStatus.message)
+
+        val activity = launchActivity()
+        val running = VideoExportSnapshot(
+            status = VideoExportStatus.RUNNING,
+            progress = ExportProgress(0.5f, ExportPhase.CREATING_VIDEO, 5, 10, 12_000_000, uhd.bitrate),
+            startedAtMillis = 1L,
+            effectiveBitrate = 12_000_000,
+            requestedBitrate = uhd.bitrate,
+        )
+        VideoExportCoordinator.publish(context, running, persist = false)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(activity.findViewById<TextView>(R.id.exportTrayStatusText).text.toString().contains("12"))
+        assertTrue(activity.findViewById<TextView>(R.id.statusText).text.toString().contains("12"))
+
+        val completed = VideoExportSnapshot(
+            status = VideoExportStatus.COMPLETE,
+            progress = ExportProgress(1f, ExportPhase.COMPLETE, 1, 1, 12_000_000, uhd.bitrate),
+            startedAtMillis = 1L,
+            effectiveBitrate = 12_000_000,
+            requestedBitrate = uhd.bitrate,
+        )
+        VideoExportCoordinator.publish(context, completed, persist = false)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(activity.findViewById<TextView>(R.id.exportTrayStatusText).text.toString().contains("12"))
+        assertTrue(activity.findViewById<TextView>(R.id.statusText).text.toString().contains("12"))
+    }
+
+    @Test
     fun milesOverrideUpdatesSettingsSummaryAndPreviewRendering() {
         val activity = launchActivity()
         activity.findViewById<View>(R.id.navigationSettings).performClick()

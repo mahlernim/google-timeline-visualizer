@@ -98,6 +98,7 @@ import dev.mahlernim.timelinevisualizer.export.VideoExportStatus
 import dev.mahlernim.timelinevisualizer.export.VideoExportViewModel
 import dev.mahlernim.timelinevisualizer.export.EncoderProfile
 import dev.mahlernim.timelinevisualizer.export.VideoEncoderSupport
+import dev.mahlernim.timelinevisualizer.export.describeExportBitrateAdjustment
 import dev.mahlernim.timelinevisualizer.export.resolveVideoFormatStatus
 import dev.mahlernim.timelinevisualizer.journal.JournalDatabase
 import dev.mahlernim.timelinevisualizer.journal.JournalEntity
@@ -4406,8 +4407,17 @@ class MainActivity : AppCompatActivity() {
                     editor.saveOverviewButton.isEnabled = hasOverview
                     editor.shareOverviewButton.isEnabled = hasOverview
                 }
-                editor.statusText.text = getString(R.string.video_saved)
-                showCompletedExportTray()
+                val bitrateNotice = describeExportBitrateAdjustment(
+                    this,
+                    snapshot.effectiveBitrate,
+                    snapshot.requestedBitrate,
+                )
+                editor.statusText.text = if (bitrateNotice != null) {
+                    "${getString(R.string.video_saved)} · $bitrateNotice"
+                } else {
+                    getString(R.string.video_saved)
+                }
+                showCompletedExportTray(snapshot)
                 if (lastRenderedExportStatus != VideoExportStatus.COMPLETE) renderVideos()
             }
             VideoExportStatus.CANCELLED -> {
@@ -4440,7 +4450,7 @@ class MainActivity : AppCompatActivity() {
         applySystemBarInsets()
     }
 
-    private fun showCompletedExportTray() {
+    private fun showCompletedExportTray(snapshot: VideoExportSnapshot) {
         if (currentScreen == Screen.ONBOARDING) {
             binding.exportStatusTray.visibility = View.GONE
             applySystemBarInsets()
@@ -4453,10 +4463,20 @@ class MainActivity : AppCompatActivity() {
         binding.exportTrayWatchButton.visibility = if (lastVideoUri != null) View.VISIBLE else View.GONE
         binding.exportTrayShareButton.visibility = if (lastVideoUri != null) View.VISIBLE else View.GONE
         binding.exportTrayDismissButton.visibility = View.VISIBLE
-        binding.exportTrayStatusText.setText(R.string.video_ready)
+        val bitrateNotice = describeExportBitrateAdjustment(
+            this,
+            snapshot.effectiveBitrate,
+            snapshot.requestedBitrate,
+        )
+        val readyText = if (bitrateNotice != null) {
+            "${getString(R.string.video_ready)} · $bitrateNotice"
+        } else {
+            getString(R.string.video_ready)
+        }
+        binding.exportTrayStatusText.text = readyText
         applySystemBarInsets()
         if (lastRenderedExportStatus != VideoExportStatus.COMPLETE) {
-            announceExportStatus(getString(R.string.video_ready))
+            announceExportStatus(readyText)
         }
         lastAnnouncedExportPhase = null
     }
@@ -4514,9 +4534,15 @@ class MainActivity : AppCompatActivity() {
             progress,
             SystemClock.elapsedRealtime(),
         )
-        val status = if (remaining != null) {
+        val etaStatus = if (remaining != null) {
             getString(R.string.progress_with_eta, base, formatRemainingTime(remaining))
         } else base
+        val bitrateNotice = describeExportBitrateAdjustment(
+            this,
+            progress.effectiveBitrate,
+            progress.requestedBitrate,
+        )
+        val status = if (bitrateNotice != null) "$etaStatus · $bitrateNotice" else etaStatus
         editor.statusText.text = status
         binding.exportTrayStatusText.text = status
         if (lastAnnouncedExportPhase != progress.phase) {

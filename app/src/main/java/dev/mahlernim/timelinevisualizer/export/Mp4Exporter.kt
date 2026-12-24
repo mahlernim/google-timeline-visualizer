@@ -40,7 +40,12 @@ data class ExportProgress(
     val phase: ExportPhase,
     val completed: Int,
     val total: Int,
+    val effectiveBitrate: Int? = null,
+    val requestedBitrate: Int? = null,
 )
+
+internal fun ExportProgress.withEncoder(encoder: EncoderSupport.Supported): ExportProgress =
+    copy(effectiveBitrate = encoder.bitrate, requestedBitrate = encoder.requestedBitrate)
 
 internal class InsufficientJourneyDataException :
     IllegalArgumentException("At least two location points are needed")
@@ -110,6 +115,14 @@ class Mp4Exporter(
         }
 
         val (codec, encoder) = configureEncoder(videoFormat, encoderCandidates)
+        onProgress(
+            ExportProgress(
+                PREPARING_PROGRESS_WEIGHT,
+                ExportPhase.CREATING_VIDEO,
+                0,
+                journeyFrameCount,
+            ).withEncoder(encoder),
+        )
         val descriptor = contentResolver.openFileDescriptor(destination, "rwt") ?: run {
             runCatching { codec.stop() }
             runCatching { codec.release() }
@@ -228,7 +241,7 @@ class Mp4Exporter(
                             phase,
                             phaseCompleted,
                             phaseTotal,
-                        ),
+                        ).withEncoder(encoder),
                     )
                 }
             }
@@ -260,7 +273,7 @@ class Mp4Exporter(
                 tiles = preparedTile,
             )
             vector?.drawLogo(overviewCanvas)
-            onProgress(ExportProgress(1f, ExportPhase.COMPLETE, 1, 1))
+            onProgress(ExportProgress(1f, ExportPhase.COMPLETE, 1, 1).withEncoder(encoder))
             overview
         } catch (error: Throwable) {
             exportFailure = error

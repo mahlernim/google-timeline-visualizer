@@ -10,6 +10,7 @@ import dev.mahlernim.timelinevisualizer.render.VideoFormat
 import dev.mahlernim.timelinevisualizer.render.VideoQuality
 import java.text.NumberFormat
 import java.util.Locale
+import kotlin.math.abs
 
 internal data class EncoderProfile(
     val name: String,
@@ -31,6 +32,7 @@ internal sealed interface EncoderSupport {
         val requestedBitrate: Int = bitrate,
     ) : EncoderSupport {
         val isBitrateReduced: Boolean get() = bitrate < requestedBitrate
+        val isBitrateAdapted: Boolean get() = bitrate != requestedBitrate
     }
 
     data class Unsupported(val reason: Reason) : EncoderSupport
@@ -43,13 +45,24 @@ internal data class VideoFormatStatus(val supported: Boolean, val message: Strin
 internal fun EncoderSupport.Reason.describe(context: Context, format: VideoFormat): String =
     context.getString(R.string.format_not_supported_with_rate, format.width, format.height, format.frameRate)
 
-internal fun EncoderSupport.Supported.describeBitrateAdaptation(context: Context, format: VideoFormat): String {
-    val mbps = NumberFormat.getNumberInstance(Locale.getDefault()).apply {
+internal fun formatBitrateMbps(bitrate: Int, locale: Locale = Locale.getDefault()): String =
+    NumberFormat.getNumberInstance(locale).apply {
         maximumFractionDigits = 1
     }.format(bitrate / 1_000_000.0)
+
+internal fun describeExportBitrateAdjustment(
+    context: Context,
+    effectiveBitrate: Int?,
+    requestedBitrate: Int?,
+): String? {
+    if (effectiveBitrate == null || requestedBitrate == null || effectiveBitrate == requestedBitrate) return null
+    return context.getString(R.string.export_bitrate_adjusted, formatBitrateMbps(effectiveBitrate))
+}
+
+internal fun EncoderSupport.Supported.describeBitrateAdaptation(context: Context, format: VideoFormat): String {
     return context.getString(
         R.string.format_bitrate_adapted,
-        mbps,
+        formatBitrateMbps(bitrate),
         format.width,
         format.height,
         format.frameRate.displayValue,
@@ -65,7 +78,11 @@ internal fun resolveVideoFormatStatus(
     return when (val support = VideoEncoderSupport.select(format, profiles)) {
         is EncoderSupport.Supported -> VideoFormatStatus(
             supported = true,
-            message = if (support.isBitrateReduced) support.describeBitrateAdaptation(context, format) else null,
+            message = when {
+                support.isBitrateReduced -> support.describeBitrateAdaptation(context, format)
+                support.isBitrateAdapted -> describeExportBitrateAdjustment(context, support.bitrate, support.requestedBitrate)
+                else -> null
+            },
         )
         is EncoderSupport.Unsupported -> VideoFormatStatus(
             supported = false,
@@ -115,6 +132,8 @@ internal object VideoEncoderSupport {
             }
             .sortedWith(
                 compareByDescending<Pair<Boolean, EncoderSupport.Supported>> { it.first }
+                    .thenByDescending { !it.second.isBitrateAdapted }
+                    .thenBy { abs(it.second.bitrate - it.second.requestedBitrate) }
                     .thenByDescending { it.second.bitrate },
             )
             .map { it.second }

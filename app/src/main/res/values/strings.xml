@@ -245,6 +245,7 @@
     <string name="format_not_supported">This device cannot create %1$d×%2$d videos. Choose another format.</string>
     <string name="format_not_supported_with_rate">This device cannot create %1$d×%2$d video at %3$s fps. Choose a lower resolution or frame rate.</string>
     <string name="format_bitrate_adapted">This device limits video bitrate to %1$s Mbps for %2$d×%3$d at %4$s fps. Export will keep your chosen resolution and frame rate at a lower bitrate.</string>
+    <string name="export_bitrate_adjusted">Bitrate adjusted to %1$s Mbps for this device.</string>
     <string name="restore_advanced_defaults">Restore defaults</string>
     <string name="advanced_defaults_restored">Advanced settings restored</string>
     <string name="use_exact_dates">Choose exact dates</string>

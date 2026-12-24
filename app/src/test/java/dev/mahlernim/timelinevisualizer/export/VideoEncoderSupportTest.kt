@@ -47,6 +47,7 @@ class VideoEncoderSupportTest {
         val candidates = VideoEncoderSupport.candidates(uhd, listOf(fullSw, cappedHw, fullHw))
         assertEquals(listOf("hw.full", "hw.capped", "sw.full"), candidates.map { it.name })
         assertEquals(listOf(uhd.bitrate, 12_000_000, uhd.bitrate), candidates.map { it.bitrate })
+        assertFalse(candidates.first().isBitrateAdapted)
 
         val seenBitrates = mutableListOf<Int>()
         val selected = VideoEncoderSupport.firstUsable(candidates) { candidate ->
@@ -58,6 +59,24 @@ class VideoEncoderSupportTest {
         assertEquals(listOf(uhd.bitrate, 12_000_000), seenBitrates)
         assertEquals("hw.capped", selected?.second?.name)
         assertEquals(12_000_000, selected?.first)
+        assertTrue(selected!!.second.isBitrateAdapted)
+        val progress = ExportProgress(0.5f, ExportPhase.CREATING_VIDEO, 1, 2).withEncoder(selected.second)
+        assertEquals(12_000_000, progress.effectiveBitrate)
+        assertEquals(uhd.bitrate, progress.requestedBitrate)
+    }
+
+    @Test
+    fun prefersExactBitrateMatchOverForcedIncreaseWithinSameHardwareTier() {
+        val standard = VideoQuality.STANDARD.format.copy(bitrate = 5_000_000)
+        val exactHw = profile(name = "hw.exact", hardwareAccelerated = true, bitrateRange = 1_000_000..20_000_000)
+        val raisedHw = profile(name = "hw.raised", hardwareAccelerated = true, bitrateRange = 10_000_000..20_000_000)
+
+        val candidates = VideoEncoderSupport.candidates(standard, listOf(raisedHw, exactHw))
+        assertEquals(listOf("hw.exact", "hw.raised"), candidates.map { it.name })
+        assertEquals(listOf(5_000_000, 10_000_000), candidates.map { it.bitrate })
+        assertFalse(candidates[0].isBitrateAdapted)
+        assertTrue(candidates[1].isBitrateAdapted)
+        assertEquals("hw.exact", (VideoEncoderSupport.select(standard, listOf(raisedHw, exactHw)) as EncoderSupport.Supported).name)
     }
 
     @Test
@@ -70,6 +89,7 @@ class VideoEncoderSupportTest {
         assertEquals(minBitrate, selected.bitrate)
         assertEquals(format.bitrate, selected.requestedBitrate)
         assertFalse(selected.isBitrateReduced)
+        assertTrue(selected.isBitrateAdapted)
     }
 
     @Test
