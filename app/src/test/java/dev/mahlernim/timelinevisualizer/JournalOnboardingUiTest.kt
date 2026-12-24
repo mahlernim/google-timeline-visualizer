@@ -68,7 +68,7 @@ class JournalOnboardingUiTest {
             R.string.language_name_en, R.string.language_name_ko, R.string.language_name_ja,
             R.string.language_name_zh_cn, R.string.language_name_zh_tw, R.string.language_name_es,
             R.string.language_name_fr, R.string.language_name_de, R.string.language_name_pt_br,
-            R.string.language_name_id, R.string.language_name_vi,
+            R.string.language_name_id, R.string.language_name_vi, R.string.language_name_ms,
         )
         val resolvedLanguage = AppLanguage.selectionIndex(
             "",
@@ -76,6 +76,21 @@ class JournalOnboardingUiTest {
         )
         assertEquals(activity.getString(languageNames[resolvedLanguage]), activity.findViewById<TextView>(R.id.onboardingLanguageButton).text)
         assertTrue(activity.findViewById<TextView>(R.id.onboardingPageTitle).isAccessibilityHeading)
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "ms-rMY")
+    fun freshMalayMalaysiaLaunchShowsBahasaMelayuOnOnboarding() {
+        val systemConfig = android.content.res.Resources.getSystem().configuration
+        val originalLocales = systemConfig.locales
+        try {
+            systemConfig.setLocales(android.os.LocaleList(java.util.Locale.forLanguageTag("ms-MY")))
+            val activity = launchActivity()
+            waitForOnboarding(activity)
+            assertEquals("Bahasa Melayu", activity.findViewById<TextView>(R.id.onboardingLanguageButton).text)
+        } finally {
+            systemConfig.setLocales(originalLocales)
+        }
     }
 
     @Test

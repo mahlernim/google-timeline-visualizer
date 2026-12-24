@@ -154,6 +154,7 @@
          date shape (ja, ko, zh) carry a hand-maintained override in their strings.xml,
          changed only through code review, with tools:ignore="ExtraTranslation". -->
     <string name="render_date_pattern" translatable="false">MMMM yyyy</string>
+    <string name="resolved_chinese_locale_tag" translatable="false"></string>
     <string name="map_attribution" translatable="false">© OpenStreetMap contributors © CARTO</string>
     <string name="timeline_video">Timeline video</string>
     <string name="default_video_filename">Timeline video.mp4</string>
@@ -334,6 +335,7 @@
     <string name="language_name_pt_br" translatable="false">Português (Brasil)</string>
     <string name="language_name_id" translatable="false">Bahasa Indonesia</string>
     <string name="language_name_vi" translatable="false">Tiếng Việt</string>
+    <string name="language_name_ms" translatable="false">Bahasa Melayu</string>
     <string name="app_version">Version %1$s (%2$d)</string>
     <string name="video_playback_failed">This video could not be played inside Timeline Visualizer.</string>
     <string name="open_in_another_app">Open in another app</string>

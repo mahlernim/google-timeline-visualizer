@@ -339,11 +339,9 @@ describe('catalog completeness', () => {
 
   it('does not drift from the Android locale list', () => {
     // app/src/main/res/xml/locales_config.xml, in its own order.
-    // Remove entries from WEB_AHEAD_LOCALES once Android ships them (see #271).
-    const WEB_AHEAD_LOCALES: readonly LocaleTag[] = ['ms'];
     const config = readFileSync(new URL('../../app/src/main/res/xml/locales_config.xml', import.meta.url), 'utf8');
     const androidLocales = [...config.matchAll(/android:name="([^"]+)"/g)].map(match => match[1]);
-    expect([...LOCALES]).toEqual([...androidLocales, ...WEB_AHEAD_LOCALES]);
+    expect([...LOCALES]).toEqual(androidLocales);
   });
 
   it('names every language in its own language', () => {

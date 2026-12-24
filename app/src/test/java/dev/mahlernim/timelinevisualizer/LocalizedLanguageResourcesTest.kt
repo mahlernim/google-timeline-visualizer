@@ -2,6 +2,7 @@ package dev.mahlernim.timelinevisualizer
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import dev.mahlernim.timelinevisualizer.ui.AppLanguage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -22,6 +23,51 @@ class LocalizedLanguageResourcesTest {
     @Test
     @Config(sdk = [35], qualifiers = "vi-rVN")
     fun vietnameseResourcesLoadAndFormatVersion() = assertLocalizedVersion("vi")
+
+    @Test
+    @Config(sdk = [35], qualifiers = "ms-rMY")
+    fun malayResourcesLoadAndFormatVersion() = assertLocalizedVersion("ms")
+
+    @Test
+    @Config(sdk = [26, 35], qualifiers = "b+zh+Hans+MY")
+    fun simplifiedChineseMalaysiaResolvesToSimplifiedChinese() {
+        val locale = context.resources.configuration.locales[0]
+        assertEquals("zh", locale.language)
+        assertEquals("MY", locale.country)
+        assertEquals("Hans", locale.script)
+        assertEquals("设置", context.getString(R.string.settings))
+        assertEquals("选择文件", context.getString(R.string.import_timeline))
+        val resolvedTag = context.getString(R.string.resolved_chinese_locale_tag)
+        assertEquals("zh-CN", resolvedTag)
+        assertEquals(3, AppLanguage.selectionIndex("", "zh-Hans-MY", resolvedTag))
+    }
+
+    @Test
+    @Config(sdk = [26, 35], qualifiers = "b+zh+Hant+MY")
+    fun traditionalChineseMalaysiaResolvesToTraditionalChinese() {
+        val locale = context.resources.configuration.locales[0]
+        assertEquals("zh", locale.language)
+        assertEquals("MY", locale.country)
+        assertEquals("Hant", locale.script)
+        assertEquals("設定", context.getString(R.string.settings))
+        assertEquals("選擇檔案", context.getString(R.string.import_timeline))
+        val resolvedTag = context.getString(R.string.resolved_chinese_locale_tag)
+        assertEquals("zh-TW", resolvedTag)
+        assertEquals(4, AppLanguage.selectionIndex("", "zh-Hant-MY", resolvedTag))
+    }
+
+    @Test
+    @Config(sdk = [26, 35], qualifiers = "zh-rMY")
+    fun scriptlessChineseMalaysiaMatchesDisplayedResources() {
+        val locale = context.resources.configuration.locales[0]
+        assertEquals("zh", locale.language)
+        assertEquals("MY", locale.country)
+        // Robolectric 4.16.1 / pre-CLDR 38 AOSP LocaleDataTables assign implicit script Hant to bare zh-MY.
+        assertEquals("設定", context.getString(R.string.settings))
+        val resolvedTag = context.getString(R.string.resolved_chinese_locale_tag)
+        assertEquals("zh-TW", resolvedTag)
+        assertEquals(4, AppLanguage.selectionIndex("", "zh-MY", resolvedTag))
+    }
 
     private fun assertLocalizedVersion(expectedLanguage: String) {
         assertEquals(expectedLanguage, context.resources.configuration.locales[0].language)

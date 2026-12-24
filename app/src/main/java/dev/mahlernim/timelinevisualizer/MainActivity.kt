@@ -3807,6 +3807,7 @@ class MainActivity : AppCompatActivity() {
             getString(R.string.language_name_pt_br),
             getString(R.string.language_name_id),
             getString(R.string.language_name_vi),
+            getString(R.string.language_name_ms),
         )
 
     private fun applyLanguageSelection(position: Int) {
@@ -3843,6 +3844,7 @@ class MainActivity : AppCompatActivity() {
     private fun selectedLanguageIndex(): Int = AppLanguage.selectionIndex(
         currentApplicationLanguageTags(),
         Resources.getSystem().configuration.locales.toLanguageTags(),
+        resolvedChineseTag = getString(R.string.resolved_chinese_locale_tag).ifBlank { null },
     )
 
     private fun configureCameraPreparation() {

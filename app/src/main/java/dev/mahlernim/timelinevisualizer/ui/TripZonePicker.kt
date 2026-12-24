@@ -8,6 +8,32 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dev.mahlernim.timelinevisualizer.R
 import dev.mahlernim.timelinevisualizer.databinding.DialogTripZoneBinding
 import java.time.ZoneId
+import java.util.Locale
+
+private val TRIP_ZONE_ALIASES: Map<String, Set<String>> = mapOf(
+    "wib" to setOf("Asia/Jakarta", "Asia/Pontianak"),
+    "wita" to setOf("Asia/Makassar"),
+    "wit" to setOf("Asia/Jayapura"),
+    "myt" to setOf("Asia/Kuala_Lumpur", "Asia/Kuching"),
+    "bali" to setOf("Asia/Makassar"),
+    "indonesia" to setOf("Asia/Jakarta", "Asia/Pontianak", "Asia/Makassar", "Asia/Jayapura"),
+    "malaysia" to setOf("Asia/Kuala_Lumpur", "Asia/Kuching"),
+)
+
+internal fun filterTripZones(zones: List<String>, query: String): List<String> {
+    val trimmed = query.trim()
+    if (trimmed.isEmpty()) return zones
+    val ianaTerm = trimmed.replace(' ', '_')
+    val lower = trimmed.lowercase(Locale.ROOT)
+    val aliasMatches = if (lower.length >= 2) {
+        TRIP_ZONE_ALIASES.entries
+            .filter { (alias, _) -> alias.startsWith(lower) }
+            .flatMapTo(mutableSetOf()) { (_, zoneIds) -> zoneIds }
+    } else {
+        emptySet()
+    }
+    return zones.filter { it.contains(ianaTerm, ignoreCase = true) || it in aliasMatches }
+}
 
 internal fun Activity.showTripZonePicker(current: ZoneId, onSelected: (ZoneId) -> Unit) {
     val picker = DialogTripZoneBinding.inflate(layoutInflater)
@@ -19,13 +45,13 @@ internal fun Activity.showTripZonePicker(current: ZoneId, onSelected: (ZoneId) -
         .create()
 
     fun showMatches(query: String) {
-        val term = query.trim().replace(' ', '_')
-        val matches = zones.filter { it.contains(term, ignoreCase = true) }
+        val trimmed = query.trim()
+        val matches = filterTripZones(zones, query)
         picker.zones.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_single_choice, matches)
         val selected = matches.indexOf(current.id)
         if (selected >= 0) {
             picker.zones.setItemChecked(selected, true)
-            if (term.isEmpty()) picker.zones.setSelection(selected)
+            if (trimmed.isEmpty()) picker.zones.setSelection(selected)
         }
     }
 
