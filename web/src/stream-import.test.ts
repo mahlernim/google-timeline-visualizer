@@ -115,8 +115,66 @@ describe('streamed Timeline import', () => {
       .rejects.toMatchObject({ name: 'AbortError' });
     expect(progress).toBe(1);
   });
-  it.each(['[{"broken":', '{"semanticSegments": [}', ''])('reports malformed input %s', async (text) => {
-    await expect(scanTimeline(new Blob([text]))).rejects.toMatchObject({ code: 'malformed-json' });
+  it.each([
+    ['', 'empty-file'],
+    ['   \r\n\t ', 'empty-file'],
+    ['[{"broken":', 'truncated-json'],
+    ['[{"startTime":"2026', 'truncated-json'],
+    ['[{"a":tru', 'truncated-json'],
+    ['[{"a":1},', 'truncated-json'],
+    ['{"semanticSegments": [}', 'malformed-json'],
+    ['{"semanticSegments": [1,,2]}', 'malformed-json'],
+    ['{"locations":[{"latitudeE7":123', 'legacy-format'],
+  ])('classifies invalid input %j as %s', async (text, code) => {
+    await expect(scanTimeline(new Blob([text]))).rejects.toMatchObject({ code });
+  });
+  it('classifies BOM-only and mid-UTF-8 truncated files distinctly', async () => {
+    const bom = new Uint8Array([0xef, 0xbb, 0xbf]);
+    const encoder = new TextEncoder();
+    await expect(scanTimeline(new Blob([bom]))).rejects.toMatchObject({ code: 'empty-file' });
+    await expect(scanTimeline(new Blob([bom, encoder.encode('   \n\t ')]))).rejects.toMatchObject({ code: 'empty-file' });
+    const cutUtf8 = new Uint8Array([...encoder.encode('[{"a":"'), 0xe2, 0x82]);
+    await expect(scanTimeline(new Blob([cutUtf8]))).rejects.toMatchObject({ code: 'truncated-json' });
+  });
+  it('reports unreadable files as file-unreadable on scan and indexed extraction', async () => {
+    const valid = blob([activity('2026-01-01'), activity('2026-01-02')]);
+    const scan = await scanTimeline(valid);
+    expect(scan.index).toBeDefined();
+
+    const failRead = vi.spyOn(Blob.prototype, 'arrayBuffer')
+      .mockRejectedValueOnce(new DOMException('File cannot be read', 'NotReadableError'));
+    try {
+      await expect(scanTimeline(valid)).rejects.toMatchObject({ code: 'file-unreadable' });
+    } finally {
+      failRead.mockRestore();
+    }
+
+    const failIndexedRead = vi.spyOn(Blob.prototype, 'arrayBuffer')
+      .mockRejectedValueOnce(new DOMException('File cannot be read', 'NotReadableError'));
+    try {
+      await expect(extractTimeline(valid, all, undefined, undefined, scan.index))
+        .rejects.toMatchObject({ code: 'file-unreadable' });
+    } finally {
+      failIndexedRead.mockRestore();
+    }
+  });
+  it('strips a leading UTF-8 BOM before parsing so indexed offsets remain exact', async () => {
+    const bom = new Uint8Array([0xef, 0xbb, 0xbf]);
+    const payload = JSON.stringify({
+      semanticSegments: [activity('2026-01-01'), activity('2026-02-01'), activity('2026-03-01')],
+      rawSignals: [],
+    });
+    const range = { ...all, start: '2026-02-01', end: '2026-02-28' };
+    for (const prefix of ['', ' '.repeat(70_000)]) {
+      const file = new Blob([bom, prefix, payload]);
+      const scan = await scanTimeline(file);
+      expect(scan.index).toBeDefined();
+      expect(scan.index!.blocks.length).toBeGreaterThan(0);
+      const indexed = await extractTimeline(file, range, undefined, undefined, scan.index);
+      const full = await extractTimeline(file, range);
+      expect(indexed.points.length).toBeGreaterThan(0);
+      expect(indexed).toEqual(full);
+    }
   });
   it('rejects old Takeout and unsupported structures', async () => {
     await expect(scanTimeline(blob({ locations: [] }))).rejects.toMatchObject({ code: 'legacy-format' });

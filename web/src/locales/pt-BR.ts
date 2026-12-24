@@ -186,6 +186,8 @@ export const ptBR: Strings = {
   errorAccuracyLimit: 'Digite um limite de precisão zero ou positivo, ou deixe em branco.',
   errorMapConsent: 'Confirme o aviso de privacidade do mapa antes de solicitar recursos de mapa a CARTO.',
   errorMalformedJson: 'Este arquivo não contém um JSON válido ou completo. Escolha o arquivo Timeline.json ou location-history.json exportado em vez de um arquivo ZIP ou outro tipo de arquivo.',
+  errorEmptyFile: 'Este arquivo está vazio. Aguarde a conclusão do salvamento da exportação do Timeline e escolha o arquivo local completo Timeline.json ou location-history.json.',
+  errorTruncatedJson: 'Este arquivo JSON parece incompleto ou cortado. Aguarde a conclusão do salvamento da exportação do Timeline e escolha o arquivo local completo Timeline.json ou location-history.json.',
   errorLegacyFormat: 'Este é um formato antigo do Google Takeout. Exporte os dados do Timeline pelo telefone.',
   errorRawSignalsOnly: 'Esta exportação contém sinais brutos, mas nenhuma jornada reconstruída do Timeline.',
   errorUnsupportedFormat: 'O JSON do Timeline precisa ser um array ou conter semanticSegments.',

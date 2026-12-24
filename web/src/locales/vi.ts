@@ -159,6 +159,10 @@ export const vi: Strings = {
     "Hãy xác nhận thông báo quyền riêng tư của bản đồ trước khi yêu cầu tài nguyên bản đồ từ CARTO.",
   errorMalformedJson:
     "Đây không phải tệp JSON hợp lệ hoặc đầy đủ. Hãy chọn tệp Timeline.json hoặc location-history.json đã xuất thay vì tệp ZIP hoặc loại tệp khác.",
+  errorEmptyFile:
+    "Tệp này bị trống. Hãy đợi quá trình lưu bản xuất Dòng thời gian hoàn tất, rồi chọn tệp cục bộ Timeline.json hoặc location-history.json đầy đủ.",
+  errorTruncatedJson:
+    "Tệp JSON này có vẻ chưa đầy đủ hoặc bị cắt giữa chừng. Hãy đợi quá trình lưu bản xuất Dòng thời gian hoàn tất, rồi chọn tệp cục bộ Timeline.json hoặc location-history.json đầy đủ.",
   errorLegacyFormat:
     "Đây là định dạng Google Takeout cũ. Hãy xuất dữ liệu trên Dòng thời gian từ điện thoại.",
   errorRawSignalsOnly:

@@ -186,6 +186,8 @@ export const fr: Strings = {
   errorAccuracyLimit: 'Saisissez zéro ou un nombre positif, ou laissez ce champ vide.',
   errorMapConsent: 'Confirmez l’avis de confidentialité de la carte avant de demander des ressources cartographiques à CARTO.',
   errorMalformedJson: 'Ce fichier ne contient pas de JSON valide ou complet. Choisissez le fichier Timeline.json ou location-history.json exporté plutôt qu’une archive ZIP ou un autre type de fichier.',
+  errorEmptyFile: 'Ce fichier est vide. Attendez la fin de l’enregistrement de l’exportation Timeline, puis choisissez le fichier local complet Timeline.json ou location-history.json.',
+  errorTruncatedJson: 'Ce fichier JSON semble incomplet ou tronqué. Attendez la fin de l’enregistrement de l’exportation Timeline, puis choisissez le fichier local complet Timeline.json ou location-history.json.',
   errorLegacyFormat: 'Il s’agit d’un ancien format Google Takeout. Exportez les données Timeline depuis votre téléphone.',
   errorRawSignalsOnly: 'Cette exportation contient des signaux bruts, mais aucun voyage Timeline reconstitué.',
   errorUnsupportedFormat: 'Le JSON Timeline doit être un tableau ou contenir semanticSegments.',

@@ -208,6 +208,8 @@ export interface Strings {
   errorAccuracyLimit: string;
   errorMapConsent: string;
   errorMalformedJson: string;
+  errorEmptyFile: string;
+  errorTruncatedJson: string;
   errorLegacyFormat: string;
   errorRawSignalsOnly: string;
   errorUnsupportedFormat: string;

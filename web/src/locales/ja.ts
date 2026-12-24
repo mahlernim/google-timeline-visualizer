@@ -169,6 +169,8 @@ export const ja: Strings = {
   errorAccuracyLimit: '0以上の数値を入力するか、空欄にしてください。',
   errorMapConsent: 'CARTOに地図リソースを要求する前に、地図のプライバシーに関する説明を確認してください。',
   errorMalformedJson: '有効または完全な JSON ファイルではありません。ZIP アーカイブや別のファイルではなく、書き出した Timeline.json または location-history.json を選んでください。',
+  errorEmptyFile: 'このファイルは空です。タイムラインの書き出しが完了するまで待ってから、端末に保存された完全な Timeline.json または location-history.json を選んでください。',
+  errorTruncatedJson: 'この JSON ファイルは途中で途切れているか、不完全です。タイムラインの書き出しが完了するまで待ってから、端末に保存された完全な Timeline.json または location-history.json を選んでください。',
   errorLegacyFormat: '以前の Google Takeout 形式です。端末からタイムライン データを書き出してください。',
   errorRawSignalsOnly: 'この書き出しには未処理のシグナルのみが含まれ、再構成されたタイムラインの移動経路がありません。',
   errorUnsupportedFormat: 'Timeline JSONは配列であるか、semanticSegmentsを含む必要があります。',
