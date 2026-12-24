@@ -34,18 +34,18 @@
 
 - Ikon aplikasi: Pin peta berwarna magenta di atas jalur perjalanan melengkung berwarna plum gelap dengan latar belakang terang.
 - Grafik fitur: Jalur berwarna magenta menuju pin peta di samping tulisan “Setahun penuh. Satu peta bergerak.”
-- 01 Video: Koleksi Video dengan tiga kartu video perjalanan realistis serta tombol Buat video dan Tambahkan video.
-- 02 File Linimasa: Bagian sumber video baru dan pemberitahuan privasi yang menjelaskan bahwa file Linimasa tidak diunggah dan permintaan area peta dikirim ke CARTO.
-- 03 Gaya video: Alur buat video dengan prasetel perjalanan, format potret, durasi animasi rute, dan pengaturan judul.
-- 04 Video disimpan: Video selesai yang tersimpan otomatis dengan pratinjau rute detail Korea Selatan hingga Filipina serta tombol Tonton, Bagikan, Simpan sebagai, dan ikhtisar perjalanan opsional.
-- 05 Setelan: Bawaan video untuk tampilan peta, gerakan, tampilan rute, dan kualitas ekspor, diikuti tautan privasi dan proyek.
+- 01 Video: Koleksi menampilkan kartu penyiapan Jurnal Perjalanan dengan tombol Siapkan Jurnal, satu kartu video Seoul to Bohol dengan tombol Tonton, Bagikan, dan Lainnya, serta bilah navigasi bawah.
+- 02 File Linimasa: Layar Siapkan Jurnal Perjalanan Anda dengan penjelasan singkat serta tombol Impor Linimasa, Dapatkan file Linimasa, dan Cadangkan dan pulihkan Linimasa.
+- 03 Gaya video: Langkah 2 dari 3 alur pembuatan video yang menampilkan pilihan Prasetel, durasi animasi rute, dan kolom judul, beserta bilah navigasi bawah.
+- 04 Video disimpan: Layar Video siap dengan pratinjau rute Korea Selatan ke Filipina serta tombol Tonton, Bagikan, dan Selesai di atas bilah navigasi bawah.
+- 05 Setelan: Layar Setelan yang menampilkan tindakan pembaruan dan pemulihan Linimasa, tombol Peta vektor, Rasio aspek Potret, dan Tampilan peta Close-up.
 
 ## Bahasa Melayu
 
 - Ikon aplikasi: Pin peta berwarna magenta di atas laluan perjalanan melengkung berwarna plum gelap dengan latar belakang cerah.
 - Grafik ciri: Laluan berwarna magenta menuju pin peta di sebelah tulisan “Setahun penuh. Satu peta bergerak.”
-- 01 Video: Koleksi Video dengan tiga kad video perjalanan realistik serta butang Cipta video dan Tambah video.
-- 02 Fail Garis Masa: Bahagian sumber video baharu dan notis privasi yang menerangkan bahawa fail Garis Masa tidak dimuat naik dan permintaan kawasan peta dihantar kepada CARTO.
-- 03 Gaya video: Aliran cipta video dengan pratetap perjalanan, format potret, tempoh animasi laluan dan tetapan tajuk.
-- 04 Video disimpan: Video selesai yang disimpan secara automatik dengan pratonton laluan terperinci Korea Selatan ke Filipina serta butang Tonton, Kongsi, Simpan sebagai dan gambaran keseluruhan perjalanan pilihan.
-- 05 Tetapan: Lalai video untuk paparan peta, pergerakan, paparan laluan dan kualiti eksport, diikuti pautan privasi dan projek.
+- 01 Video: Koleksi memaparkan kad penyediaan Jurnal Perjalanan dengan butang Sediakan Jurnal, satu kad video Seoul to Bohol dengan butang Tonton, Kongsi dan Lagi, serta bar navigasi bawah.
+- 02 Fail Garis Masa: Skrin Sediakan Jurnal Perjalanan anda dengan penerangan ringkas serta butang Import Garis Masa, Dapatkan fail Garis Masa dan Sandarkan dan pulihkan Garis Masa.
+- 03 Gaya video: Langkah 2 daripada 3 aliran penciptaan video yang memaparkan pilihan Pratetap, tempoh animasi laluan dan medan tajuk, bersama bar navigasi bawah.
+- 04 Video disimpan: Skrin Video sedia dengan pratonton laluan Korea Selatan ke Filipina serta butang Tonton, Kongsi dan Selesai di atas bar navigasi bawah.
+- 05 Tetapan: Skrin Tetapan yang memaparkan tindakan kemas kini dan pemulihan Garis Masa, suis Peta vektor, Nisbah aspek Potret dan Paparan peta Close-up.

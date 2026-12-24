@@ -48,4 +48,4 @@ Petunjuk resmi:
 - [Bantuan Linimasa Google Maps untuk Android](https://support.google.com/maps/answer/6258979?hl=id&co=GENIE.Platform%3DAndroid)
 - [Bantuan Linimasa Google Maps untuk iPhone dan iPad](https://support.google.com/maps/answer/6258979?hl=id&co=GENIE.Platform%3DiOS)
 
-Panduan independen ini telah diperiksa terhadap halaman bantuan Google. Timeline Visualizer tidak berafiliasi dengan atau didukung oleh Google.
+Panduan independen ini telah diperiksa terhadap halaman bantuan Google pada 24 Desember 2026. Timeline Visualizer tidak berafiliasi dengan atau didukung oleh Google.

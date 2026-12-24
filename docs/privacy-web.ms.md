@@ -24,7 +24,7 @@ Laman yang dihoskan menggunakan Cloudflare Web Analytics dan Google Analytics 4 
 
 ## Permintaan peta
 
-Selepas anda menerima notis privasi peta, aplikasi web meminta petak peta vektor daripada CARTO secara lalai. Anda boleh memilih peta imej sebagai pilihan keserasian. Pemeta vektor juga meminta sumber gaya, fon dan simbol daripada CARTO. Permintaan petak peta mengandungi pengecam petak zoom, x dan y ditambah maklumat rangkaian biasa seperti alamat IP dan ejen pengguna. Pengecam petak peta sepadan dengan kawasan geografi dalam perjalanan yang dipilih dan mungkin mendedahkan kawasan tersebut kepada CARTO.
+Selepas anda menerima notis privasi peta, aplikasi web meminta petak peta vektor daripada CARTO secara lalai. Anda boleh memilih peta imej sebagai pilihan keserasian. Pemapar vektor juga meminta sumber gaya, fon dan simbol daripada CARTO. Permintaan petak peta mengandungi pengecam petak zoom, x dan y ditambah maklumat rangkaian biasa seperti alamat IP dan ejen pengguna. Pengecam petak peta sepadan dengan kawasan geografi dalam perjalanan yang dipilih dan mungkin mendedahkan kawasan tersebut kepada CARTO.
 
 Aplikasi web tidak menghantar JSON Garis Masa, senarai laluan lengkap, tajuk, bingkai video atau video yang dijana kepada CARTO. Anda boleh memuatkan dan memeriksa fail Garis Masa tanpa menerima notis atau meminta petak peta.
 
@@ -46,7 +46,7 @@ Data Garis Masa yang dipilih kekal dalam halaman pelayar semasa. Dalam pelayar y
 
 Pekerja perkhidmatan (service worker) boleh mencache fail aplikasi statik supaya antara muka dapat dimuatkan dengan stabil. Ia tidak mencache JSON Garis Masa yang dipilih atau MP4 yang dijana. Menutup atau memuat semula halaman akan mengosongkan data Garis Masa yang aktif. Tetapan laman pelayar boleh digunakan untuk membuang fail aplikasi yang dicache dan storan setempat sementara.
 
-Pemeta menyimpan sumber peta dan imej latar belakang yang boleh digunakan semula dalam memori halaman semasa menyediakan atau memaparkan perjalanan, kemudian melepaskannya apabila kerja selesai atau dibatalkan. Pekerja perkhidmatan aplikasi tidak menyimpan sumber CARTO. Pelayar boleh mencache respons rangkaian mengikut pengepala HTTP penyedia.
+Pemapar menyimpan sumber peta dan imej latar belakang yang boleh digunakan semula dalam memori halaman semasa menyediakan atau memaparkan perjalanan, kemudian melepaskannya apabila kerja selesai atau dibatalkan. Pekerja perkhidmatan aplikasi tidak menyimpan sumber CARTO. Pelayar boleh mencache respons rangkaian mengikut pengepala HTTP penyedia.
 
 ## Pihak ketiga
 

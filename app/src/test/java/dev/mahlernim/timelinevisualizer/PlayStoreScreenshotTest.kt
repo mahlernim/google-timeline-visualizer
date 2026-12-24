@@ -100,6 +100,7 @@ class PlayStoreScreenshotTest {
             waitForEnabled(activity.findViewById(R.id.wizardContinueButton))
             activity.findViewById<View>(R.id.wizardContinueButton).performClick()
             shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1))
+            waitForSnackbarDismissal(activity.window.decorView)
             findNestedScrollView(activity.findViewById(R.id.newVideoScreen))?.scrollTo(0, 0)
             render(activity.window.decorView, output.resolve("03-selected-period.png"))
 
@@ -126,11 +127,13 @@ class PlayStoreScreenshotTest {
                 background = BitmapDrawable(activity.resources, cityOverview)
             }
             findNestedScrollView(activity.findViewById(R.id.newVideoScreen))?.scrollTo(0, 650)
+            waitForSnackbarDismissal(activity.window.decorView)
             render(activity.window.decorView, output.resolve("04-video-saved.png"))
 
             activity.findViewById<View>(R.id.doneButton).performClick()
             activity.findViewById<View>(R.id.navigationSettings).performClick()
             shadowOf(Looper.getMainLooper()).idle()
+            waitForSnackbarDismissal(activity.window.decorView)
             findNestedScrollView(activity.findViewById(R.id.settingsScreen))?.scrollTo(0, 1_400)
             render(activity.window.decorView, output.resolve("05-settings.png"))
             cityOverview.recycle()
@@ -148,6 +151,17 @@ class PlayStoreScreenshotTest {
             output.listFiles()!!.map(File::getName).sorted(),
         )
         reset(context)
+    }
+
+    private fun waitForSnackbarDismissal(root: View) {
+        repeat(10) {
+            shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1))
+            if (root.findViewById<View>(com.google.android.material.R.id.snackbar_text)?.isShown != true) {
+                shadowOf(Looper.getMainLooper()).idle()
+                return
+            }
+        }
+        error("Snackbar did not dismiss before screenshot capture")
     }
 
     private fun seedVideos(context: Context) {

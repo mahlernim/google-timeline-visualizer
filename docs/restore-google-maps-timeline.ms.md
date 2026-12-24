@@ -48,4 +48,4 @@ Arahan rasmi:
 - [Bantuan Garis Masa Google Maps untuk Android](https://support.google.com/maps/answer/6258979?hl=ms&co=GENIE.Platform%3DAndroid)
 - [Bantuan Garis Masa Google Maps untuk iPhone dan iPad](https://support.google.com/maps/answer/6258979?hl=ms&co=GENIE.Platform%3DiOS)
 
-Panduan bebas ini telah disemak terhadap halaman bantuan Google. Timeline Visualizer tidak bersekutu dengan atau disokong oleh Google.
+Panduan bebas ini telah disemak terhadap halaman bantuan Google pada 24 Disember 2026. Timeline Visualizer tidak bersekutu dengan atau disokong oleh Google.

@@ -33,10 +33,10 @@
 - Upload the 512×512 app icon and 1024×500 feature graphic
 - Paste and proofread the listing text for English, Korean, Japanese, Simplified
   Chinese, Traditional Chinese, Spanish, French, German, Brazilian Portuguese,
-  Indonesian, and Vietnamese
+  Indonesian, Malay, and Vietnamese
 - Upload the five current screenshots and localized feature graphic for English,
-  Korean, and Japanese. Use the English graphics as the fallback for the other
-  eight locales
+  Korean, Japanese, Indonesian, and Malay. Use the English graphics as the
+  fallback for the other seven locales
 - Complete Data safety, content rating, target audience, ads, and app-access forms
 - Confirm the public privacy policy and support address work without signing in
 - Confirm the Play build opens Google Play, not GitHub Releases, for updates
