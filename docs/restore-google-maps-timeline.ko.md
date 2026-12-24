@@ -1,6 +1,6 @@
 # Google 지도 타임라인 복원하기
 
-[English](restore-google-maps-timeline.md) · [日本語](restore-google-maps-timeline.ja.md)
+[English](restore-google-maps-timeline.md) · [日本語](restore-google-maps-timeline.ja.md) · [Bahasa Indonesia](restore-google-maps-timeline.id.md) · [Bahasa Melayu](restore-google-maps-timeline.ms.md)
 
 휴대전화를 바꾸거나 Google 지도를 다시 설치한 뒤 이전 이동 기록이 보이지 않는다면,
 Google 지도에서 암호화된 타임라인 백업을 가져올 수 있습니다.

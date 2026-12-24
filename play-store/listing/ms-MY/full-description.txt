@@ -1,0 +1,41 @@
+Timeline Visualizer Asli ialah aplikasi Android daripada MahlerLab, pencipta projek sumber terbuka Timeline Visualizer. Tukarkan Garis Masa Google Maps anda kepada video perjalanan beranimasi dan simpan Jurnal Perjalanan peribadi pada telefon anda.
+
+Import eksport Garis Masa anda, pilih perjalanan atau julat tarikh, pratonton laluan anda, kemudian cipta MP4 untuk ditonton atau dikongsi.
+
+Bina Jurnal Perjalanan anda
+• Import Timeline.json untuk membina Jurnal yang kekal pada peranti ini
+• Kembali dengan eksport yang lebih baharu untuk mengekalkan butiran yang mungkin hilang dalam eksport kemudian
+• Video menggunakan laluan paling terperinci anda dan mengisi ruang kosong dengan sejarah Garis Masa
+• Peringatan pilihan yang senyap apabila eksport baharu berbaloi untuk diimport
+
+Ceritakan kisah anda
+• Cari perjalanan secara automatik atau masukkan tarikh secara manual
+• Cipta ringkasan bulanan, tahunan atau julat tersuai
+• Lukis laluan yang lebih terperinci daripada sampel lokasi mentah terkini, apabila tersedia
+• Peribadikan tajuk boleh guna semula seperti “Garis Masa Mina 2026”
+• Pratonton animasi sebelum mencipta video berkualiti penuh
+• Pilih paparan peta: Skala tetap, Luas, Seimbang atau Close-up
+• Seimbangkan perjalanan jauh dengan rentak perjalanan jauh dan pembingkaian perjalanan setempat
+• Eksport 480p hingga 2160p dalam format segi empat sama, potret atau lanskap, dengan resolusi dan kadar bingkai tersuai
+• Pilih 10 hingga 300 saat dan simpan pratetap sendiri dengan lalai
+• Abaikan lonjakan GPS terpencil secara konservatif, atau matikan penapisan
+• Akhiri dengan zum keluar yang lancar dan gambaran keseluruhan laluan lengkap
+• Teruskan penciptaan di latar belakang, dengan pemberitahuan
+• Simpan video secara automatik ke Movies/Timeline Visualizer pada Android 10 dan yang lebih baharu
+• Simpan atau kongsi gambaran keseluruhan laluan akhir 1080 × 1080
+
+Perlu memulihkan perjalanan lama terlebih dahulu?
+Buka panduan pemulihan berbahasa Melayu daripada aplikasi. Panduan ini menerangkan cara mengimport sandaran Garis Masa yang disulitkan dalam Google Maps, kemudian mengeksport fail JSON baharu untuk Timeline Visualizer. Aplikasi tidak pernah mengakses akaun Google atau sandaran yang disulitkan anda.
+
+Koleksi anda
+Perjalanan yang disimpan, ringkasan dan setiap video yang anda cipta dipaparkan dalam Koleksi dengan imej kecil, tajuk, tarikh, tempoh dan tempoh masa. Tambah fail MP4 lama, mainkannya dalam aplikasi, kongsi atau padam daripada koleksi dengan pengesahan.
+
+Navigasi mudah
+Beralih antara Koleksi, Cipta dan Tetapan daripada bar navigasi bawah. Paparan peta, rentak dan kualiti video menjadi lalai anda untuk video seterusnya.
+
+Direka bentuk untuk privasi
+Fail Garis Masa dan Jurnal Perjalanan anda tidak pernah dimuat naik, dan Jurnal dikecualikan daripada sandaran Android serta pemindahan peranti. Laluan, tajuk dan video yang dijana diproses pada peranti anda. Tiada log masuk Google, analitik, iklan atau kebenaran lokasi digunakan.
+
+Untuk melukis peta, aplikasi meminta petak peta daripada CARTO. Permintaan tersebut merangkumi koordinat petak peta kawasan dan maklumat rangkaian biasa, yang mungkin mendedahkan tempat dalam Garis Masa anda kepada CARTO. Aplikasi menerangkan perkara ini sebelum Garis Masa pertama dimuatkan dan membenarkan anda membatalkan.
+
+Timeline Visualizer ialah aplikasi sumber terbuka bebas. Ia tidak bersekutu dengan atau disokong oleh Google. Google Maps ialah tanda dagangan Google LLC.

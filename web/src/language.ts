@@ -232,3 +232,13 @@ export function formattingLocale(
 export function googleExportGuideUrl(platform: 'Android' | 'iOS', locale: LocaleTag): string {
   return `https://support.google.com/maps/answer/6258979?co=GENIE.Platform%3D${platform}&hl=${encodeURIComponent(locale)}`;
 }
+
+export function webPrivacyPolicyUrl(locale: LocaleTag): string {
+  if (locale === 'id') {
+    return 'https://github.com/mahlernim/google-timeline-visualizer/blob/main/docs/privacy-web.id.md';
+  }
+  if (locale === 'ms') {
+    return 'https://github.com/mahlernim/google-timeline-visualizer/blob/main/docs/privacy-web.ms.md';
+  }
+  return 'https://github.com/mahlernim/google-timeline-visualizer/blob/main/docs/privacy-web.md';
+}

@@ -5987,13 +5987,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openPrivacyPolicy() {
-        val language = resources.configuration.locales[0]?.language
-        val url = when (language) {
-            Locale.KOREAN.language -> PRIVACY_URL_KO
-            Locale.JAPANESE.language -> PRIVACY_URL_JA
-            else -> PRIVACY_URL
-        }
-        openWebPage(url, R.string.web_page_unavailable)
+        openWebPage(
+            privacyPolicyUrl(resources.configuration.locales[0]?.language),
+            R.string.web_page_unavailable,
+        )
     }
 
     private fun openRestoreGuide() {
@@ -6348,12 +6345,20 @@ class MainActivity : AppCompatActivity() {
             "https://github.com/mahlernim/google-timeline-visualizer/blob/main/docs/privacy.ko.md"
         private const val PRIVACY_URL_JA =
             "https://github.com/mahlernim/google-timeline-visualizer/blob/main/docs/privacy.ja.md"
+        private const val PRIVACY_URL_ID =
+            "https://github.com/mahlernim/google-timeline-visualizer/blob/main/docs/privacy.id.md"
+        private const val PRIVACY_URL_MS =
+            "https://github.com/mahlernim/google-timeline-visualizer/blob/main/docs/privacy.ms.md"
         private const val RESTORE_GUIDE_URL =
             "https://github.com/mahlernim/google-timeline-visualizer/blob/main/docs/restore-google-maps-timeline.md"
         private const val RESTORE_GUIDE_URL_KO =
             "https://github.com/mahlernim/google-timeline-visualizer/blob/main/docs/restore-google-maps-timeline.ko.md"
         private const val RESTORE_GUIDE_URL_JA =
             "https://github.com/mahlernim/google-timeline-visualizer/blob/main/docs/restore-google-maps-timeline.ja.md"
+        private const val RESTORE_GUIDE_URL_ID =
+            "https://github.com/mahlernim/google-timeline-visualizer/blob/main/docs/restore-google-maps-timeline.id.md"
+        private const val RESTORE_GUIDE_URL_MS =
+            "https://github.com/mahlernim/google-timeline-visualizer/blob/main/docs/restore-google-maps-timeline.ms.md"
         private const val TAG = "TimelineVisualizer"
         private const val JOURNAL_PROGRESS_MAX = 1_000
         private const val JOURNAL_ROUTE_PROGRESS_DELAY_MILLIS = 2_000L
@@ -6388,9 +6393,19 @@ class MainActivity : AppCompatActivity() {
                 addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             }
 
+        internal fun privacyPolicyUrl(language: String?): String = when (language) {
+            Locale.KOREAN.language -> PRIVACY_URL_KO
+            Locale.JAPANESE.language -> PRIVACY_URL_JA
+            "id", "in" -> PRIVACY_URL_ID
+            "ms" -> PRIVACY_URL_MS
+            else -> PRIVACY_URL
+        }
+
         internal fun restoreGuideUrl(language: String?): String = when (language) {
             Locale.KOREAN.language -> RESTORE_GUIDE_URL_KO
             Locale.JAPANESE.language -> RESTORE_GUIDE_URL_JA
+            "id", "in" -> RESTORE_GUIDE_URL_ID
+            "ms" -> RESTORE_GUIDE_URL_MS
             else -> RESTORE_GUIDE_URL
         }
     }

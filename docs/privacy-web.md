@@ -1,5 +1,7 @@
 # Timeline Visualizer web app privacy
 
+[Bahasa Indonesia](privacy-web.id.md) · [Bahasa Melayu](privacy-web.ms.md)
+
 **Effective date:** December 23, 2026
 
 **Developer:** MahlerLab

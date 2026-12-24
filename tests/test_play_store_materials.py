@@ -28,6 +28,7 @@ def test_listing_text_meets_play_limits():
         "de-DE",
         "pt-BR",
         "id-ID",
+        "ms-MY",
         "vi-VN",
     ):
         listing = PLAY_STORE / "listing" / locale
@@ -41,13 +42,13 @@ def test_primary_graphics_meet_play_dimensions_and_formats():
     assert png_info(icon) == (512, 512, 6)  # 32-bit RGBA PNG
     assert icon.stat().st_size <= 1_024 * 1_024
 
-    for locale in ("en", "ko", "ja"):
+    for locale in ("en", "ko", "ja", "id", "ms"):
         feature = PLAY_STORE / "assets" / f"feature-graphic-{locale}-1024x500.png"
         assert png_info(feature) == (1024, 500, 2)  # 24-bit RGB PNG
 
 
 def test_phone_screenshots_are_current_play_recommended_size():
-    for locale in ("en-US", "ko-KR", "ja-JP"):
+    for locale in ("en-US", "ko-KR", "ja-JP", "id-ID", "ms-MY"):
         screenshots = sorted((PLAY_STORE / "assets" / "screenshots" / locale).glob("*.png"))
         assert len(screenshots) == 5
         for screenshot in screenshots:
@@ -107,11 +108,15 @@ def test_localized_restoration_guides_are_complete_and_accessible():
         "en": ROOT / "docs/restore-google-maps-timeline.md",
         "ko": ROOT / "docs/restore-google-maps-timeline.ko.md",
         "ja": ROOT / "docs/restore-google-maps-timeline.ja.md",
+        "id": ROOT / "docs/restore-google-maps-timeline.id.md",
+        "ms": ROOT / "docs/restore-google-maps-timeline.ms.md",
     }
     diagrams = {
         "en": ROOT / "docs/images/restore-timeline-en.svg",
         "ko": ROOT / "docs/images/restore-timeline-ko.svg",
         "ja": ROOT / "docs/images/restore-timeline-ja.svg",
+        "id": ROOT / "docs/images/restore-timeline-id.svg",
+        "ms": ROOT / "docs/images/restore-timeline-ms.svg",
     }
     for locale, guide in guides.items():
         text = guide.read_text(encoding="utf-8")
@@ -161,4 +166,8 @@ def test_screenshot_alt_text_covers_every_localized_image():
     for stem in ("01 영상", "02 타임라인 파일", "03 영상 스타일", "04 영상 저장 완료", "05 설정"):
         assert stem in alt_text
     for stem in ("01 動画", "02 タイムライン ファイル", "03 動画スタイル", "04 動画を保存", "05 設定"):
+        assert stem in alt_text
+    for stem in ("01 Video", "02 File Linimasa", "03 Gaya video", "04 Video disimpan", "05 Setelan"):
+        assert stem in alt_text
+    for stem in ("01 Video", "02 Fail Garis Masa", "03 Gaya video", "04 Video disimpan", "05 Tetapan"):
         assert stem in alt_text

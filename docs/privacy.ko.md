@@ -1,6 +1,6 @@
 # 개인정보 보호 안내
 
-[English](privacy.md) · [日本語](privacy.ja.md)
+[English](privacy.md) · [日本語](privacy.ja.md) · [Bahasa Indonesia](privacy.id.md) · [Bahasa Melayu](privacy.ms.md)
 
 **시행일:** 2026년 10월 5일
 

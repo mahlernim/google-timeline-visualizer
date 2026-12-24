@@ -1,6 +1,6 @@
 # Google マップのタイムラインを復元する
 
-[English](restore-google-maps-timeline.md) · [한국어](restore-google-maps-timeline.ko.md)
+[English](restore-google-maps-timeline.md) · [한국어](restore-google-maps-timeline.ko.md) · [Bahasa Indonesia](restore-google-maps-timeline.id.md) · [Bahasa Melayu](restore-google-maps-timeline.ms.md)
 
 機種変更、Google マップの再インストール、端末の初期化後に以前の移動履歴が
 表示されない場合は、暗号化されたタイムラインのバックアップを Google マップへ

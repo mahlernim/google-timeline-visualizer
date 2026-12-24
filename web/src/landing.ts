@@ -1,5 +1,5 @@
 import './landing.css';
-import { activeLocale, readLanguagePreference, writeLanguagePreference, isLanguagePreference } from './language';
+import { activeLocale, readLanguagePreference, writeLanguagePreference, isLanguagePreference, webPrivacyPolicyUrl } from './language';
 import { populateLanguageSelect } from './language-select';
 import { applyFlowStrings, flowText } from './flow-i18n';
 import { mayAutoplay, platformLayout, landingPresentation, isInAppBrowser, isStandaloneDisplay } from './device';
@@ -34,6 +34,7 @@ function text(): void {
   document.querySelector('meta[name="description"]')?.setAttribute('content', flowText(locale, 'heroBody'));
   applyFlowStrings(document, locale);
   language.setAttribute('aria-label', flowText(locale, 'language'));
+  document.querySelector<HTMLAnchorElement>('a[data-flow="privacy"]')?.setAttribute('href', webPrivacyPolicyUrl(locale));
   populateLanguageSelect(language, preference, navigator.languages ?? [navigator.language]);
   toggle.textContent = flowText(locale, video.paused ? 'playDemo' : 'pauseDemo');
   shareButton.textContent = SHARE_STRINGS[locale].button;

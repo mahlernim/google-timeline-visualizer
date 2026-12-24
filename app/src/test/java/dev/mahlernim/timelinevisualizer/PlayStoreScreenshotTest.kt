@@ -56,6 +56,14 @@ class PlayStoreScreenshotTest {
     @Config(qualifiers = "ja-rJP-w360dp-h640dp-xxhdpi")
     fun renderJapaneseStoreScreenshots() = renderLocale("ja-JP")
 
+    @Test
+    @Config(qualifiers = "in-rID-w360dp-h640dp-xxhdpi")
+    fun renderIndonesianStoreScreenshots() = renderLocale("id-ID")
+
+    @Test
+    @Config(qualifiers = "ms-rMY-w360dp-h640dp-xxhdpi")
+    fun renderMalayStoreScreenshots() = renderLocale("ms-MY")
+
     private fun renderLocale(localeDirectory: String) {
         assumeTrue("Set GENERATE_STORE_SCREENSHOTS=true to render store screenshots", shouldGenerate())
         val context = ApplicationProvider.getApplicationContext<Context>()

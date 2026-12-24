@@ -29,3 +29,23 @@
 - 03 動画スタイル: 旅行プリセット、縦向き、経路アニメーションの長さ、タイトル設定を表示した作成画面。
 - 04 動画を保存: 韓国からフィリピンまでの詳しい移動経路を表示した自動保存動画のプレビュー、再生、共有、別名で保存、任意の移動経路の全体図の操作。
 - 05 設定: 地図表示、移動、経路表示、書き出し画質の初期値と、プライバシーおよびプロジェクトへのリンク。
+
+## Bahasa Indonesia
+
+- Ikon aplikasi: Pin peta berwarna magenta di atas jalur perjalanan melengkung berwarna plum gelap dengan latar belakang terang.
+- Grafik fitur: Jalur berwarna magenta menuju pin peta di samping tulisan “Setahun penuh. Satu peta bergerak.”
+- 01 Video: Koleksi Video dengan tiga kartu video perjalanan realistis serta tombol Buat video dan Tambahkan video.
+- 02 File Linimasa: Bagian sumber video baru dan pemberitahuan privasi yang menjelaskan bahwa file Linimasa tidak diunggah dan permintaan area peta dikirim ke CARTO.
+- 03 Gaya video: Alur buat video dengan prasetel perjalanan, format potret, durasi animasi rute, dan pengaturan judul.
+- 04 Video disimpan: Video selesai yang tersimpan otomatis dengan pratinjau rute detail Korea Selatan hingga Filipina serta tombol Tonton, Bagikan, Simpan sebagai, dan ikhtisar perjalanan opsional.
+- 05 Setelan: Bawaan video untuk tampilan peta, gerakan, tampilan rute, dan kualitas ekspor, diikuti tautan privasi dan proyek.
+
+## Bahasa Melayu
+
+- Ikon aplikasi: Pin peta berwarna magenta di atas laluan perjalanan melengkung berwarna plum gelap dengan latar belakang cerah.
+- Grafik ciri: Laluan berwarna magenta menuju pin peta di sebelah tulisan “Setahun penuh. Satu peta bergerak.”
+- 01 Video: Koleksi Video dengan tiga kad video perjalanan realistik serta butang Cipta video dan Tambah video.
+- 02 Fail Garis Masa: Bahagian sumber video baharu dan notis privasi yang menerangkan bahawa fail Garis Masa tidak dimuat naik dan permintaan kawasan peta dihantar kepada CARTO.
+- 03 Gaya video: Aliran cipta video dengan pratetap perjalanan, format potret, tempoh animasi laluan dan tetapan tajuk.
+- 04 Video disimpan: Video selesai yang disimpan secara automatik dengan pratonton laluan terperinci Korea Selatan ke Filipina serta butang Tonton, Kongsi, Simpan sebagai dan gambaran keseluruhan perjalanan pilihan.
+- 05 Tetapan: Lalai video untuk paparan peta, pergerakan, paparan laluan dan kualiti eksport, diikuti pautan privasi dan projek.
