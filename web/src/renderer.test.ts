@@ -683,4 +683,107 @@ describe('raster tile retry, Retry-After pacing, and classification', () => {
     expect(abortFetch).toHaveBeenCalledTimes(countBeforeAbort);
     releaseJourney(abortJourney);
   });
+
+  it('honors fixed backoff when Retry-After is 0', async () => {
+    vi.useFakeTimers();
+    const seen = new Set<string>();
+    const retried = new Set<string>();
+    const fetchMock = vi.fn(async (url: string) => {
+      if (!seen.has(url)) {
+        seen.add(url);
+        return new Response(null, { status: 503, headers: { 'Retry-After': '0' } });
+      }
+      retried.add(url);
+      return okResponse();
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => fakeBitmap()));
+
+    const singleTile: GeoPoint[] = [
+      { instant: new Date(0), latitude: 37.5665, longitude: 126.9780 },
+      { instant: new Date(60_000), latitude: 37.5666, longitude: 126.9781 },
+    ];
+    const journey = await prepareJourney(singleTile, FORMATS[0], 'steady', 15, undefined, undefined, 'raster');
+    const output = recordingCanvas(480, 480);
+    const framePromise = drawJourneyFrame(output.canvas, journey, { journeyProgress: 0, outroProgress: 0 }, text);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(retried.size).toBe(0);
+
+    await vi.advanceTimersByTimeAsync(299);
+    expect(retried.size).toBe(0);
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(retried.size).toBeGreaterThan(0);
+
+    await vi.runAllTimersAsync();
+    await framePromise;
+    expect(retried.size).toBe(seen.size);
+    releaseJourney(journey);
+  });
+
+  it('stops the sibling loader on terminal over-budget Retry-After before caller cleanup', async () => {
+    vi.useFakeTimers();
+    const deferred: Array<(response: Response) => void> = [];
+    const fetchMock = vi.fn((_url: string, init?: RequestInit) => new Promise<Response>((resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
+      deferred.push(resolve);
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => fakeBitmap()));
+
+    const journey = await prepareJourney(routePoints, FORMATS[2], 'steady', 15, undefined, undefined, 'raster');
+    expect(requiredTiles(journey.overviewViewport).length).toBeGreaterThanOrEqual(4);
+    const output = recordingCanvas(1080, 1080);
+    const framePromise = drawJourneyFrame(output.canvas, journey, { journeyProgress: 1, outroProgress: 1 }, text);
+    const rejection = expect(framePromise).rejects.toMatchObject({ name: 'TileLoadError', code: 'errorTileFetch' });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    // Tile A hits terminal 429 Retry-After: 30 while tile B is still in flight.
+    deferred[0](new Response(null, { status: 429, headers: { 'Retry-After': '30' } }));
+    await rejection;
+
+    // Resolving B before releaseJourney() must not start requests for tiles C or D.
+    deferred[1](okResponse());
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    releaseJourney(journey);
+  });
+
+  it('stops the sibling loader when a tile exhausts retries before caller cleanup', async () => {
+    vi.useFakeTimers();
+    let tileAUrl: string | undefined;
+    let resolveB!: (response: Response) => void;
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+      if (!tileAUrl) {
+        tileAUrl = url;
+      }
+      if (url === tileAUrl) {
+        return Promise.resolve(new Response(null, { status: 503 }));
+      }
+      return new Promise<Response>((resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
+        resolveB = resolve;
+      });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => fakeBitmap()));
+
+    const journey = await prepareJourney(routePoints, FORMATS[2], 'steady', 15, undefined, undefined, 'raster');
+    expect(requiredTiles(journey.overviewViewport).length).toBeGreaterThanOrEqual(4);
+    const output = recordingCanvas(1080, 1080);
+    const framePromise = drawJourneyFrame(output.canvas, journey, { journeyProgress: 1, outroProgress: 1 }, text);
+    const rejection = expect(framePromise).rejects.toMatchObject({ name: 'TileLoadError', code: 'errorTileFetch' });
+    await vi.advanceTimersByTimeAsync(2000);
+    await rejection;
+
+    const expectedCalls = TILE_MAX_RETRIES + 2; // 3 attempts for A + 1 in-flight request for B
+    expect(fetchMock).toHaveBeenCalledTimes(expectedCalls);
+
+    // Resolving B before releaseJourney() must not start requests for tiles C or D.
+    resolveB(okResponse());
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(fetchMock).toHaveBeenCalledTimes(expectedCalls);
+    releaseJourney(journey);
+  });
 });

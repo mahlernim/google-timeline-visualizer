@@ -240,7 +240,8 @@ export async function prepareJourney(
               if (retryAfterMs > TILE_MAX_RETRY_AFTER_MS || attempt >= TILE_MAX_RETRIES) {
                 throw new TileLoadError('errorTileFetch', 'Map images could not be loaded.');
               }
-              nextAllowedAt = Math.max(nextAllowedAt, Date.now() + retryAfterMs);
+              const backoffMs = TILE_BACKOFF_MS[attempt] ?? TILE_BACKOFF_MS[TILE_BACKOFF_MS.length - 1];
+              nextAllowedAt = Math.max(nextAllowedAt, Date.now() + Math.max(retryAfterMs, backoffMs));
               continue;
             }
           }
@@ -534,13 +535,15 @@ export async function drawJourneyFrame(
       coordinates.push({ x, y });
     }
   }
+  let failed = false;
   let index = 0;
   const draw = async (): Promise<void> => {
-    while (index < coordinates.length) {
+    while (!failed && index < coordinates.length) {
       signal?.throwIfAborted();
       const { x, y } = coordinates[index++];
       const key = tileKey({ zoom: viewport.zoom, x: ((x % count) + count) % count, y });
       const image = await journey.tileCache!.get(key);
+      if (failed) return;
       signal?.throwIfAborted();
       const [left, top] = worldToCanvas({ x: x / count, y: y / count }, viewport, canvas);
       const width = canvas.width / count / (viewport.maxX - viewport.minX);
@@ -548,7 +551,13 @@ export async function drawJourneyFrame(
       context.drawImage(image, left, top, width, height);
     }
   };
-  await Promise.all([draw(), draw()]);
+  try {
+    await Promise.all([draw(), draw()]);
+  } catch (error) {
+    failed = true;
+    journey.tileCache.dispose();
+    throw error;
+  }
   signal?.throwIfAborted();
   drawFrame(canvas, journey, frame, text, false);
 }
