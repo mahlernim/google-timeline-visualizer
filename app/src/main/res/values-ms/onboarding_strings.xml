@@ -1,0 +1,15 @@
+<resources>
+    <string name="onboarding_video_title">Tonton semula perjalanan anda</string>
+    <string name="onboarding_video_body">Apabila Garis Masa Google Maps diaktifkan, perjalanan anda direkodkan pada peranti anda. Timeline Visualizer menukarkan sejarah tersebut kepada video perjalanan beranimasi.</string>
+    <string name="onboarding_import_title">Sedia mengimport Garis Masa anda?</string>
+    <string name="onboarding_import_body">Eksport fail Garis Masa Google Maps anda, kemudian kembali ke sini dan pilih fail yang disimpan.</string>
+    <string name="onboarding_next">Seterusnya</string>
+    <string name="onboarding_export_instructions">Lihat arahan eksport</string>
+    <string name="onboarding_choose_file">Pilih fail Garis Masa</string>
+    <string name="onboarding_explore">Terokai aplikasi dahulu</string>
+    <string name="onboarding_local_privacy">Timeline Visualizer memproses fail Garis Masa anda pada peranti anda dan tidak pernah memuat naiknya ke pelayan luaran.</string>
+    <string name="export_guide_title">Eksport fail Garis Masa anda</string>
+    <string name="export_guide_new_timeline">Baru menggunakan Garis Masa? Aktifkannya dalam Google Maps untuk mula merekodkan perjalanan akan datang. Perjalanan sebelum ia diaktifkan tidak dapat dipulihkan. Kembali untuk mengeksport selepas beberapa perjalanan direkodkan.</string>
+    <string name="export_guide_steps">1. Buka Tetapan telefon anda.\n\n2. Pergi ke Lokasi → Perkhidmatan lokasi → Garis Masa.\n\n3. Ketik Eksport data Garis Masa dan simpan fail di tempat yang mudah dicari. Ia biasanya dinamakan Timeline.json.\n\n4. Kembali ke Timeline Visualizer dan ketik Pilih fail Garis Masa.</string>
+    <string name="export_guide_settings_note">Nama menu mungkin berbeza mengikut telefon. Butang di bawah membuka tetapan Lokasi; teruskan ke Garis Masa dari sana.</string>
+</resources>

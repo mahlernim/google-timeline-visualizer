@@ -25,13 +25,14 @@ internal fun filterTripZones(zones: List<String>, query: String): List<String> {
     if (trimmed.isEmpty()) return zones
     val ianaTerm = trimmed.replace(' ', '_')
     val lower = trimmed.lowercase(Locale.ROOT)
-    val aliasMatches = if (lower.length >= 2) {
-        TRIP_ZONE_ALIASES.entries
-            .filter { (alias, _) -> alias.startsWith(lower) }
-            .flatMapTo(mutableSetOf()) { (_, zoneIds) -> zoneIds }
-    } else {
-        emptySet()
-    }
+    val aliasMatches = TRIP_ZONE_ALIASES[lower]
+        ?: if (lower.length >= 2) {
+            TRIP_ZONE_ALIASES.entries
+                .filter { (alias, _) -> alias.startsWith(lower) }
+                .flatMapTo(mutableSetOf()) { (_, zoneIds) -> zoneIds }
+        } else {
+            emptySet()
+        }
     return zones.filter { it.contains(ianaTerm, ignoreCase = true) || it in aliasMatches }
 }
 

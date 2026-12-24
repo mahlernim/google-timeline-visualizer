@@ -28,8 +28,9 @@ class TripZonePickerTest {
         assertEquals(listOf("Asia/Jakarta", "Asia/Pontianak"), filterTripZones(sampleZones, "WIB"))
         assertEquals(listOf("Asia/Jakarta", "Asia/Pontianak"), filterTripZones(sampleZones, "wib"))
         assertEquals(listOf("Asia/Makassar"), filterTripZones(sampleZones, "Wita"))
-        // "WIT" is also a prefix of "WITA", so prefix matching includes Asia/Makassar alongside Asia/Jayapura.
-        assertEquals(listOf("Asia/Jayapura", "Asia/Makassar"), filterTripZones(sampleZones, "WIT"))
+        assertEquals(listOf("Asia/Makassar"), filterTripZones(sampleZones, "wita"))
+        assertEquals(listOf("Asia/Jayapura"), filterTripZones(sampleZones, "WIT"))
+        assertEquals(listOf("Asia/Jayapura"), filterTripZones(sampleZones, "wit"))
         assertEquals(listOf("Asia/Kuala_Lumpur", "Asia/Kuching"), filterTripZones(sampleZones, "MYT"))
         assertEquals(listOf("Asia/Makassar"), filterTripZones(sampleZones, "bali"))
         assertEquals(
