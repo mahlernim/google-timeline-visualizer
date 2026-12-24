@@ -1,5 +1,7 @@
 # タイムライン ビジュアライザーのプライバシー
 
+[English](privacy.md) · [한국어](privacy.ko.md) · [Bahasa Indonesia](privacy.id.md) · [Bahasa Melayu](privacy.ms.md)
+
 **適用日:** 2026年10月5日
 
 タイムライン ファイルはアップロードされません。タイムライン ビジュアライザーは、選択したGoogle マップのTimeline.jsonをAndroid端末内で読み取り、プレビュー、MP4動画、全経路画像を端末内で作成します。

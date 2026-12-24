@@ -1,6 +1,6 @@
 import './style.css';
 import './workflow.css';
-import { createI18n, activeLocale, formattingLocale, googleExportGuideUrl, readLanguagePreference, writeLanguagePreference, isLanguagePreference } from './i18n';
+import { createI18n, activeLocale, formattingLocale, googleExportGuideUrl, webPrivacyPolicyUrl, readLanguagePreference, writeLanguagePreference, isLanguagePreference } from './i18n';
 import type { I18n, TextKey } from './i18n';
 import { applyStrings, syncDocumentLang } from './i18n-dom';
 import { applyFlowStrings, flowText } from './flow-i18n';
@@ -377,6 +377,7 @@ function localize(): void {
   applyFlowStrings(document, i18n.locale);
   el<HTMLAnchorElement>('google-guide-android').href = googleExportGuideUrl('Android', i18n.locale);
   el<HTMLAnchorElement>('google-guide-ios').href = googleExportGuideUrl('iOS', i18n.locale);
+  el<HTMLAnchorElement>('privacy-policy-link').href = webPrivacyPolicyUrl(i18n.locale);
   populateLanguageSelect(language, languagePreference, languages());
   populateDates();
   const resolved = distanceUnit();

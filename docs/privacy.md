@@ -1,6 +1,6 @@
 # Privacy
 
-[한국어](privacy.ko.md) · [日本語](privacy.ja.md)
+[한국어](privacy.ko.md) · [日本語](privacy.ja.md) · [Bahasa Indonesia](privacy.id.md) · [Bahasa Melayu](privacy.ms.md)
 
 **Effective date:** October 5, 2026
 

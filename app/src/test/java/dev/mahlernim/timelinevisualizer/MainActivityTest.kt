@@ -631,7 +631,21 @@ class MainActivityTest {
     fun restorationGuideHasLocalizedUrlsAndEnglishFallback() {
         assertTrue(MainActivity.restoreGuideUrl("ko").endsWith("restore-google-maps-timeline.ko.md"))
         assertTrue(MainActivity.restoreGuideUrl("ja").endsWith("restore-google-maps-timeline.ja.md"))
+        assertTrue(MainActivity.restoreGuideUrl("id").endsWith("restore-google-maps-timeline.id.md"))
+        assertTrue(MainActivity.restoreGuideUrl("in").endsWith("restore-google-maps-timeline.id.md"))
+        assertTrue(MainActivity.restoreGuideUrl("ms").endsWith("restore-google-maps-timeline.ms.md"))
         assertTrue(MainActivity.restoreGuideUrl("fr").endsWith("restore-google-maps-timeline.md"))
+    }
+
+    @Test
+    fun privacyPolicyHasLocalizedUrlsAndEnglishFallback() {
+        assertTrue(MainActivity.privacyPolicyUrl("en").endsWith("docs/privacy.md"))
+        assertTrue(MainActivity.privacyPolicyUrl("ko").endsWith("docs/privacy.ko.md"))
+        assertTrue(MainActivity.privacyPolicyUrl("ja").endsWith("docs/privacy.ja.md"))
+        assertTrue(MainActivity.privacyPolicyUrl("id").endsWith("docs/privacy.id.md"))
+        assertTrue(MainActivity.privacyPolicyUrl("in").endsWith("docs/privacy.id.md"))
+        assertTrue(MainActivity.privacyPolicyUrl("ms").endsWith("docs/privacy.ms.md"))
+        assertTrue(MainActivity.privacyPolicyUrl("fr").endsWith("docs/privacy.md"))
     }
 
     @Test

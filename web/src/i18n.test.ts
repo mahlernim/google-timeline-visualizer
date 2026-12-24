@@ -4,6 +4,7 @@ import {
   CATALOGS,
   createI18n,
   googleExportGuideUrl,
+  webPrivacyPolicyUrl,
   interpolate,
   LANGUAGE_NAMES,
   LOCALES,
@@ -669,6 +670,15 @@ describe('platform-neutral copy and export guide URLs', () => {
       .toBe('https://support.google.com/maps/answer/6258979?co=GENIE.Platform%3DAndroid&hl=ms');
     expect(googleExportGuideUrl('iOS', 'ms'))
       .toBe('https://support.google.com/maps/answer/6258979?co=GENIE.Platform%3DiOS&hl=ms');
+  });
+
+  it('builds localized web privacy policy URLs', () => {
+    expect(webPrivacyPolicyUrl('id'))
+      .toBe('https://github.com/mahlernim/google-timeline-visualizer/blob/main/docs/privacy-web.id.md');
+    expect(webPrivacyPolicyUrl('ms'))
+      .toBe('https://github.com/mahlernim/google-timeline-visualizer/blob/main/docs/privacy-web.ms.md');
+    expect(webPrivacyPolicyUrl('en'))
+      .toBe('https://github.com/mahlernim/google-timeline-visualizer/blob/main/docs/privacy-web.md');
   });
 
   it('keeps share and encoder errors platform-neutral in every locale', () => {

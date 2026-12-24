@@ -1,6 +1,6 @@
 # Restore Google Maps Timeline
 
-[한국어](restore-google-maps-timeline.ko.md) · [日本語](restore-google-maps-timeline.ja.md)
+[한국어](restore-google-maps-timeline.ko.md) · [日本語](restore-google-maps-timeline.ja.md) · [Bahasa Indonesia](restore-google-maps-timeline.id.md) · [Bahasa Melayu](restore-google-maps-timeline.ms.md)
 
 If older trips are missing after changing phones, reinstalling Google Maps, or
 resetting a device, you may be able to import an encrypted Timeline backup into
