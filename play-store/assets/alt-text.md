@@ -34,7 +34,7 @@
 
 - Ikon aplikasi: Pin peta berwarna magenta di atas jalur perjalanan melengkung berwarna plum gelap dengan latar belakang terang.
 - Grafik fitur: Jalur berwarna magenta menuju pin peta di samping tulisan “Setahun penuh. Satu peta bergerak.”
-- 01 Video: Koleksi menampilkan kartu penyiapan Jurnal Perjalanan dengan tombol Siapkan Jurnal, satu kartu video Seoul to Bohol dengan tombol Tonton, Bagikan, dan Lainnya, serta bilah navigasi bawah.
+- 01 Video: Koleksi menampilkan kartu penyiapan Jurnal Perjalanan dengan tombol Siapkan Jurnal, satu kartu video Seoul to Bohol dengan tombol Tonton, Bagikan, dan ikon opsi Lainnya, serta bilah navigasi bawah.
 - 02 File Linimasa: Layar Siapkan Jurnal Perjalanan Anda dengan penjelasan singkat serta tombol Impor Linimasa, Dapatkan file Linimasa, dan Cadangkan dan pulihkan Linimasa.
 - 03 Gaya video: Langkah 2 dari 3 alur pembuatan video yang menampilkan pilihan Prasetel, durasi animasi rute, dan kolom judul, beserta bilah navigasi bawah.
 - 04 Video disimpan: Layar Video siap dengan pratinjau rute Korea Selatan ke Filipina serta tombol Tonton, Bagikan, dan Selesai di atas bilah navigasi bawah.
@@ -44,7 +44,7 @@
 
 - Ikon aplikasi: Pin peta berwarna magenta di atas laluan perjalanan melengkung berwarna plum gelap dengan latar belakang cerah.
 - Grafik ciri: Laluan berwarna magenta menuju pin peta di sebelah tulisan “Setahun penuh. Satu peta bergerak.”
-- 01 Video: Koleksi memaparkan kad penyediaan Jurnal Perjalanan dengan butang Sediakan Jurnal, satu kad video Seoul to Bohol dengan butang Tonton, Kongsi dan Lagi, serta bar navigasi bawah.
+- 01 Video: Koleksi memaparkan kad penyediaan Jurnal Perjalanan dengan butang Sediakan Jurnal, satu kad video Seoul to Bohol dengan butang Tonton, Kongsi dan ikon pilihan Lagi, serta bar navigasi bawah.
 - 02 Fail Garis Masa: Skrin Sediakan Jurnal Perjalanan anda dengan penerangan ringkas serta butang Import Garis Masa, Dapatkan fail Garis Masa dan Sandarkan dan pulihkan Garis Masa.
 - 03 Gaya video: Langkah 2 daripada 3 aliran penciptaan video yang memaparkan pilihan Pratetap, tempoh animasi laluan dan medan tajuk, bersama bar navigasi bawah.
 - 04 Video disimpan: Skrin Video sedia dengan pratonton laluan Korea Selatan ke Filipina serta butang Tonton, Kongsi dan Selesai di atas bar navigasi bawah.
