@@ -296,16 +296,7 @@ class Mp4Exporter(
         val configured = VideoEncoderSupport.firstUsable(candidates) { candidate ->
             val codec = MediaCodec.createByCodecName(candidate.name)
             try {
-                val format = MediaFormat.createVideoFormat(
-                    MediaFormat.MIMETYPE_VIDEO_AVC,
-                    videoFormat.width,
-                    videoFormat.height,
-                ).apply {
-                    setInteger(MediaFormat.KEY_COLOR_FORMAT, candidate.colorFormat)
-                    setInteger(MediaFormat.KEY_BIT_RATE, videoFormat.bitrate)
-                    setFloat(MediaFormat.KEY_FRAME_RATE, videoFormat.frameRate.value.toFloat())
-                    setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
-                }
+                val format = VideoEncoderSupport.createMediaFormat(videoFormat, candidate)
                 codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
                 codec.start()
                 codec

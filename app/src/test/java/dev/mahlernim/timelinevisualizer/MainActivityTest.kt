@@ -919,6 +919,56 @@ class MainActivityTest {
     }
 
     @Test
+    fun bitrateCappedEncoderExplainsAdaptationKeepsSavedFormatAndConfiguresAdaptedBitrate() {
+        val uhd = dev.mahlernim.timelinevisualizer.render.ExportFormatSettings(2160, 30)
+            .format(dev.mahlernim.timelinevisualizer.render.VideoAspectRatio.LANDSCAPE)
+        val cappedProfile = dev.mahlernim.timelinevisualizer.export.EncoderProfile(
+            name = "capped.avc",
+            hardwareAccelerated = true,
+            widthRange = 240..3840,
+            heightRange = 240..3840,
+            widthAlignment = 2,
+            heightAlignment = 2,
+            bitrateRange = 1_000_000..15_000_000,
+            maxFrameRateFor = { _, _ -> 60.0 },
+            colorFormats = setOf(android.media.MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Planar),
+        )
+        val supported = dev.mahlernim.timelinevisualizer.export.VideoEncoderSupport
+            .select(uhd, listOf(cappedProfile)) as dev.mahlernim.timelinevisualizer.export.EncoderSupport.Supported
+        val mediaFormat = dev.mahlernim.timelinevisualizer.export.VideoEncoderSupport.createMediaFormat(uhd, supported)
+        assertEquals(15_000_000, mediaFormat.getInteger(android.media.MediaFormat.KEY_BIT_RATE))
+
+        val activity = launchActivity()
+        activity.videoEncoderProfilesOverride = listOf(cappedProfile)
+        activity.findViewById<View>(R.id.navigationSettings).performClick()
+        val resolution = activity.findViewById<AutoCompleteTextView>(R.id.videoQualityDropdown)
+        resolution.onItemClickListener?.onItemClick(null, null, 4, 4)
+
+        val warning = activity.findViewById<TextView>(R.id.videoFormatWarningText)
+        assertEquals(View.VISIBLE, warning.visibility)
+        assertTrue(warning.text.toString().contains("15"))
+        assertTrue(warning.text.toString().contains("2160"))
+        assertEquals(2160, CameraSettingsPreferences(context).load().effectiveExportFormat.shortEdge)
+        assertEquals(FrameRate.of(30), CameraSettingsPreferences(context).load().effectiveExportFormat.frameRate)
+
+        val status = dev.mahlernim.timelinevisualizer.export.resolveVideoFormatStatus(activity, uhd, listOf(cappedProfile))
+        assertTrue(status.supported)
+        assertTrue(status.message!!.contains("15"))
+
+        val unsupportedProfile = cappedProfile.copy(widthRange = 240..720, heightRange = 240..720)
+        val unsupported = dev.mahlernim.timelinevisualizer.export.resolveVideoFormatStatus(
+            activity,
+            uhd,
+            listOf(unsupportedProfile),
+        )
+        assertEquals(false, unsupported.supported)
+        assertEquals(
+            activity.getString(R.string.format_not_supported_with_rate, uhd.width, uhd.height, uhd.frameRate),
+            unsupported.message,
+        )
+    }
+
+    @Test
     fun milesOverrideUpdatesSettingsSummaryAndPreviewRendering() {
         val activity = launchActivity()
         activity.findViewById<View>(R.id.navigationSettings).performClick()

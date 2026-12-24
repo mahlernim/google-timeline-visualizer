@@ -322,6 +322,7 @@
     <string name="view_in_library">在媒體庫中查看</string>
     <plurals name="recent_day_recap"><item quantity="other">最近%d天回顧</item></plurals>
     <string name="format_not_supported_with_rate">此裝置無法製作 %1$d × %2$d、%3$s fps 的影片。請選擇較低的解析度或影格率。</string>
+    <string name="format_bitrate_adapted">此裝置將 %2$d × %3$d、%4$s fps 影片的位元率限制為 %1$s Mbps。匯出時會保留所選解析度與影格率，並使用較低位元率。</string>
     <string name="resolution_1440">1440p</string><string name="resolution_2160">2160p</string>
     <string name="frame_rate">影格率</string><string name="frame_rate_value">%1$s fps</string><string name="custom_action">自訂…</string>
     <string name="preset_resolution_selected">%1$dp · %2$d × %3$d</string><string name="custom_resolution_selected">自訂 · %1$d × %2$d</string><string name="custom_frame_rate_selected">自訂 · %1$s fps</string>

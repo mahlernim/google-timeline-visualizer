@@ -31,5 +31,15 @@ class LocalizedLanguageResourcesTest {
         assertNotEquals("Version 3.0.0 (42)", localizedVersion)
         assertTrue(localizedVersion.contains("3.0.0"))
         assertTrue(localizedVersion.contains("42"))
+
+        val adaptedBitrate = context.getString(R.string.format_bitrate_adapted, "15", 3840, 2160, "30")
+        assertFalse(adaptedBitrate.contains("%1\$s"))
+        assertFalse(adaptedBitrate.contains("%2\$d"))
+        assertFalse(adaptedBitrate.contains("%3\$d"))
+        assertFalse(adaptedBitrate.contains("%4\$s"))
+        assertTrue(adaptedBitrate.contains("15"))
+        assertTrue(adaptedBitrate.contains("3840"))
+        assertTrue(adaptedBitrate.contains("2160"))
+        assertTrue(adaptedBitrate.contains("30"))
     }
 }

@@ -240,6 +240,7 @@
     <string name="format_landscape_1080">Lanskap · 1920×1080</string>
     <string name="format_not_supported">Perangkat ini tidak dapat membuat video %1$d×%2$d. Pilih format lain.</string>
     <string name="format_not_supported_with_rate">Perangkat ini tidak dapat membuat video %1$d×%2$d pada %3$s fps. Pilih resolusi atau laju bingkai lebih rendah.</string>
+    <string name="format_bitrate_adapted">Perangkat ini membatasi bitrate video hingga %1$s Mbps untuk %2$d×%3$d pada %4$s fps. Ekspor akan tetap memakai resolusi dan laju frame yang dipilih dengan bitrate lebih rendah.</string>
     <string name="restore_advanced_defaults">Pulihkan bawaan</string>
     <string name="advanced_defaults_restored">Setelan lanjutan dipulihkan</string>
     <string name="use_exact_dates">Pilih tanggal tepat</string>
