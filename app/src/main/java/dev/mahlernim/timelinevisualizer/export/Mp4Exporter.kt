@@ -115,14 +115,6 @@ class Mp4Exporter(
         }
 
         val (codec, encoder) = configureEncoder(videoFormat, encoderCandidates)
-        onProgress(
-            ExportProgress(
-                PREPARING_PROGRESS_WEIGHT,
-                ExportPhase.CREATING_VIDEO,
-                0,
-                journeyFrameCount,
-            ).withEncoder(encoder),
-        )
         val descriptor = contentResolver.openFileDescriptor(destination, "rwt") ?: run {
             runCatching { codec.stop() }
             runCatching { codec.release() }
@@ -187,6 +179,14 @@ class Mp4Exporter(
         var vector: dev.mahlernim.timelinevisualizer.render.VectorBasemapRenderer? = null
         var exportFailure: Throwable? = null
         try {
+            onProgress(
+                ExportProgress(
+                    PREPARING_PROGRESS_WEIGHT,
+                    ExportPhase.CREATING_VIDEO,
+                    0,
+                    journeyFrameCount,
+                ).withEncoder(encoder),
+            )
             if (useVectorBasemap) vector = dev.mahlernim.timelinevisualizer.render.VectorBasemapRenderer.create(requireNotNull(context),width,height)
             for (frame in 0 until frameCount) {
                 coroutineContext.ensureActive()
