@@ -4083,6 +4083,7 @@ class MainActivity : AppCompatActivity() {
         val existing = cameraSettings.effectiveExportFormat
         val input = TextInputEditText(this).apply {
             id = R.id.customFrameRateInput
+            isSingleLine = true
             keyListener = DigitsKeyListener.getInstance("0123456789.,")
             setRawInputType(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
             imeHintLocales = resources.configuration.locales

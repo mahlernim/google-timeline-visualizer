@@ -880,6 +880,7 @@ class MainActivityTest {
         val typeDialog = ShadowDialog.getLatestDialog() as AlertDialog
         val typeInput = typeDialog.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.customFrameRateInput)!!
         assertEquals(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL, typeInput.inputType)
+        assertEquals(1, typeInput.maxLines)
         assertTrue(typeInput.keyListener is DigitsKeyListener)
         typeInput.editableText!!.replace(0, typeInput.editableText!!.length, "29,97")
         assertEquals("29,97", typeInput.text.toString())
