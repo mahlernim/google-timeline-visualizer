@@ -776,18 +776,37 @@ class MainActivityTest {
             R.string.language_name_en, R.string.language_name_ko, R.string.language_name_ja,
             R.string.language_name_zh_cn, R.string.language_name_zh_tw, R.string.language_name_es,
             R.string.language_name_fr, R.string.language_name_de, R.string.language_name_pt_br,
-            R.string.language_name_id, R.string.language_name_vi,
+            R.string.language_name_id, R.string.language_name_vi, R.string.language_name_ms,
         )
         val resolvedLanguage = AppLanguage.selectionIndex(
             "",
             android.content.res.Resources.getSystem().configuration.locales.toLanguageTags(),
         )
         assertEquals(activity.getString(languageNames[resolvedLanguage]), activity.findViewById<AutoCompleteTextView>(R.id.languageDropdown).text.toString())
-        assertEquals(11, activity.findViewById<AutoCompleteTextView>(R.id.languageDropdown).adapter.count)
+        assertEquals(12, activity.findViewById<AutoCompleteTextView>(R.id.languageDropdown).adapter.count)
         assertEquals(
             activity.getString(R.string.app_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
             activity.findViewById<TextView>(R.id.versionText).text.toString(),
         )
+    }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "ms-rMY")
+    fun freshMalayMalaysiaLaunchShowsBahasaMelayuInSettings() {
+        val systemConfig = android.content.res.Resources.getSystem().configuration
+        val originalLocales = systemConfig.locales
+        try {
+            systemConfig.setLocales(android.os.LocaleList(java.util.Locale.forLanguageTag("ms-MY")))
+            val activity = launchActivity()
+            activity.findViewById<View>(R.id.navigationSettings).performClick()
+            assertEquals(
+                "Bahasa Melayu",
+                activity.findViewById<AutoCompleteTextView>(R.id.languageDropdown).text.toString(),
+            )
+            assertEquals(12, activity.findViewById<AutoCompleteTextView>(R.id.languageDropdown).adapter.count)
+        } finally {
+            systemConfig.setLocales(originalLocales)
+        }
     }
 
     @Test

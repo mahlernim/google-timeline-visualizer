@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 
 
-@pytest.mark.parametrize("directory", ["values-in", "values-vi"])
+@pytest.mark.parametrize("directory", ["values-in", "values-vi", "values-ms"])
 def test_new_languages_cover_resources_and_preserve_format_arguments(directory):
     resources = ROOT / "app/src/main/res"
     source = {
@@ -29,7 +29,7 @@ def test_new_languages_cover_resources_and_preserve_format_arguments(directory):
         translated = localized[name]
         assert translated.tag == original.tag, name
         if original.tag == "plurals":
-            # Both languages use CLDR's single 'other' cardinal category.
+            # Indonesian, Vietnamese, and Malay use CLDR's single 'other' cardinal category.
             assert [item.attrib["quantity"] for item in translated] == ["other"], name
             baseline = original.find("item[@quantity='other']")
             text = "".join(translated[0].itertext())
