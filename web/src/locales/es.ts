@@ -194,6 +194,7 @@ export const es: Strings = {
   errorNoUsableLocations: 'No se encontró ningún historial de ubicaciones guardado en este archivo. Comprueba que la cronología esté activada en Google Maps y vuelve a exportarla e intentarlo tras unos días de viajes registrados.',
   errorFileUnreadable: 'No se pudo leer el archivo seleccionado.',
   errorSampleUnavailable: 'No se pudo cargar el ejemplo ficticio.',
+  errorMapTilesFailed: 'No se pudieron cargar las imágenes del mapa. Comprueba tu conexión e inténtalo de nuevo.',
   errorPreviewFailed: 'No se pudo generar la vista previa.',
   errorExportFailed: 'La creación del vídeo ha fallado.',
   errorShareUnavailable: 'No se pudo compartir el vídeo. Selecciona Descargar MP4 para guardarlo.',

@@ -10,7 +10,7 @@ import { buildVideoFormat, compatibilityStatusKey, createFormatProbe, estimatedO
 import type { VideoAspectRatio, ResolvedVideoFormat } from './video-format';
 import { ImportError } from './import-types';
 import type { TimelineScan, RangeRequest } from './import-types';
-import { AppError, VectorMapError } from './errors';
+import { AppError, fallbackErrorTextKey, VectorMapError } from './errors';
 import { cumulativeDistances } from './geo';
 import { populateLanguageSelect } from './language-select';
 import {
@@ -269,7 +269,7 @@ function renderStatus(): void {
   el('error-message').textContent = errorText?.() ?? '';
   retryRasterButton.hidden = busy || retryRasterAction === null;
 }
-function fail(error: unknown): void {
+function fail(error: unknown, fallbackKey: 'errorPreviewFailed' | 'errorExportFailed' = 'errorPreviewFailed'): void {
   const code = error instanceof ImportError ? error.code : error instanceof Error ? error.message : '';
   const parseKeys: Record<string, TextKey> = {
     'malformed-json': 'errorMalformedJson', 'empty-file': 'errorEmptyFile',
@@ -289,8 +289,7 @@ function fail(error: unknown): void {
   else if (error instanceof AppError && error.code === 'errorFormatUnsupported') {
     const format = currentFormat();
     errorText = () => i18n.t('errorFormatUnsupported', { width: format.width, height: format.height, fps: format.frameRate });
-  } else if (error instanceof AppError) errorText = () => i18n.t(error.code);
-  else errorText = () => i18n.t('errorPreviewFailed');
+  } else errorText = () => i18n.t(fallbackErrorTextKey(error, fallbackKey));
   renderStatus();
 }
 function refresh(): void {
@@ -413,6 +412,7 @@ async function job(
   label: FlowKey,
   work: (signal: AbortSignal, current: () => boolean) => Promise<void>,
   onError?: (error: unknown) => void,
+  fallbackKey: 'errorPreviewFailed' | 'errorExportFailed' = 'errorPreviewFailed',
 ): Promise<void> {
   controller?.abort();
   const id = ++generation;
@@ -433,7 +433,7 @@ async function job(
       if (step === 0 && !scan) resetSource();
       statusText = () => '';
       onError?.(error);
-      fail(error);
+      fail(error, fallbackKey);
     }
   }
   finally {
@@ -689,7 +689,7 @@ async function runExport(): Promise<void> {
     if (canRetryWithImageMap(error instanceof VectorMapError, style, step)) {
       retryRasterAction = 'export';
     }
-  });
+  }, 'errorExportFailed');
 }
 previewButton.addEventListener('click', () => { void runPreview(); });
 createButton.addEventListener('click', () => { void runExport(); });

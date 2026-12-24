@@ -185,6 +185,7 @@ export const de: Strings = {
   errorNoUsableLocations: 'In dieser Datei wurde kein gespeicherter Standortverlauf gefunden. Prüfe, ob die Zeitachse in Google Maps aktiviert ist, und versuche den Export nach einigen Tagen mit aufgezeichneten Reisen erneut.',
   errorFileUnreadable: 'Die ausgewählte Datei konnte nicht gelesen werden.',
   errorSampleUnavailable: 'Das fiktive Beispiel konnte nicht geladen werden.',
+  errorMapTilesFailed: 'Die Kartenbilder konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.',
   errorPreviewFailed: 'Vorschau fehlgeschlagen.',
   errorExportFailed: 'Videoerstellung fehlgeschlagen.',
   errorShareUnavailable: 'Das Video konnte nicht geteilt werden. Wählen Sie zum Speichern „MP4 herunterladen“.',

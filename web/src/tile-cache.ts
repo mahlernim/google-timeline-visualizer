@@ -1,3 +1,5 @@
+import { TileLoadError } from './errors';
+
 export const TILE_CACHE_BYTES = 32 * 1024 * 1024;
 export interface DecodedTile { width: number; height: number; close?: () => void }
 interface Entry<T> { image: T; bytes: number }
@@ -38,7 +40,7 @@ export class TileCache<T extends DecodedTile> {
       const image = await this.load(key, this.controller.signal);
       if (this.controller.signal.aborted) { image.close?.(); this.controller.signal.throwIfAborted(); }
       const bytes = image.width * image.height * 4;
-      if (bytes > this.budget) { image.close?.(); throw new Error('Map tile exceeds the image budget.'); }
+      if (bytes > this.budget) { image.close?.(); throw new TileLoadError('errorTileBudget', 'Map tile exceeds the image budget.'); }
       while (this.bytes + bytes > this.budget) {
         const oldest = this.entries.entries().next().value;
         if (!oldest) break;

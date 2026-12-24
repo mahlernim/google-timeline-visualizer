@@ -194,6 +194,7 @@ export const fr: Strings = {
   errorNoUsableLocations: 'Aucun historique de localisation enregistré n’a été trouvé dans ce fichier. Vérifiez que Vos trajets est activé dans Google Maps, puis exportez-le à nouveau et réessayez après quelques jours de trajets enregistrés.',
   errorFileUnreadable: 'Le fichier sélectionné n’a pas pu être lu.',
   errorSampleUnavailable: 'L’exemple fictif n’a pas pu être chargé.',
+  errorMapTilesFailed: 'Impossible de charger les images de la carte. Vérifiez votre connexion et réessayez.',
   errorPreviewFailed: 'L’aperçu a échoué.',
   errorExportFailed: 'La création de la vidéo a échoué.',
   errorShareUnavailable: 'Impossible de partager la vidéo. Sélectionnez Télécharger le MP4 pour l’enregistrer.',

@@ -21,3 +21,35 @@ export class VectorMapError extends Error {
     this.name = 'VectorMapError';
   }
 }
+
+export type TileErrorCode = 'errorTileFetch' | 'errorTileDecode' | 'errorTileBudget';
+
+/** Never include tile URLs, API keys, or provider response bodies. */
+export class TileLoadError extends Error {
+  constructor(
+    public readonly code: TileErrorCode,
+    message = 'Map images could not be loaded.',
+  ) {
+    super(message);
+    this.name = 'TileLoadError';
+  }
+}
+
+/** Mid-export WebCodecs or muxer failure, distinct from storage/output validation. */
+export class EncoderError extends Error {
+  readonly code = 'errorEncoderFailed' as const;
+  constructor(message = 'Video encoding failed.', options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'EncoderError';
+  }
+}
+
+export function fallbackErrorTextKey(
+  error: unknown,
+  fallbackKey: 'errorPreviewFailed' | 'errorExportFailed' = 'errorPreviewFailed',
+): TextKey {
+  if (error instanceof TileLoadError) return 'errorMapTilesFailed';
+  if (error instanceof EncoderError) return 'errorExportFailed';
+  if (error instanceof AppError) return error.code;
+  return fallbackKey;
+}

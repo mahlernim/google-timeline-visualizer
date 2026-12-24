@@ -216,6 +216,7 @@ export interface Strings {
   errorNoUsableLocations: string;
   errorFileUnreadable: string;
   errorSampleUnavailable: string;
+  errorMapTilesFailed: string;
   errorPreviewFailed: string;
   errorExportFailed: string;
   errorShareUnavailable: string;

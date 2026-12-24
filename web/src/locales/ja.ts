@@ -177,6 +177,7 @@ export const ja: Strings = {
   errorNoUsableLocations: 'このファイルに保存された位置履歴が見つかりません。Google マップでタイムラインがオンになっているか確認し、数日分の記録がたまってから再度書き出してお試しください。',
   errorFileUnreadable: '選択したファイルを読み取れませんでした。',
   errorSampleUnavailable: '架空のサンプルを読み込めませんでした。',
+  errorMapTilesFailed: '地図画像を読み込めませんでした。接続を確認してからもう一度お試しください。',
   errorPreviewFailed: 'プレビューに失敗しました。',
   errorExportFailed: '動画の作成に失敗しました。',
   errorShareUnavailable: '動画を共有できませんでした。「MP4をダウンロード」を選んで保存してください。',

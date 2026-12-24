@@ -18,7 +18,7 @@ import type {
   Viewport,
   WorldPoint,
 } from './types';
-import { AppError, VectorMapError } from './errors';
+import { AppError, TileLoadError, VectorMapError } from './errors';
 import { overlayCard, overlayScale } from './overlay';
 
 const TILE_TEMPLATE = 'https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png';
@@ -140,6 +140,42 @@ function drawMapBackground(
   }
 }
 
+export const TILE_MAX_RETRIES = 2;
+export const TILE_BACKOFF_MS = [300, 900] as const;
+export const TILE_MAX_RETRY_AFTER_MS = 5_000;
+
+export function parseRetryAfterMs(header: string | null, now = Date.now()): number | null {
+  if (!header) return null;
+  const trimmed = header.trim();
+  if (!trimmed) return null;
+  if (/^\d+$/.test(trimmed)) {
+    const seconds = Number(trimmed);
+    return Number.isFinite(seconds) && seconds >= 0 ? seconds * 1000 : null;
+  }
+  const parsed = Date.parse(trimmed);
+  return Number.isFinite(parsed) ? Math.max(0, parsed - now) : null;
+}
+
+function isRetryableTileStatus(status: number): boolean {
+  return status === 429 || (status >= 500 && status <= 599);
+}
+
+function waitWithAbort(ms: number, signal: AbortSignal): Promise<void> {
+  signal.throwIfAborted();
+  if (ms <= 0) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const onAbort = (): void => {
+      globalThis.clearTimeout(timer);
+      reject(signal.reason instanceof Error ? signal.reason : new DOMException('Aborted', 'AbortError'));
+    };
+    const timer = globalThis.setTimeout(() => {
+      signal.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
 export async function prepareJourney(
   points: GeoPoint[],
   size: RenderSize = { width: 480, height: 480 },
@@ -184,11 +220,61 @@ export async function prepareJourney(
       throw new VectorMapError();
     }
   }
+  let nextAllowedAt = 0;
   const tileCache = basemap === 'vector' ? undefined : new TileCache<ImageBitmap>(async (key, tileSignal) => {
     const [zoom, x, y] = key.split('/').map(Number);
-    const response = await fetch(cartoTileUrl({ zoom, x, y }), { signal: tileSignal });
-    if (!response.ok) throw new AppError('errorPreviewFailed', 'Map images could not be loaded. Please try again.');
-    const image = await createImageBitmap(await response.blob());
+    let blob!: Blob;
+    for (let attempt = 0; ; attempt += 1) {
+      while (true) {
+        tileSignal.throwIfAborted();
+        const waitMs = nextAllowedAt - Date.now();
+        if (waitMs <= 0) break;
+        await waitWithAbort(waitMs, tileSignal);
+      }
+      try {
+        const response = await fetch(cartoTileUrl({ zoom, x, y }), { signal: tileSignal });
+        if (!response.ok) {
+          if (response.status === 429 || response.status === 503) {
+            const retryAfterMs = parseRetryAfterMs(response.headers?.get('Retry-After') ?? null);
+            if (retryAfterMs !== null) {
+              if (retryAfterMs > TILE_MAX_RETRY_AFTER_MS || attempt >= TILE_MAX_RETRIES) {
+                throw new TileLoadError('errorTileFetch', 'Map images could not be loaded.');
+              }
+              nextAllowedAt = Math.max(nextAllowedAt, Date.now() + retryAfterMs);
+              continue;
+            }
+          }
+          if (isRetryableTileStatus(response.status) && attempt < TILE_MAX_RETRIES) {
+            const delayMs = TILE_BACKOFF_MS[attempt] ?? TILE_BACKOFF_MS[TILE_BACKOFF_MS.length - 1];
+            await waitWithAbort(delayMs, tileSignal);
+            continue;
+          }
+          throw new TileLoadError('errorTileFetch', 'Map images could not be loaded.');
+        }
+        blob = await response.blob();
+        break;
+      } catch (error) {
+        tileSignal.throwIfAborted();
+        if (error instanceof TileLoadError
+          || (error instanceof DOMException && error.name === 'AbortError')) {
+          throw error;
+        }
+        if (attempt < TILE_MAX_RETRIES) {
+          const delayMs = TILE_BACKOFF_MS[attempt] ?? TILE_BACKOFF_MS[TILE_BACKOFF_MS.length - 1];
+          await waitWithAbort(delayMs, tileSignal);
+          continue;
+        }
+        throw new TileLoadError('errorTileFetch', 'Map images could not be loaded.');
+      }
+    }
+    let image: ImageBitmap;
+    try {
+      image = await createImageBitmap(blob);
+    } catch (error) {
+      tileSignal.throwIfAborted();
+      if (error instanceof DOMException && error.name === 'AbortError') throw error;
+      throw new TileLoadError('errorTileDecode', 'Map tile image could not be decoded.');
+    }
     if (tileSignal.aborted) { image.close(); tileSignal.throwIfAborted(); }
     return image;
   });

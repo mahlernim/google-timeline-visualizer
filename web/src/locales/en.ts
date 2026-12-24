@@ -185,6 +185,7 @@ export const en: Strings = {
   errorNoUsableLocations: 'No saved location history was found in this file. Check that Timeline is turned on in Google Maps, then export and try again after a few days of recorded trips.',
   errorFileUnreadable: 'The selected file could not be read.',
   errorSampleUnavailable: 'The fictional sample could not be loaded.',
+  errorMapTilesFailed: 'Map images could not be loaded. Check your connection and try again.',
   errorPreviewFailed: 'Preview failed.',
   errorExportFailed: 'Video creation failed.',
   errorShareUnavailable: 'Couldn’t share the video. Select Download MP4 to save it.',

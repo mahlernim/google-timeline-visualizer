@@ -179,6 +179,7 @@ export const zhCN: Strings = {
   errorNoUsableLocations: '此文件中没有找到已保存的位置记录。请确认 Google 地图中的时间轴已开启，记录几天行程后重新导出并重试。',
   errorFileUnreadable: '无法读取所选文件。',
   errorSampleUnavailable: '无法加载虚构示例。',
+  errorMapTilesFailed: '无法加载地图图像。请检查网络连接后重试。',
   errorPreviewFailed: '预览失败。',
   errorExportFailed: '视频创建失败。',
   errorShareUnavailable: '无法分享视频。请选择“下载 MP4”进行保存。',

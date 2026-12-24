@@ -1,5 +1,5 @@
 import type { PlatformLayout } from './device';
-import { AppError, VectorMapError } from './errors';
+import { AppError, EncoderError, TileLoadError, VectorMapError } from './errors';
 import { ImportError } from './import-types';
 import type { VideoAspectRatio } from './video-format';
 
@@ -38,9 +38,13 @@ export type ExportErrorCode =
   | 'errorFormatUnsupported'
   | 'errorCanvasSize'
   | 'errorEncoderOutput'
+  | 'errorEncoderFailed'
   | 'errorStorageFull'
   | 'errorCanvasUnavailable'
   | 'errorAspectRatio'
+  | 'errorTileFetch'
+  | 'errorTileDecode'
+  | 'errorTileBudget'
   | 'errorPreviewFailed'
   | 'errorTooFewPoints'
   | 'vectorFailed'
@@ -50,6 +54,9 @@ export type PreviewErrorCode =
   | 'vectorFailed'
   | 'errorCanvasUnavailable'
   | 'errorAspectRatio'
+  | 'errorTileFetch'
+  | 'errorTileDecode'
+  | 'errorTileBudget'
   | 'errorPreviewFailed'
   | 'errorTooFewPoints'
   | 'unknown';
@@ -155,9 +162,13 @@ const EXPORT_ERROR_CODES = new Set<ExportErrorCode>([
   'errorFormatUnsupported',
   'errorCanvasSize',
   'errorEncoderOutput',
+  'errorEncoderFailed',
   'errorStorageFull',
   'errorCanvasUnavailable',
   'errorAspectRatio',
+  'errorTileFetch',
+  'errorTileDecode',
+  'errorTileBudget',
   'errorPreviewFailed',
   'errorTooFewPoints',
   'vectorFailed',
@@ -166,6 +177,9 @@ const EXPORT_ERROR_CODES = new Set<ExportErrorCode>([
 const PREVIEW_ERROR_CODES = new Set<PreviewErrorCode>([
   'errorCanvasUnavailable',
   'errorAspectRatio',
+  'errorTileFetch',
+  'errorTileDecode',
+  'errorTileBudget',
   'errorPreviewFailed',
   'errorTooFewPoints',
 ]);
@@ -203,6 +217,8 @@ export function outputSizeBucket(bytes: number): OutputSizeBucket {
 function rawErrorCode(error: unknown): string {
   if (error instanceof ImportError) return error.code;
   if (error instanceof AppError) return error.code;
+  if (error instanceof TileLoadError) return error.code;
+  if (error instanceof EncoderError) return error.code;
   if (error instanceof VectorMapError) return 'vectorFailed';
   if (error instanceof Error) return error.message;
   return '';
@@ -220,6 +236,7 @@ export function classifyExportError(error: unknown): ExportErrorCode {
 
 export function classifyPreviewError(error: unknown): PreviewErrorCode {
   if (error instanceof VectorMapError) return 'vectorFailed';
+  if (error instanceof TileLoadError) return error.code;
   if (error instanceof AppError && PREVIEW_ERROR_CODES.has(error.code as PreviewErrorCode)) {
     return error.code as PreviewErrorCode;
   }
