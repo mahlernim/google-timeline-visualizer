@@ -1,5 +1,14 @@
 import './landing.css';
-import { activeLocale, readLanguagePreference, writeLanguagePreference, isLanguagePreference, webPrivacyPolicyUrl } from './language';
+import {
+  activeLocale,
+  isLanguagePreference,
+  isLocaleTag,
+  localeLandingPath,
+  readLanguagePreference,
+  resolveLocale,
+  webPrivacyPolicyUrl,
+  writeLanguagePreference,
+} from './language';
 import { populateLanguageSelect } from './language-select';
 import { applyFlowStrings, flowText } from './flow-i18n';
 import { mayAutoplay, platformLayout, landingPresentation, isInAppBrowser, isStandaloneDisplay } from './device';
@@ -28,24 +37,51 @@ const iosHighlight = document.getElementById('ios-highlight')!;
 const webHint = document.getElementById('web-hint')!;
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } }).connection;
+const staticLocaleAttr = document.documentElement.dataset.staticLocale ?? '';
+const staticLocale = isLocaleTag(staticLocaleAttr) ? staticLocaleAttr : null;
+const seoGuide = document.getElementById('seo-guide');
 let preference = readLanguagePreference();
-let locale = activeLocale(preference, navigator.languages ?? [navigator.language]);
+function effectivePreferredLanguages(): readonly string[] {
+  if (staticLocale && preference === 'system') return [staticLocale];
+  return navigator.languages ?? [navigator.language];
+}
+let locale = activeLocale(preference, effectivePreferredLanguages());
 let visible = false;
 let manuallyPaused = false;
 let autoplayBlocked = false;
 let manuallyStarted = false;
+let requestedSeoLocale: string | null = null;
+function syncSeoGuide(targetLocale: typeof locale): void {
+  if (!seoGuide || seoGuide.dataset.locale === targetLocale || requestedSeoLocale === targetLocale) return;
+  if (!/^https?:$/i.test(window.location.protocol)) return;
+  requestedSeoLocale = targetLocale;
+  const targetUrl = import.meta.env.BASE_URL + localeLandingPath(targetLocale);
+  void fetch(targetUrl).then(async (response) => {
+    if (!response.ok) return;
+    const html = await response.text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const nextGuide = doc.getElementById('seo-guide');
+    if (nextGuide && locale === targetLocale && seoGuide.isConnected) {
+      seoGuide.dataset.locale = nextGuide.dataset.locale ?? targetLocale;
+      seoGuide.innerHTML = nextGuide.innerHTML;
+    }
+  }).catch(() => {
+    if (requestedSeoLocale === targetLocale) requestedSeoLocale = null;
+  });
+}
 function text(): void {
-  locale = activeLocale(preference, navigator.languages ?? [navigator.language]);
+  const preferred = effectivePreferredLanguages();
+  locale = activeLocale(preference, preferred);
   document.documentElement.lang = locale;
-  document.querySelector('meta[name="description"]')?.setAttribute('content', flowText(locale, 'heroBody'));
   applyFlowStrings(document, locale);
   language.setAttribute('aria-label', flowText(locale, 'language'));
   document.querySelector<HTMLAnchorElement>('a[data-flow="privacy"]')?.setAttribute('href', webPrivacyPolicyUrl(locale));
-  populateLanguageSelect(language, preference, navigator.languages ?? [navigator.language]);
+  populateLanguageSelect(language, preference, preferred);
   toggle.textContent = flowText(locale, video.paused ? 'playDemo' : 'pauseDemo');
   shareButton.textContent = SHARE_STRINGS[locale].button;
   shareUrl.setAttribute('aria-label', SHARE_STRINGS[locale].manualInputLabel);
   inAppUrl.setAttribute('aria-label', SHARE_STRINGS[locale].manualInputLabel);
+  if (!staticLocale) syncSeoGuide(locale);
 }
 function clearShareFeedback(): void {
   shareStatus.textContent = '';
@@ -120,6 +156,11 @@ function bindCta(selector: string, cta: LandingCta): void {
   });
 }
 bindCta('.open-web', 'open_web');
+document.querySelector('.open-web')?.addEventListener('click', () => {
+  if (staticLocale && preference === 'system' && resolveLocale(navigator.languages ?? [navigator.language]) !== staticLocale) {
+    writeLanguagePreference(staticLocale);
+  }
+});
 bindCta('a[href*="play.google.com/store/apps/details"]', 'play_store');
 bindCta('#apk-link', 'apk_download');
 bindCta('a[href*="play.google.com/apps/testing"]', 'open_testing');
@@ -157,6 +198,13 @@ language.addEventListener('change', () => {
   if (!isLanguagePreference(language.value)) return;
   preference = language.value;
   writeLanguagePreference(preference);
+  if (/^https?:$/i.test(window.location.protocol)) {
+    const targetPath = import.meta.env.BASE_URL + (preference === 'system' ? '' : localeLandingPath(preference));
+    if (window.location.pathname !== targetPath) {
+      window.location.assign(targetPath);
+      return;
+    }
+  }
   clearShareFeedback();
   text();
 });

@@ -5,6 +5,8 @@ import { join, relative, resolve, sep } from 'node:path';
 import { defineConfig } from 'vitest/config';
 import type { Plugin } from 'vite';
 
+import { LOCALES, localeLandingPath } from './src/language.ts';
+import { injectRootLandingSeo, renderLocalizedLandingHtml, renderSitemapXml } from './src/seo/landing-seo.ts';
 import { renderServiceWorker, SERVICE_WORKER_CACHE_PREFIX } from './src/service-worker-build.ts';
 
 interface PublicAsset {
@@ -22,6 +24,40 @@ function collectPublicAssets(directory: string, root = directory): PublicAsset[]
       source: readFileSync(absolute),
     }];
   });
+}
+
+function staticSeoPages(): Plugin {
+  return {
+    name: 'static-seo-pages',
+    enforce: 'post',
+    transformIndexHtml(html, ctx) {
+      const normalized = (ctx.filename ?? ctx.path ?? '').replaceAll('\\', '/');
+      if (normalized.endsWith('/app/index.html')) return html;
+      return injectRootLandingSeo(html);
+    },
+    generateBundle(_options, bundle) {
+      const rootAsset = bundle['index.html'];
+      if (!rootAsset || rootAsset.type !== 'asset') {
+        throw new Error('Missing built root index.html asset for localized SEO generation.');
+      }
+      const rootHtml = typeof rootAsset.source === 'string'
+        ? rootAsset.source
+        : Buffer.from(rootAsset.source).toString('utf8');
+      for (const locale of LOCALES) {
+        if (locale === 'en') continue;
+        this.emitFile({
+          type: 'asset',
+          fileName: `${localeLandingPath(locale)}index.html`,
+          source: renderLocalizedLandingHtml(rootHtml, locale),
+        });
+      }
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: renderSitemapXml(),
+      });
+    },
+  };
 }
 
 function generatedServiceWorker(): Plugin {
@@ -69,7 +105,7 @@ export default defineConfig({
     'import.meta.env.VITE_SW_VERSION': JSON.stringify(process.env.GITHUB_RUN_ID
       ? `${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT ?? '1'}` : 'development'),
   },
-  plugins: [generatedServiceWorker(), {
+  plugins: [staticSeoPages(), generatedServiceWorker(), {
     name: 'stable-apk-link',
     transformIndexHtml(html) {
       const url = process.env.VITE_STABLE_APK_URL || 'https://github.com/mahlernim/google-timeline-visualizer/releases/latest';

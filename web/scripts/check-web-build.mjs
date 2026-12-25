@@ -26,4 +26,14 @@ const demo = readFileSync(resolve(root, 'demo-mahlerlab.mp4'));
 if (demo.length > 750 * 1024) throw new Error('Landing demo exceeds 750 KiB');
 if (demo.indexOf(Buffer.from('moov')) > demo.indexOf(Buffer.from('mdat'))) throw new Error('Demo needs fast-start metadata');
 if (statSync(resolve(root, 'demo-mahlerlab.webp')).size > 60 * 1024) throw new Error('Demo poster exceeds 60 KiB');
-console.log('Landing JS ' + compressedBytes + ' gzip bytes, demo ' + demo.length + ' bytes. Deferred app and media verified.');
+const localizedDirs = ['ko', 'ja', 'zh-cn', 'zh-tw', 'es', 'fr', 'de', 'pt-br', 'id', 'vi', 'ms'];
+for (const dir of localizedDirs) {
+  const file = resolve(root, dir, 'index.html');
+  if (!statSync(file).isFile()) throw new Error('Missing localized landing page ' + dir + '/index.html');
+}
+const sitemap = readFileSync(resolve(root, 'sitemap.xml'), 'utf8');
+for (const path of ['', ...localizedDirs.map((d) => d + '/'), 'app/']) {
+  const expected = 'https://ahn-lab.org/google-timeline-visualizer/' + path;
+  if (!sitemap.includes('<loc>' + expected + '</loc>')) throw new Error('Sitemap missing ' + expected);
+}
+console.log('Landing JS ' + compressedBytes + ' gzip bytes, demo ' + demo.length + ' bytes, ' + (localizedDirs.length + 1) + ' landing locales and sitemap verified.');
