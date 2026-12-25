@@ -64,4 +64,8 @@ export const flowMs = {
   toPreview: 'Ke pratonton',
   exportSettings: 'Tetapan eksport',
   changeFile: 'Pilih fail lain',
+  inAppBrowserHintIos: 'Untuk pemilihan fail dan penyimpanan MP4 yang lancar, buka halaman ini dalam Safari.',
+  inAppBrowserHintOther: 'Untuk pemilihan fail dan penyimpanan MP4 yang lancar, buka halaman ini dalam Chrome atau pelayar lalai anda.',
+  inAppCopyLink: 'Salin pautan',
+  vectorAutoFallback: 'Peta vektor tidak dapat dimuatkan. Beralih ke peta imej…',
 } as const;

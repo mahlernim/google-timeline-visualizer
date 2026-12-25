@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SHARE_URL, shareApp } from './share-app';
+import { SHARE_URL, copyUrl, shareApp } from './share-app';
 
 const originalShare = Object.getOwnPropertyDescriptor(navigator, 'share');
 const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
@@ -44,5 +44,18 @@ describe('shareApp', () => {
     setNavigatorProperty('clipboard', { writeText: vi.fn().mockRejectedValue(new Error()) });
 
     await expect(shareApp('Hello')).resolves.toBe('manual');
+  });
+});
+
+describe('copyUrl', () => {
+  it('copies the requested URL via clipboard when available', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    await expect(copyUrl('https://ahn-lab.org/google-timeline-visualizer/app/', { writeText })).resolves.toBe('copied');
+    expect(writeText).toHaveBeenCalledExactlyOnceWith('https://ahn-lab.org/google-timeline-visualizer/app/');
+  });
+
+  it('falls back to manual copy when clipboard is missing or rejects', async () => {
+    await expect(copyUrl('https://ahn-lab.org/google-timeline-visualizer/', undefined)).resolves.toBe('manual');
+    await expect(copyUrl('https://ahn-lab.org/google-timeline-visualizer/', { writeText: vi.fn().mockRejectedValue(new Error('denied')) })).resolves.toBe('manual');
   });
 });

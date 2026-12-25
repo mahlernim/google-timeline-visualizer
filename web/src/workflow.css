@@ -31,7 +31,12 @@ canvas,video{max-width:100%}
 #import-filename{margin:0 0 10px;font-weight:650}#import-work p{font-size:14px;margin-bottom:6px}#import-work progress{height:12px;margin:4px 0 14px}
 #size-estimate{padding-top:14px;border-top:1px solid #eadde3;margin-top:18px}
 .size-warning{margin:10px 0 0;padding:12px;border-radius:12px;background:#fff0e2;color:#793900;font-size:14px}
-.in-app-banner{margin:10px 0 14px;padding:12px;border:1px solid #e7c2b3;border-radius:12px;background:#fff5ee;color:#72320d;font-size:14px}
+.in-app-banner{margin:10px 0 14px;padding:12px 14px;border:1px solid #e7c2b3;border-radius:12px;background:#fff5ee;color:#72320d;font-size:14px}
+.in-app-banner p{margin:0}
+.in-app-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}
+#in-app-copy{width:auto;min-height:38px;padding:7px 12px;font-size:13px;border-color:#d5a28c;background:#fff;color:#72320d}
+.in-app-copy-status{font-size:13px;color:#72320d}
+.in-app-url{width:100%;margin-top:8px;padding:7px 9px;border:1px solid #e7c2b3;border-radius:8px;font:inherit;font-size:13px;background:#fff;color:#4f3a43}
 :focus-visible,.file-button:focus-within{outline:3px solid #bd0050;outline-offset:4px}
 [data-panel] h2{scroll-margin-top:20px}
 @media(max-width:440px){.language-control select{max-width:116px}.app-header{gap:8px}.app-header .brand{font-size:14px}}

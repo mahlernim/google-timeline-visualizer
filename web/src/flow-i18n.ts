@@ -67,7 +67,11 @@ export const FLOW_STRINGS = {
     "estimatedSize": "Estimated file size",
     "toPreview": "Go to preview",
     "exportSettings": "Export settings",
-    "changeFile": "Choose a different file"
+    "changeFile": "Choose a different file",
+    "inAppBrowserHintIos": "For reliable file selection and MP4 saving, open this page in Safari.",
+    "inAppBrowserHintOther": "For reliable file selection and MP4 saving, open this page in Chrome or your default browser.",
+    "inAppCopyLink": "Copy link",
+    "vectorAutoFallback": "Vector map could not load. Switching to image map…"
   },
   "ko": {
     "mapStyle": "지도 스타일",
@@ -133,7 +137,11 @@ export const FLOW_STRINGS = {
     "estimatedSize": "예상 파일 크기",
     "toPreview": "미리보기로 이동",
     "exportSettings": "내보내기 설정",
-    "changeFile": "다른 파일 선택"
+    "changeFile": "다른 파일 선택",
+    "inAppBrowserHintIos": "안정적인 파일 선택과 MP4 저장을 위해 Safari에서 이 페이지를 열어 주세요.",
+    "inAppBrowserHintOther": "안정적인 파일 선택과 MP4 저장을 위해 Chrome 또는 기본 브라우저에서 이 페이지를 열어 주세요.",
+    "inAppCopyLink": "링크 복사",
+    "vectorAutoFallback": "벡터 지도를 불러오지 못해 이미지 지도로 전환하는 중…"
   },
   "ja": {
     "mapStyle": "地図の種類",
@@ -199,7 +207,11 @@ export const FLOW_STRINGS = {
     "estimatedSize": "推定ファイルサイズ",
     "toPreview": "プレビューへ",
     "exportSettings": "書き出し設定",
-    "changeFile": "別のファイルを選択"
+    "changeFile": "別のファイルを選択",
+    "inAppBrowserHintIos": "ファイルの選択とMP4の保存を安定して行うため、Safariでこのページを開いてください。",
+    "inAppBrowserHintOther": "ファイルの選択とMP4の保存を安定して行うため、Chromeまたは標準ブラウザでこのページを開いてください。",
+    "inAppCopyLink": "リンクをコピー",
+    "vectorAutoFallback": "ベクター地図を読み込めないため、画像地図に切り替えています…"
   },
   "zh-CN": {
     "mapStyle": "地图样式",
@@ -265,7 +277,11 @@ export const FLOW_STRINGS = {
     "estimatedSize": "预计文件大小",
     "toPreview": "前往预览",
     "exportSettings": "导出设置",
-    "changeFile": "选择其他文件"
+    "changeFile": "选择其他文件",
+    "inAppBrowserHintIos": "为确保文件选择和 MP4 保存顺畅，请在 Safari 中打开此页面。",
+    "inAppBrowserHintOther": "为确保文件选择和 MP4 保存顺畅，请在 Chrome 或默认浏览器中打开此页面。",
+    "inAppCopyLink": "复制链接",
+    "vectorAutoFallback": "无法加载矢量地图，正在切换为图像地图…"
   },
   "zh-TW": {
     "mapStyle": "地圖樣式",
@@ -331,7 +347,11 @@ export const FLOW_STRINGS = {
     "estimatedSize": "預估檔案大小",
     "toPreview": "前往預覽",
     "exportSettings": "匯出設定",
-    "changeFile": "選擇其他檔案"
+    "changeFile": "選擇其他檔案",
+    "inAppBrowserHintIos": "為確保檔案選擇與 MP4 儲存穩定，請在 Safari 中開啟此頁面。",
+    "inAppBrowserHintOther": "為確保檔案選擇與 MP4 儲存穩定，請在 Chrome 或預設瀏覽器中開啟此頁面。",
+    "inAppCopyLink": "複製連結",
+    "vectorAutoFallback": "無法載入向量地圖，正在切換為圖像地圖…"
   },
   "es": {
     "mapStyle": "Estilo de mapa",
@@ -397,7 +417,11 @@ export const FLOW_STRINGS = {
     "estimatedSize": "Tamaño estimado del archivo",
     "toPreview": "Ir a la vista previa",
     "exportSettings": "Ajustes de exportación",
-    "changeFile": "Elegir otro archivo"
+    "changeFile": "Elegir otro archivo",
+    "inAppBrowserHintIos": "Para seleccionar archivos y guardar MP4 sin problemas, abre esta página en Safari.",
+    "inAppBrowserHintOther": "Para seleccionar archivos y guardar MP4 sin problemas, abre esta página en Chrome o en tu navegador predeterminado.",
+    "inAppCopyLink": "Copiar enlace",
+    "vectorAutoFallback": "No se pudo cargar el mapa vectorial. Cambiando al mapa de imágenes…"
   },
   "fr": {
     "mapStyle": "Style de carte",
@@ -463,7 +487,11 @@ export const FLOW_STRINGS = {
     "estimatedSize": "Taille estimée du fichier",
     "toPreview": "Voir l’aperçu",
     "exportSettings": "Paramètres d’exportation",
-    "changeFile": "Choisir un autre fichier"
+    "changeFile": "Choisir un autre fichier",
+    "inAppBrowserHintIos": "Pour sélectionner des fichiers et enregistrer des MP4 de manière fiable, ouvrez cette page dans Safari.",
+    "inAppBrowserHintOther": "Pour sélectionner des fichiers et enregistrer des MP4 de manière fiable, ouvrez cette page dans Chrome ou votre navigateur par défaut.",
+    "inAppCopyLink": "Copier le lien",
+    "vectorAutoFallback": "Impossible de charger la carte vectorielle. Passage à la carte en images…"
   },
   "de": {
     "mapStyle": "Kartenstil",
@@ -529,7 +557,11 @@ export const FLOW_STRINGS = {
     "estimatedSize": "Geschätzte Dateigröße",
     "toPreview": "Zur Vorschau",
     "exportSettings": "Exporteinstellungen",
-    "changeFile": "Andere Datei wählen"
+    "changeFile": "Andere Datei wählen",
+    "inAppBrowserHintIos": "Öffne diese Seite in Safari, damit Dateiauswahl und MP4-Speicherung zuverlässig funktionieren.",
+    "inAppBrowserHintOther": "Öffne diese Seite in Chrome oder deinem Standardbrowser, damit Dateiauswahl und MP4-Speicherung zuverlässig funktionieren.",
+    "inAppCopyLink": "Link kopieren",
+    "vectorAutoFallback": "Vektorkarte konnte nicht geladen werden. Wechsel zur Bildkarte…"
   },
   "pt-BR": {
     "mapStyle": "Estilo do mapa",
@@ -595,7 +627,11 @@ export const FLOW_STRINGS = {
     "estimatedSize": "Tamanho estimado do arquivo",
     "toPreview": "Ir para a prévia",
     "exportSettings": "Configurações de exportação",
-    "changeFile": "Escolher outro arquivo"
+    "changeFile": "Escolher outro arquivo",
+    "inAppBrowserHintIos": "Para selecionar arquivos e salvar MP4 com segurança, abra esta página no Safari.",
+    "inAppBrowserHintOther": "Para selecionar arquivos e salvar MP4 com segurança, abra esta página no Chrome ou no seu navegador padrão.",
+    "inAppCopyLink": "Copiar link",
+    "vectorAutoFallback": "Não foi possível carregar o mapa vetorial. Mudando para o mapa de imagens…"
   },
   id: flowId,
   vi: flowVi,

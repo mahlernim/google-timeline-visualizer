@@ -63,4 +63,8 @@ export const flowId = {
   toPreview: 'Ke pratinjau',
   exportSettings: 'Setelan ekspor',
   changeFile: 'Pilih file lain',
+  inAppBrowserHintIos: 'Agar pemilihan file dan penyimpanan MP4 berjalan lancar, buka halaman ini di Safari.',
+  inAppBrowserHintOther: 'Agar pemilihan file dan penyimpanan MP4 berjalan lancar, buka halaman ini di Chrome atau browser bawaan Anda.',
+  inAppCopyLink: 'Salin tautan',
+  vectorAutoFallback: 'Peta vektor tidak dapat dimuat. Beralih ke peta gambar…',
   } as const;

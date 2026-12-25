@@ -67,6 +67,14 @@
       <p class="eyebrow">Timeline Visualizer</p>
       <h1 id="hero-title" data-flow="heroTitle">Your places, in motion.</h1>
       <p class="intro" data-flow="heroBody">Turn your Google Maps Timeline into a journey you can watch and share. Your Timeline stays on your device.</p>
+      <div id="in-app-banner" class="in-app-banner" role="status" hidden>
+        <p id="in-app-banner-text" data-flow="inAppBrowserHintIos">For reliable file selection and MP4 saving, open this page in Safari.</p>
+        <div class="in-app-actions">
+          <button id="in-app-copy" type="button" data-flow="inAppCopyLink">Copy link</button>
+          <span id="in-app-copy-status" class="in-app-copy-status" role="status"></span>
+        </div>
+        <input id="in-app-url" class="in-app-url" type="text" readonly hidden aria-label="App link">
+      </div>
       <div id="choices" class="choices">
         <div id="web-option" class="web-option">
           <a class="open-web" href="/google-timeline-visualizer/app/"><span data-flow="openWeb">Open web app</span><span aria-hidden="true">→</span></a>

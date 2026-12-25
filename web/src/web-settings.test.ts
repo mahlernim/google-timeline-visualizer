@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   canRetryWithImageMap,
+  shouldAutoFallbackToImageMap,
+  inAppBannerHintKey,
   defaultSimpleQuality,
   formatSimpleModeSummary,
   resolveSimpleQuality,
@@ -102,6 +104,20 @@ describe('web preset validation', () => {
     expect(canRetryWithImageMap(false, 'vector', 3)).toBe(false);
     expect(canRetryWithImageMap(true, 'vector', 0)).toBe(false);
     expect(canRetryWithImageMap(true, 'vector', 1)).toBe(false);
+  });
+
+  it('auto-falls back to image maps once for unretried, non-aborted vector failures in vector mode', () => {
+    expect(shouldAutoFallbackToImageMap(true, 'vector', false, false)).toBe(true);
+    expect(shouldAutoFallbackToImageMap(true, 'vector', true, false)).toBe(false);
+    expect(shouldAutoFallbackToImageMap(true, 'vector', false, true)).toBe(false);
+    expect(shouldAutoFallbackToImageMap(true, 'raster', false, false)).toBe(false);
+    expect(shouldAutoFallbackToImageMap(false, 'vector', false, false)).toBe(false);
+  });
+
+  it('selects iOS Safari or default browser copy for the in-app browser banner', () => {
+    expect(inAppBannerHintKey('ios')).toBe('inAppBrowserHintIos');
+    expect(inAppBannerHintKey('android')).toBe('inAppBrowserHintOther');
+    expect(inAppBannerHintKey('other')).toBe('inAppBrowserHintOther');
   });
 
   it('shows the Android export handoff card only on Android after a video is ready', () => {

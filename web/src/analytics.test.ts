@@ -170,6 +170,7 @@ describe('web funnel analytics', () => {
     };
     const cases: Array<[AnalyticsEventName, Record<string, unknown>, Record<string, unknown>]> = [
       ['landing_cta', { cta: 'open_web', ...IOS_IN_APP }, { cta: 'open_web', ...IOS_IN_APP }],
+      ['landing_cta', { cta: 'copy_in_app_link', ...IOS_IN_APP }, { cta: 'copy_in_app_link', ...IOS_IN_APP }],
       ['export_help_open', { help_platform: 'ios', ...IOS_IN_APP }, { help_platform: 'ios', ...IOS_IN_APP }],
       ['map_consent_accept', { map_style: 'vector', ...IOS_IN_APP }, { map_style: 'vector', ...IOS_IN_APP }],
       ['preview_start', { map_style: 'vector', aspect_ratio: 'portrait', ...IOS_IN_APP }, { map_style: 'vector', aspect_ratio: 'portrait', ...IOS_IN_APP }],

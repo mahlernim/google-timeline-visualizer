@@ -8,6 +8,13 @@
 .eyebrow{font-size:12px;font-weight:700;letter-spacing:1.5px;color:#966779;text-transform:uppercase;margin:0 0 18px}
 h1{font-size:clamp(38px,4.5vw,58px);letter-spacing:-2px;line-height:1.09;margin:0 0 22px;font-weight:750}
 .intro{font-size:17px;color:#69575e;max-width:430px;margin:0}
+.in-app-banner{margin:16px 0 0;padding:12px 14px;border:1px solid #e7c2b3;border-radius:12px;background:#fff5ee;color:#72320d;font-size:14px;max-width:460px}
+.in-app-banner p{margin:0}
+.in-app-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}
+#in-app-copy{border:1px solid #d5a28c;border-radius:9px;background:#fff;color:#72320d;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer}
+#in-app-copy:disabled{cursor:wait;opacity:.65}
+.in-app-copy-status{font-size:13px;color:#72320d}
+.in-app-url{width:100%;margin-top:8px;padding:7px 9px;border:1px solid #e7c2b3;border-radius:8px;font:inherit;font-size:13px;background:#fff;color:#4f3a43}
 .demo{margin:0;min-width:0}.demo-frame{position:relative;background:#f2edf0;border:1px solid #e9dce2;border-radius:24px;overflow:hidden;aspect-ratio:1}
 .demo video{width:100%;height:100%;display:block;object-fit:cover}
 .demo-toggle{position:absolute;bottom:14px;left:14px;max-width:calc(100% - 28px);padding:7px 12px;border-radius:20px;border:1px solid #e7d9df;background:#fff8faf2;color:#493940;cursor:pointer;font-size:12px}
@@ -41,7 +48,7 @@ figcaption{font-size:12px;color:#806b74;margin:12px 3px 0}
 footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 24px;border-top:1px solid #ecdfe5;margin-top:55px;padding-top:20px;color:#806b74;font-size:12px}
 footer p{margin:0;max-width:570px}footer nav{display:flex;flex-wrap:wrap;gap:12px 18px}.original-credit{flex-basis:100%}
 :focus-visible{outline:3px solid #bd0050;outline-offset:4px}
-@media(max-width:760px){.landing{padding:20px 22px 26px}.site-header{margin-bottom:34px}.hero{display:flex;flex-direction:column;gap:28px;align-items:stretch}.hero-copy{display:contents}.eyebrow{margin-bottom:-18px}h1{font-size:42px;letter-spacing:-1.5px;margin:0}.intro{margin-top:-12px;font-size:16px;max-width:none}.demo{order:1;max-width:440px;width:100%;align-self:center}.choices{order:2;margin-top:0;gap:16px}.demo-frame{border-radius:18px}.language>span{display:none}.brand{font-size:14px}.language select{max-width:116px;font-size:12px}.open-web{width:100%;justify-content:space-between}.android-options details{max-width:100%}footer{margin-top:30px}}
+@media(max-width:760px){.landing{padding:20px 22px 26px}.site-header{margin-bottom:34px}.hero{display:flex;flex-direction:column;gap:28px;align-items:stretch}.hero-copy{display:contents}.eyebrow{margin-bottom:-18px}h1{font-size:42px;letter-spacing:-1.5px;margin:0}.intro{margin-top:-12px;font-size:16px;max-width:none}.in-app-banner{max-width:none;margin:-8px 0 0}.demo{order:1;max-width:440px;width:100%;align-self:center}.choices{order:2;margin-top:0;gap:16px}.demo-frame{border-radius:18px}.language>span{display:none}.brand{font-size:14px}.language select{max-width:116px;font-size:12px}.open-web{width:100%;justify-content:space-between}.android-options details{max-width:100%}footer{margin-top:30px}}
 .ad-banner{margin:36px auto 0;padding:14px 16px 16px;border:1px solid #ecdfe5;border-radius:16px;background:rgba(255,255,255,.72);text-align:center;min-height:116px;overflow:hidden}
 .ad-label{margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#806b74}
 .ad-banner ins.adsbygoogle{display:block;width:100%}
