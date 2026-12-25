@@ -109,7 +109,7 @@ export interface AnalyticsEventMap {
   export_cancel: ExportFormatMeta & { cancel_reason: ExportCancelReason } & DeviceContext;
   export_share: { outcome: ShareOutcome } & DeviceContext;
   export_download: DeviceContext;
-  export_android_cta: { cta: 'play_store' | 'apk_download' } & DeviceContext;
+  export_android_cta: { cta: 'play_store' | 'apk_download' | 'dismiss' | 'error_rescue_play' } & DeviceContext;
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventMap;

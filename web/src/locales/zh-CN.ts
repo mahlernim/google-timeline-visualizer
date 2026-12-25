@@ -212,4 +212,7 @@ export const zhCN: Strings = {
   sizeLimitHint: '超过 {limit} MiB 的导出上限。请降低时长、分辨率或帧率。仍然可以预览。',
   errorOutputTooLarge: '视频超出网页版 {limit} MiB 限制。请降低时长、分辨率或帧率。',
   shareLimitDownloadHint: '超过 50 MiB 的视频无法在此浏览器中直接分享。请改用下载 MP4。',
+  androidHandoffDismiss: '不再显示',
+  androidErrorRescuePrefix: '浏览器中遇到问题？',
+  androidErrorRescueLink: '试试免费的 Android 应用',
 };

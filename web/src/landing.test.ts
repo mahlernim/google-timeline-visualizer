@@ -111,6 +111,17 @@ describe('landing priorities', () => {
     expect(appHtml).toContain('id="android-handoff"');
     expect(appHtml).toContain('id="android-handoff-play"');
     expect(appHtml).toContain('id="android-handoff-apk"');
+    expect(appHtml).toContain('id="android-handoff-dismiss"');
+    expect(appHtml).toContain('id="error-feedback"');
+    expect(appHtml).toContain('id="android-error-rescue"');
+    expect(appHtml).toContain('id="android-error-rescue-play"');
+    expect(appHtml).toContain('id="android-error-rescue-dismiss"');
+    const feedbackStart = appHtml.indexOf('id="error-feedback"');
+    const errorIndex = appHtml.indexOf('id="error-message"', feedbackStart);
+    const rescueIndex = appHtml.indexOf('id="android-error-rescue"', feedbackStart);
+    expect(feedbackStart).toBeGreaterThan(-1);
+    expect(errorIndex).toBeGreaterThan(feedbackStart);
+    expect(rescueIndex).toBeGreaterThan(errorIndex);
     expect(appHtml).toContain('href="__APK_URL__"');
     expect(appHtml).toContain('id="share-limit-hint"');
     expect(appHtml).not.toContain('data-flow="sizeLimitHint"');

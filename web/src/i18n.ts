@@ -250,6 +250,9 @@ export interface Strings {
   errorNoEncoderIos: string;
   androidHandoffTitle: string;
   androidHandoffBody: string;
+  androidHandoffDismiss: string;
+  androidErrorRescuePrefix: string;
+  androidErrorRescueLink: string;
   /** {limit} */
   sizeLimitHint: string;
   /** {limit} */

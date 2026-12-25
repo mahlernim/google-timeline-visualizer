@@ -218,4 +218,7 @@ export const de: Strings = {
   sizeLimitHint: 'Über dem Exportlimit von {limit} MiB. Verringere Länge, Auflösung oder Bildrate. Die Vorschau ist weiterhin verfügbar.',
   errorOutputTooLarge: 'Das Video überschreitet die Web-Grenze von {limit} MiB. Verringere Dauer, Auflösung oder Bildrate.',
   shareLimitDownloadHint: 'Videos über 50 MiB können in diesem Browser nicht direkt geteilt werden. Nutze stattdessen MP4 herunterladen.',
+  androidHandoffDismiss: 'Nicht mehr anzeigen',
+  androidErrorRescuePrefix: 'Probleme im Browser?',
+  androidErrorRescueLink: 'Kostenlose Android-App testen',
 };
