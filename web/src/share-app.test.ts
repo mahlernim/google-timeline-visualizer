@@ -39,6 +39,20 @@ describe('shareApp', () => {
     expect(writeText).toHaveBeenCalledExactlyOnceWith(SHARE_URL);
   });
 
+  it('uses a localized URL when provided for native sharing and clipboard fallback', async () => {
+    const koUrl = `${SHARE_URL}ko/`;
+    const share = vi.fn().mockResolvedValue(undefined);
+    setNavigatorProperty('share', share);
+    await expect(shareApp('안녕하세요', koUrl)).resolves.toBe('shared');
+    expect(share).toHaveBeenCalledWith({ title: 'Timeline Visualizer', text: '안녕하세요', url: koUrl });
+
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    setNavigatorProperty('share', undefined);
+    setNavigatorProperty('clipboard', { writeText });
+    await expect(shareApp('안녕하세요', koUrl)).resolves.toBe('copied');
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(koUrl);
+  });
+
   it('uses the manual-copy path when clipboard access fails', async () => {
     setNavigatorProperty('share', undefined);
     setNavigatorProperty('clipboard', { writeText: vi.fn().mockRejectedValue(new Error()) });

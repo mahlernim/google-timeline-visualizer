@@ -52,5 +52,21 @@ footer p{margin:0;max-width:570px}footer nav{display:flex;flex-wrap:wrap;gap:12p
 .ad-banner{margin:36px auto 0;padding:14px 16px 16px;border:1px solid #ecdfe5;border-radius:16px;background:rgba(255,255,255,.72);text-align:center;min-height:116px;overflow:hidden}
 .ad-label{margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#806b74}
 .ad-banner ins.adsbygoogle{display:block;width:100%}
-@media(max-width:760px){.ad-banner{margin-top:26px;padding:12px}}
+.seo-guide{margin-top:44px;display:flex;flex-direction:column;gap:32px}
+.seo-guide h2{font-size:clamp(20px,2.4vw,24px);letter-spacing:-.4px;margin:0 0 14px;font-weight:720;color:#24191d}
+.seo-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.seo-step{padding:16px 18px;border:1px solid #ecdfe5;border-radius:16px;background:rgba(255,255,255,.78)}
+.seo-step h3{font-size:15px;margin:0 0 8px;color:#24191d;font-weight:680}
+.seo-step p{font-size:13.5px;margin:0;color:#69575e}
+.seo-faq{display:flex;flex-direction:column;gap:10px}
+.seo-faq-item{border:1px solid #ecdfe5;border-radius:12px;background:rgba(255,255,255,.78);padding:12px 16px}
+.seo-faq-item summary{font-size:14.5px;font-weight:650;color:#24191d;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.seo-faq-item summary::-webkit-details-marker{display:none}
+.seo-faq-item summary::after{content:'+';font-size:16px;color:#966779;flex-shrink:0}
+.seo-faq-item[open] summary::after{content:'−'}
+.seo-faq-item p{margin:10px 0 0;font-size:13.5px;color:#69575e}
+.seo-original{padding:18px 20px;border:1px solid #ebd4de;border-radius:16px;background:#fff}
+.seo-original p{margin:0 0 12px;font-size:14px;color:#69575e}
+.seo-original-links{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:13.5px;font-weight:600;color:#8c003b}
+@media(max-width:760px){.ad-banner{margin-top:26px;padding:12px}.seo-guide{margin-top:32px;gap:26px}.seo-steps{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

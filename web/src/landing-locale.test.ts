@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import {
+  ENGLISH_HASH,
+  landingNavigationTarget,
+  localizedShareUrl,
+  preferenceForAppHandoff,
+  resolveLandingLocale,
+} from './landing-locale';
+import { SHARE_URL } from './share-app';
+
+describe('landing locale resolution and navigation', () => {
+  it('always keeps a localized static URL in its own locale even when en is saved', () => {
+    expect(resolveLandingLocale('ko', 'en', ['en-US'], '')).toBe('ko');
+    expect(resolveLandingLocale('id', 'en', ['en-US'], '')).toBe('id');
+    expect(preferenceForAppHandoff('ko', 'en', ['en-US'], '')).toBe('ko');
+  });
+
+  it('persists static locale on handoff when browser resolves to a different language', () => {
+    expect(resolveLandingLocale('ko', 'system', ['en-US'], '')).toBe('ko');
+    expect(preferenceForAppHandoff('ko', 'system', ['en-US'], '')).toBe('ko');
+  });
+
+  it('preserves system formatting when browser already resolves to the static locale', () => {
+    expect(resolveLandingLocale('ms', 'system', ['ms-BN'], '')).toBe('ms');
+    expect(preferenceForAppHandoff('ms', 'system', ['ms-BN'], '')).toBeNull();
+    expect(preferenceForAppHandoff('ko', 'ko', ['en-US'], '')).toBeNull();
+  });
+
+  it('supports switching back to English when storage cannot persist the preference', () => {
+    expect(landingNavigationTarget('/google-timeline-visualizer/', 'en', 'system'))
+      .toBe(`/google-timeline-visualizer/${ENGLISH_HASH}`);
+    expect(resolveLandingLocale(null, 'system', ['ko-KR'], ENGLISH_HASH)).toBe('en');
+    expect(preferenceForAppHandoff(null, 'system', ['ko-KR'], ENGLISH_HASH)).toBe('en');
+    expect(landingNavigationTarget('/google-timeline-visualizer/', 'en', 'en'))
+      .toBe('/google-timeline-visualizer/');
+  });
+
+  it('keeps non-English navigation targets clean regardless of storage state', () => {
+    expect(landingNavigationTarget('/google-timeline-visualizer/', 'ko', 'system'))
+      .toBe('/google-timeline-visualizer/ko/');
+    expect(landingNavigationTarget('/google-timeline-visualizer/', 'zh-TW', 'zh-TW'))
+      .toBe('/google-timeline-visualizer/zh-tw/');
+  });
+
+  it('builds localized share URLs for social previews', () => {
+    expect(localizedShareUrl('en')).toBe(SHARE_URL);
+    expect(localizedShareUrl('ko')).toBe(`${SHARE_URL}ko/`);
+    expect(localizedShareUrl('id')).toBe(`${SHARE_URL}id/`);
+    expect(localizedShareUrl('ms')).toBe(`${SHARE_URL}ms/`);
+  });
+});

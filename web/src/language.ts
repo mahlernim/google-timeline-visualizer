@@ -112,8 +112,12 @@ const LANGUAGE_LOCALES: Readonly<Record<string, LocaleTag | undefined>> = {
   ms: 'ms',
 };
 
-function isLocaleTag(value: string): value is LocaleTag {
+export function isLocaleTag(value: string): value is LocaleTag {
   return (LOCALES as readonly string[]).includes(value);
+}
+
+export function localeLandingPath(locale: LocaleTag): string {
+  return locale === 'en' ? '' : `${locale.toLowerCase()}/`;
 }
 
 function matchTag(parsed: ParsedTag): LocaleTag | null {
