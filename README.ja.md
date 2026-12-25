@@ -9,22 +9,25 @@ Google マップから書き出した Timeline JSON を使い、Android 端末�
 
 ![新しい動画](play-store/assets/screenshots/ja-JP/03-selected-period.png)
 
-## iPhone で使用する
+## 公式 Web アプリを使う
 
-Safari で [iPhone Web アプリ](https://ahn-lab.org/google-timeline-visualizer/)
-を開きます。アプリのインストールは不要で、Timeline ファイルはサーバーへ
-アップロードされません。
+Safari・Chrome などのモダンブラウザで [Timeline Visualizer 公式 Web アプリ](https://ahn-lab.org/google-timeline-visualizer/)
+を開きます。無料・透かしなしで利用でき、アプリのインストールや Timeline ファイルの
+サーバー送信は不要です。
 
-1. Google マップで **プロフィール写真 → 設定 → 個人的なコンテンツ →
-   タイムライン データのエクスポート**を選び、`Timeline.json` をファイルに保存します。
-2. Web アプリへ戻り、**Choose Timeline.json** からファイルを選びます。
+1. iPhone では Google マップで **プロフィール写真 → 設定 → 位置情報とプライバシー（旧:
+   個人的なコンテンツ） → タイムライン データのエクスポート**を選び、`Timeline.json` を
+   ファイルに保存します。Android では **端末の設定 → 位置情報 → 位置情報サービス →
+   タイムライン → タイムライン データのエクスポート**を使用します。
+2. Web アプリへ戻り、**タイムラインファイルを選択**からファイルを選びます。
 3. 月の範囲または正確な日付とカメラの動きを選び、地図のプライバシー説明を確認します。
-4. 経路をプレビューし、**Create MP4** を選びます。
+4. 経路をプレビューし、**MP4を作成**を選びます。
 5. 完成した動画を再生、共有、またはダウンロードします。
 
-MP4 の作成には H.264 エンコードに対応した Safari 16.4 以降が必要です。
-作成中はタブを開いたままにしてください。ホーム画面へ追加するには Safari の
-共有メニューから **ホーム画面に追加**を選びます。現在の Web アプリ画面は英語です。
+MP4 の作成には、iPhone/iPad の Safari 16.4 以降や Android/デスクトップの Chrome など、
+H.264 エンコードに対応したモダンブラウザが必要です。作成中はタブを開いたままに
+してください。iPhone のホーム画面へ追加するには Safari の共有メニューから
+**ホーム画面に追加**を選びます。
 
 ## Android にインストールする
 
@@ -61,7 +64,9 @@ Android では Google マップではなく、端末の設定から書き出し�
 からこの説明を確認し、位置情報の設定を開くこともできます。
 
 iPhone または iPad では **Google マップ → プロフィール写真 → 設定 →
-個人的なコンテンツ → タイムライン データのエクスポート**を使用します。
+位置情報とプライバシー（旧: 個人的なコンテンツ） → タイムライン データのエクスポート**
+を使用し、書き出した JSON を [Timeline Visualizer 公式 Web アプリ](https://ahn-lab.org/google-timeline-visualizer/)
+でそのまま利用できます。
 
 ## 表示されない Google マップのタイムラインを復元する
 

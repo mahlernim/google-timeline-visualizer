@@ -40,8 +40,7 @@ On Android, open **Phone Settings → Location → Location services → Timelin
 Export Timeline data**. Save the JSON file, return to Timeline Visualizer, and
 open **New video** and select **Choose file**.
 
-On iPhone or iPad, open **Google Maps → profile picture → Settings → Personal
-content → Export Timeline data**, save the file, then move it to the Android
+On iPhone or iPad, open **Google Maps → profile picture → Settings → Location & Privacy (formerly Personal content) → Export Timeline data**, save the file, then move it to the Android
 device running Timeline Visualizer.
 
 Restoring the Google Maps backup does not automatically send a JSON file to
