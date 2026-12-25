@@ -1,6 +1,6 @@
 import './style.css';
 import './workflow.css';
-import { createI18n, activeLocale, formattingLocale, googleExportGuideUrl, webPrivacyPolicyUrl, readLanguagePreference, writeLanguagePreference, isLanguagePreference } from './i18n';
+import { createI18n, activeLocale, applyAppHashLocale, formattingLocale, googleExportGuideUrl, webPrivacyPolicyUrl, readLanguagePreference, writeLanguagePreference, isLanguagePreference } from './i18n';
 import type { I18n, TextKey } from './i18n';
 import { applyStrings, syncDocumentLang } from './i18n-dom';
 import { applyFlowStrings, flowText } from './flow-i18n';
@@ -84,9 +84,11 @@ const resultActions = el('result-actions');
 const download = el<HTMLAnchorElement>('download-link');
 const share = el<HTMLButtonElement>('share-button');
 const rawDialog = el<HTMLDialogElement>('raw-only-dialog');
-let languagePreference = readLanguagePreference();
-let unitPreference = readDistanceUnitPreference();
 const languages = (): readonly string[] => navigator.languages ?? [navigator.language];
+const initialLanguage = applyAppHashLocale(readLanguagePreference(), languages(), window.location.hash);
+let languagePreference = initialLanguage.preference;
+if (initialLanguage.shouldPersist) writeLanguagePreference(languagePreference);
+let unitPreference = readDistanceUnitPreference();
 function makeI18n(): I18n {
   const locale = activeLocale(languagePreference, languages());
   return createI18n(locale, formattingLocale(languagePreference, languages(), locale));

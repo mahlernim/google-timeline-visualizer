@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { FLOW_STRINGS } from '../flow-i18n';
 import { LOCALES, localeLandingPath, webPrivacyPolicyUrl } from '../language';
 import { SHARE_STRINGS } from '../share-i18n';
-import { ALL_GUIDE_PAGES, guideUrlForLocale } from './guides';
+import { ALL_GUIDE_PAGES, guidePathForLocale } from './guides';
 import {
   APP_URL,
   FEEDBACK_FORM_URL,
@@ -113,13 +113,19 @@ describe('landing SEO and 12-locale static generation', () => {
     }
   });
 
-  it('links landing FAQs internally to on-domain export and restore guides', () => {
+  it('links landing FAQs internally with root-relative paths and marks English fallbacks', () => {
     const rootWithSeo = injectRootLandingSeo(rawRootHtml);
-    expect(rootWithSeo).toContain(`href="${guideUrlForLocale('export-timeline', 'en')}"`);
-    expect(rootWithSeo).toContain(`href="${guideUrlForLocale('restore-timeline', 'en')}"`);
+    expect(rootWithSeo).toContain(`href="${guidePathForLocale('export-timeline', 'en')}">`);
+    expect(rootWithSeo).toContain(`href="${guidePathForLocale('restore-timeline', 'en')}">`);
     const idHtml = renderLocalizedLandingHtml(rootWithSeo, 'id');
-    expect(idHtml).toContain(`href="${guideUrlForLocale('export-timeline', 'id')}"`);
-    expect(idHtml).toContain(`href="${guideUrlForLocale('restore-timeline', 'id')}"`);
+    expect(idHtml).toContain(`href="${guidePathForLocale('export-timeline', 'id')}">`);
+    expect(idHtml).toContain(`href="${guidePathForLocale('restore-timeline', 'id')}">`);
+    const jaHtml = renderLocalizedLandingHtml(rootWithSeo, 'ja');
+    expect(jaHtml).toContain(`href="${guidePathForLocale('export-timeline', 'ja')}" hreflang="en">`);
+    expect(jaHtml).toContain(`href="${guidePathForLocale('restore-timeline', 'ja')}">`);
+    const frHtml = renderLocalizedLandingHtml(rootWithSeo, 'fr');
+    expect(frHtml).toContain(`href="${guidePathForLocale('export-timeline', 'fr')}" hreflang="en">`);
+    expect(frHtml).toContain(`href="${guidePathForLocale('restore-timeline', 'fr')}" hreflang="en">`);
   });
 
   it('generates a sitemap containing all 12 localized landing pages, /app/, and 9 guide pages', () => {

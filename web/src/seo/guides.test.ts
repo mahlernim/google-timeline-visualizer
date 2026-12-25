@@ -9,7 +9,9 @@ import {
   RESTORE_GUIDE_LOCALES,
   SITE_BASE_PATH,
   SITE_URL,
+  SOCIAL_CARD_URL,
   guideLocalesForSlug,
+  guidePathForLocale,
   guideRelPath,
   guideUrlForLocale,
   renderGuideHtml,
@@ -44,7 +46,7 @@ describe('static SEO guide pages', () => {
       expect(html, page.relPath).toContain(`<html lang="${page.locale}">`);
       expect(html, page.relPath).toContain(`<link rel="canonical" href="${page.canonicalUrl}">`);
       expect(html, page.relPath).toContain(`href="${FEEDBACK_FORM_URL}"`);
-      expect(html, page.relPath).toContain(`href="${SITE_BASE_PATH}app/"`);
+      expect(html, page.relPath).toContain(`href="${SITE_BASE_PATH}app/#lang=${page.locale}"`);
       expect(html, page.relPath).toContain('G-TWMTXZ388P');
       expect(html, page.relPath).not.toContain('google-timeline-visualizer/discussions');
 
@@ -57,6 +59,18 @@ describe('static SEO guide pages', () => {
       const types = graph.map((node) => node['@type']).sort();
       expect(types, page.relPath).toEqual(['Article', 'BreadcrumbList', 'FAQPage']);
 
+      const articleNode = graph.find((node) => node['@type'] === 'Article')!;
+      expect(articleNode.image, page.relPath).toBe(SOCIAL_CARD_URL);
+
+      const breadcrumbNode = graph.find((node) => node['@type'] === 'BreadcrumbList')!;
+      const crumbs = breadcrumbNode.itemListElement as Array<{ name: string }>;
+      expect(html, page.relPath).toContain(`<span>${crumbs[1].name.replaceAll('&', '&amp;')}</span>`);
+
+      const siblingSlug = page.slug === 'restore-timeline' ? 'export-timeline' : 'restore-timeline';
+      const siblingPath = guidePathForLocale(siblingSlug, page.locale);
+      expect(html, page.relPath).toContain(`href="${siblingPath}"`);
+      expect(html, page.relPath).not.toContain(`href="${SITE_URL}${siblingPath.slice(SITE_BASE_PATH.length)}"`);
+
       const faqNode = graph.find((node) => node['@type'] === 'FAQPage')!;
       const entities = faqNode.mainEntity as Array<{ name: string; acceptedAnswer: { text: string } }>;
       expect(entities.length, page.relPath).toBeGreaterThanOrEqual(3);
@@ -66,8 +80,12 @@ describe('static SEO guide pages', () => {
 
       if (page.slug === 'restore-timeline') {
         expect(html, page.relPath).toContain(`src="${SITE_BASE_PATH}guides/images/restore-timeline-${page.locale}.svg"`);
+        expect(html, page.relPath).toContain('width="960" height="300"');
       }
     }
+
+    const jaRestore = renderGuideHtml('restore-timeline', 'ja');
+    expect(jaRestore).toContain(`href="${guidePathForLocale('export-timeline', 'ja')}" hreflang="en"`);
   });
 
   it('falls back to English guide URL when a locale lacks a translated guide', () => {

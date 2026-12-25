@@ -6,6 +6,7 @@ import {
   preferenceForAppHandoff,
   resolveLandingLocale,
 } from './landing-locale';
+import { applyAppHashLocale, parseLocaleHash } from './language';
 import { SHARE_URL } from './share-app';
 
 describe('landing locale resolution and navigation', () => {
@@ -47,5 +48,34 @@ describe('landing locale resolution and navigation', () => {
     expect(localizedShareUrl('ko')).toBe(`${SHARE_URL}ko/`);
     expect(localizedShareUrl('id')).toBe(`${SHARE_URL}id/`);
     expect(localizedShareUrl('ms')).toBe(`${SHARE_URL}ms/`);
+  });
+
+  it('parses and applies #lang= handoff hashes when opening /app/', () => {
+    expect(parseLocaleHash('#lang=id')).toBe('id');
+    expect(parseLocaleHash('#lang=zh-TW')).toBe('zh-TW');
+    expect(parseLocaleHash('#lang=xx')).toBeNull();
+    expect(parseLocaleHash('#other')).toBeNull();
+    expect(parseLocaleHash('')).toBeNull();
+
+    // /id/guides/export-timeline/ -> /app/#lang=id in a ko-KR browser
+    expect(applyAppHashLocale('system', ['ko-KR'], '#lang=id'))
+      .toEqual({ preference: 'id', shouldPersist: true });
+    // /app/#lang=id with saved 'en'
+    expect(applyAppHashLocale('en', ['en-US'], '#lang=id'))
+      .toEqual({ preference: 'id', shouldPersist: true });
+    // Preserve regional system formatting (e.g. ms-BN) when system already resolves to ms
+    expect(applyAppHashLocale('system', ['ms-BN'], '#lang=ms'))
+      .toEqual({ preference: 'system', shouldPersist: false });
+    // /app/#lang=en in a ko-KR browser
+    expect(applyAppHashLocale('system', ['ko-KR'], '#lang=en'))
+      .toEqual({ preference: 'en', shouldPersist: true });
+    // No-op when saved preference already matches
+    expect(applyAppHashLocale('id', ['ko-KR'], '#lang=id'))
+      .toEqual({ preference: 'id', shouldPersist: false });
+    // Invalid / missing hashes keep saved preference
+    expect(applyAppHashLocale('ko', ['en-US'], ''))
+      .toEqual({ preference: 'ko', shouldPersist: false });
+    expect(applyAppHashLocale('system', ['en-US'], '#lang=xx'))
+      .toEqual({ preference: 'system', shouldPersist: false });
   });
 });

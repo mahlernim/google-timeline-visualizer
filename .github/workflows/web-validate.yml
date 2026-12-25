@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - "web/**"
+      - "docs/images/restore-timeline-*.svg"
       - ".github/workflows/web-validate.yml"
       - ".github/workflows/pages.yml"
   pull_request:
     paths:
       - "web/**"
+      - "docs/images/restore-timeline-*.svg"
       - ".github/workflows/web-validate.yml"
       - ".github/workflows/pages.yml"
   workflow_dispatch:

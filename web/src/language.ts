@@ -246,3 +246,23 @@ export function webPrivacyPolicyUrl(locale: LocaleTag): string {
   }
   return 'https://github.com/mahlernim/google-timeline-visualizer/blob/main/docs/privacy-web.md';
 }
+
+export function parseLocaleHash(hash: string): LocaleTag | null {
+  if (!hash.startsWith('#lang=')) return null;
+  const candidate = hash.slice('#lang='.length);
+  return isLocaleTag(candidate) ? candidate : null;
+}
+
+export function applyAppHashLocale(
+  savedPreference: LanguagePreference,
+  navigatorLanguages: readonly string[],
+  locationHash: string,
+): { readonly preference: LanguagePreference; readonly shouldPersist: boolean } {
+  const hashLocale = parseLocaleHash(locationHash);
+  if (hashLocale === null) return { preference: savedPreference, shouldPersist: false };
+  if (savedPreference === hashLocale) return { preference: savedPreference, shouldPersist: false };
+  if (savedPreference === 'system' && resolveLocale(navigatorLanguages) === hashLocale) {
+    return { preference: 'system', shouldPersist: false };
+  }
+  return { preference: hashLocale, shouldPersist: true };
+}

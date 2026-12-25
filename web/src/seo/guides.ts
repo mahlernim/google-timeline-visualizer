@@ -42,10 +42,17 @@ export function guideRelPath(slug: GuideSlug, locale: LocaleTag): string {
   return `${prefix}guides/${slug}/`;
 }
 
-export function guideUrlForLocale(slug: GuideSlug, locale: LocaleTag): string {
+export function guideResolvedLocale(slug: GuideSlug, locale: LocaleTag): LocaleTag {
   const supported = guideLocalesForSlug(slug);
-  const resolved: LocaleTag = supported.includes(locale) ? locale : 'en';
-  return `${SITE_URL}${guideRelPath(slug, resolved)}`;
+  return supported.includes(locale) ? locale : 'en';
+}
+
+export function guidePathForLocale(slug: GuideSlug, locale: LocaleTag): string {
+  return `${SITE_BASE_PATH}${guideRelPath(slug, guideResolvedLocale(slug, locale))}`;
+}
+
+export function guideUrlForLocale(slug: GuideSlug, locale: LocaleTag): string {
+  return `${SITE_URL}${guideRelPath(slug, guideResolvedLocale(slug, locale))}`;
 }
 
 export const ALL_GUIDE_PAGES: readonly GuidePageDescriptor[] = [
@@ -77,7 +84,6 @@ interface GuideFaq {
 
 interface GuideUiLabels {
   readonly homeBreadcrumb: string;
-  readonly guidesLabel: string;
   readonly openWebCta: string;
   readonly playStoreCta: string;
   readonly ctaHeading: string;
@@ -191,7 +197,6 @@ const RESTORE_GUIDES: Readonly<Record<RestoreGuideLocale, RestoreGuideContent>> 
     ],
     ui: {
       homeBreadcrumb: 'Timeline Visualizer',
-      guidesLabel: 'Guides',
       openWebCta: 'Open free web app',
       playStoreCta: 'Get Android app on Google Play',
       ctaHeading: 'Ready to turn your restored Timeline into a video?',
@@ -259,7 +264,6 @@ const RESTORE_GUIDES: Readonly<Record<RestoreGuideLocale, RestoreGuideContent>> 
     ],
     ui: {
       homeBreadcrumb: 'Timeline Visualizer Asli',
-      guidesLabel: 'Panduan',
       openWebCta: 'Buka aplikasi web gratis',
       playStoreCta: 'Unduh di Google Play',
       ctaHeading: 'Siap mengubah Linimasa yang pulih jadi video?',
@@ -327,7 +331,6 @@ const RESTORE_GUIDES: Readonly<Record<RestoreGuideLocale, RestoreGuideContent>> 
     ],
     ui: {
       homeBreadcrumb: 'Timeline Visualizer Asli',
-      guidesLabel: 'Panduan',
       openWebCta: 'Buka aplikasi web percuma',
       playStoreCta: 'Dapatkan di Google Play',
       ctaHeading: 'Sedia menukar Garis Masa anda kepada video?',
@@ -395,7 +398,6 @@ const RESTORE_GUIDES: Readonly<Record<RestoreGuideLocale, RestoreGuideContent>> 
     ],
     ui: {
       homeBreadcrumb: 'Timeline Visualizer 공식',
-      guidesLabel: '가이드',
       openWebCta: '무료 웹 앱 열기',
       playStoreCta: 'Google Play에서 Android 앱 받기',
       ctaHeading: '복원한 타임라인으로 여행 영상을 만들어 보세요',
@@ -463,7 +465,6 @@ const RESTORE_GUIDES: Readonly<Record<RestoreGuideLocale, RestoreGuideContent>> 
     ],
     ui: {
       homeBreadcrumb: 'Timeline Visualizer 公式',
-      guidesLabel: 'ガイド',
       openWebCta: '無料 Web アプリを開く',
       playStoreCta: 'Google Play で Android アプリを入手',
       ctaHeading: '復元したタイムラインを動画にしませんか？',
@@ -527,7 +528,6 @@ const EXPORT_GUIDES: Readonly<Record<ExportGuideLocale, ExportGuideContent>> = {
     restoreLinkText: 'Read the Google Maps Timeline restore guide',
     ui: {
       homeBreadcrumb: 'Timeline Visualizer',
-      guidesLabel: 'Guides',
       openWebCta: 'Open free web app',
       playStoreCta: 'Get Android app on Google Play',
       ctaHeading: 'Already have your Timeline.json file?',
@@ -588,7 +588,6 @@ const EXPORT_GUIDES: Readonly<Record<ExportGuideLocale, ExportGuideContent>> = {
     restoreLinkText: 'Baca panduan memulihkan Linimasa Google Maps',
     ui: {
       homeBreadcrumb: 'Timeline Visualizer Asli',
-      guidesLabel: 'Panduan',
       openWebCta: 'Buka aplikasi web gratis',
       playStoreCta: 'Unduh di Google Play',
       ctaHeading: 'Sudah punya file Timeline.json?',
@@ -649,7 +648,6 @@ const EXPORT_GUIDES: Readonly<Record<ExportGuideLocale, ExportGuideContent>> = {
     restoreLinkText: 'Baca panduan memulihkan Garis Masa Google Maps',
     ui: {
       homeBreadcrumb: 'Timeline Visualizer Asli',
-      guidesLabel: 'Panduan',
       openWebCta: 'Buka aplikasi web percuma',
       playStoreCta: 'Dapatkan di Google Play',
       ctaHeading: 'Sudah ada fail Timeline.json?',
@@ -710,7 +708,6 @@ const EXPORT_GUIDES: Readonly<Record<ExportGuideLocale, ExportGuideContent>> = {
     restoreLinkText: 'Google 지도 타임라인 복원 가이드 보기',
     ui: {
       homeBreadcrumb: 'Timeline Visualizer 공식',
-      guidesLabel: '가이드',
       openWebCta: '무료 웹 앱 열기',
       playStoreCta: 'Google Play에서 Android 앱 받기',
       ctaHeading: 'Timeline.json 파일을 준비하셨나요?',
@@ -844,6 +841,7 @@ function renderGuideJsonLd(
         '@type': 'Article',
         headline: title,
         description,
+        image: SOCIAL_CARD_URL,
         inLanguage: locale,
         mainEntityOfPage: canonical,
         author: {
@@ -899,7 +897,9 @@ function renderGuideShell(params: {
   const flow = FLOW_STRINGS[locale];
   const canonical = `${SITE_URL}${guideRelPath(slug, locale)}`;
   const homePath = `${SITE_BASE_PATH}${localeLandingPath(locale)}`;
-  const siblingUrl = guideUrlForLocale(siblingSlug, locale);
+  const siblingPath = guidePathForLocale(siblingSlug, locale);
+  const siblingIsFallback = guideResolvedLocale(siblingSlug, locale) !== locale;
+  const siblingHreflang = siblingIsFallback ? ' hreflang="en"' : '';
   const locales = guideLocalesForSlug(slug);
   const langLinks = locales
     .map((tag) => {
@@ -946,7 +946,7 @@ ${GUIDE_STYLE}
       <nav class="breadcrumbs" aria-label="Breadcrumb">
         <a href="${homePath}">${escapeHtml(ui.homeBreadcrumb)}</a>
         <span aria-hidden="true">/</span>
-        <span>${escapeHtml(ui.guidesLabel)}</span>
+        <span>${escapeHtml(h1)}</span>
       </nav>
       <h1>${escapeHtml(h1)}</h1>
 ${bodyHtml}
@@ -960,13 +960,13 @@ ${faqHtml}
         <h2 id="cta-heading">${escapeHtml(ui.ctaHeading)}</h2>
         <p>${escapeHtml(ui.ctaBody)}</p>
         <div class="cta-actions">
-          <a class="btn-primary" href="${SITE_BASE_PATH}app/">${escapeHtml(ui.openWebCta)}</a>
+          <a class="btn-primary" href="${SITE_BASE_PATH}app/#lang=${locale}">${escapeHtml(ui.openWebCta)}</a>
           <a class="btn-secondary" href="${PLAY_STORE_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(ui.playStoreCta)}</a>
         </div>
       </aside>
       <div class="related">
         <strong>${escapeHtml(ui.relatedHeading)}</strong>
-        <a href="${siblingUrl}">${escapeHtml(ui.siblingGuideLabel)}</a>
+        <a href="${siblingPath}"${siblingHreflang}>${escapeHtml(ui.siblingGuideLabel)}</a>
       </div>
       <section aria-labelledby="help-heading">
         <h2 id="help-heading">${escapeHtml(ui.officialHelpHeading)}</h2>
@@ -998,7 +998,7 @@ export function renderGuideHtml(slug: GuideSlug, locale: LocaleTag): string {
     const bodyHtml = `      <p class="lead">${escapeHtml(content.lead)}</p>
       <div class="callout"><p>${escapeHtml(content.note)}</p></div>
       <figure class="diagram">
-        <img src="${diagramUrl}" alt="${escapeHtml(content.diagramAlt)}" width="800" height="240" loading="eager">
+        <img src="${diagramUrl}" alt="${escapeHtml(content.diagramAlt)}" width="960" height="300" loading="eager">
         <figcaption>${escapeHtml(content.diagramCaption)}</figcaption>
       </figure>
       <h2>${escapeHtml(content.beforeHeading)}</h2>
@@ -1042,7 +1042,8 @@ ${content.lockedItems.map((item) => `        <li>${escapeHtml(item)}</li>`).join
 
   const content = EXPORT_GUIDES[locale as ExportGuideLocale];
   if (!content) throw new Error(`Unsupported export guide locale: ${locale}`);
-  const restoreUrl = guideUrlForLocale('restore-timeline', locale);
+  const restorePath = guidePathForLocale('restore-timeline', locale);
+  const restoreHreflang = guideResolvedLocale('restore-timeline', locale) !== locale ? ' hreflang="en"' : '';
   const bodyHtml = `      <p class="lead">${escapeHtml(content.lead)}</p>
       <h2>${escapeHtml(content.androidHeading)}</h2>
       <ol>
@@ -1061,7 +1062,7 @@ ${content.iosSteps.map((step) => `        <li>${escapeHtml(step)}</li>`).join('\
   const faqHtml = content.faq
     .map((item, idx) => {
       const answerHtml = idx === 0
-        ? `${escapeHtml(item.answer)} <a href="${restoreUrl}">${escapeHtml(content.restoreLinkText)}</a>.`
+        ? `${escapeHtml(item.answer)} <a href="${restorePath}"${restoreHreflang}>${escapeHtml(content.restoreLinkText)}</a>.`
         : escapeHtml(item.answer);
       return `          <details class="faq-item"><summary>${escapeHtml(item.question)}</summary><p>${answerHtml}</p></details>`;
     })

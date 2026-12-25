@@ -10,7 +10,8 @@ import {
   SITE_BASE_PATH,
   SITE_ORIGIN,
   SITE_URL,
-  guideUrlForLocale,
+  guidePathForLocale,
+  guideResolvedLocale,
   renderGuideSitemapEntries,
 } from './guides.ts';
 
@@ -53,12 +54,12 @@ export interface LandingSeoContent {
   readonly playStoreLabel: string;
 }
 
-function restoreGuideUrl(locale: LocaleTag): string {
-  return guideUrlForLocale('restore-timeline', locale);
+function restoreGuidePath(locale: LocaleTag): string {
+  return guidePathForLocale('restore-timeline', locale);
 }
 
-function exportGuideUrl(locale: LocaleTag): string {
-  return guideUrlForLocale('export-timeline', locale);
+function exportGuidePath(locale: LocaleTag): string {
+  return guidePathForLocale('export-timeline', locale);
 }
 
 export const LANDING_SEO: Readonly<Record<LocaleTag, LandingSeoContent>> = {
@@ -282,7 +283,7 @@ export const LANDING_SEO: Readonly<Record<LocaleTag, LandingSeoContent>> = {
     originalHeading: '确认您使用的是原版 Timeline Visualizer',
     originalBody: '由 MahlerLab 开源维护。官方渠道仅包括本网站、GitHub 仓库和 Google Play 上的 Timeline Visualizer Original。',
     exportGuideLabel: 'Timeline.json 导出指南（英文）',
-    restoreGuideLabel: 'Google 地图时间轴恢复指南',
+    restoreGuideLabel: 'Google 地图时间轴恢复指南（英文）',
     githubLabel: '官方 GitHub 仓库',
     playStoreLabel: 'Google Play 官方应用',
   },
@@ -338,7 +339,7 @@ export const LANDING_SEO: Readonly<Record<LocaleTag, LandingSeoContent>> = {
     originalHeading: '確認您使用的是原版 Timeline Visualizer',
     originalBody: '由 MahlerLab 開源維護。官方管道僅包括本網站、GitHub 儲存庫以及 Google Play 上的 Timeline Visualizer Original。',
     exportGuideLabel: 'Timeline.json 匯出指南（英文）',
-    restoreGuideLabel: 'Google 地圖時間軸還原指南',
+    restoreGuideLabel: 'Google 地圖時間軸還原指南（英文）',
     githubLabel: '官方 GitHub 儲存庫',
     playStoreLabel: 'Google Play 官方應用程式',
   },
@@ -394,7 +395,7 @@ export const LANDING_SEO: Readonly<Record<LocaleTag, LandingSeoContent>> = {
     originalHeading: 'Verifica que usas el Timeline Visualizer original',
     originalBody: 'Proyecto de código abierto creado por MahlerLab. Los canales oficiales son esta web, el repositorio de GitHub y Timeline Visualizer Original en Google Play.',
     exportGuideLabel: 'Guía para exportar Timeline.json (en inglés)',
-    restoreGuideLabel: 'Guía para restaurar la cronología de Google Maps',
+    restoreGuideLabel: 'Guía para restaurar la cronología de Google Maps (en inglés)',
     githubLabel: 'Repositorio oficial en GitHub',
     playStoreLabel: 'Timeline Visualizer Original en Google Play',
   },
@@ -450,7 +451,7 @@ export const LANDING_SEO: Readonly<Record<LocaleTag, LandingSeoContent>> = {
     originalHeading: 'Vérifiez que vous utilisez la version originale',
     originalBody: 'Projet open source créé par MahlerLab. Les sources officielles sont ce site, le dépôt GitHub et Timeline Visualizer Original sur Google Play.',
     exportGuideLabel: 'Guide d’export Timeline.json (en anglais)',
-    restoreGuideLabel: 'Guide de restauration de la chronologie Google Maps',
+    restoreGuideLabel: 'Guide de restauration de la chronologie Google Maps (en anglais)',
     githubLabel: 'Dépôt GitHub officiel',
     playStoreLabel: 'Timeline Visualizer Original sur Google Play',
   },
@@ -506,7 +507,7 @@ export const LANDING_SEO: Readonly<Record<LocaleTag, LandingSeoContent>> = {
     originalHeading: 'Prüfe, ob du das Original nutzt',
     originalBody: 'Open-Source-Projekt von MahlerLab. Offizielle Quellen sind nur diese Website, das GitHub-Repository und Timeline Visualizer Original bei Google Play.',
     exportGuideLabel: 'Timeline.json-Export-Anleitung (Englisch)',
-    restoreGuideLabel: 'Anleitung zur Wiederherstellung der Zeitachse',
+    restoreGuideLabel: 'Anleitung zur Wiederherstellung der Zeitachse (Englisch)',
     githubLabel: 'Offizielles GitHub-Repository',
     playStoreLabel: 'Timeline Visualizer Original bei Google Play',
   },
@@ -562,7 +563,7 @@ export const LANDING_SEO: Readonly<Record<LocaleTag, LandingSeoContent>> = {
     originalHeading: 'Confirme que você está no Timeline Visualizer original',
     originalBody: 'Projeto de código aberto criado por MahlerLab. Os canais oficiais são este site, o repositório no GitHub e Timeline Visualizer Original no Google Play.',
     exportGuideLabel: 'Guia de exportação do Timeline.json (em inglês)',
-    restoreGuideLabel: 'Guia para restaurar a Linha do tempo do Google Maps',
+    restoreGuideLabel: 'Guia para restaurar a Linha do tempo do Google Maps (em inglês)',
     githubLabel: 'Repositório oficial no GitHub',
     playStoreLabel: 'Timeline Visualizer Original no Google Play',
   },
@@ -674,7 +675,7 @@ export const LANDING_SEO: Readonly<Record<LocaleTag, LandingSeoContent>> = {
     originalHeading: 'Kiểm tra đúng Timeline Visualizer nguyên bản',
     originalBody: 'Dự án mã nguồn mở do MahlerLab phát triển. Các kênh chính thức gồm trang web này, kho GitHub và Timeline Visualizer Original trên Google Play.',
     exportGuideLabel: 'Hướng dẫn xuất Timeline.json (tiếng Anh)',
-    restoreGuideLabel: 'Hướng dẫn khôi phục Dòng thời gian Google Maps',
+    restoreGuideLabel: 'Hướng dẫn khôi phục Dòng thời gian Google Maps (tiếng Anh)',
     githubLabel: 'Kho GitHub chính thức',
     playStoreLabel: 'Timeline Visualizer Original trên Google Play',
   },
@@ -808,8 +809,10 @@ export function renderJsonLd(locale: LocaleTag): string {
 
 export function renderSeoSectionHtml(locale: LocaleTag): string {
   const seo = LANDING_SEO[locale];
-  const exportUrl = exportGuideUrl(locale);
-  const restoreUrl = restoreGuideUrl(locale);
+  const exportPath = exportGuidePath(locale);
+  const restorePath = restoreGuidePath(locale);
+  const exportHreflang = guideResolvedLocale('export-timeline', locale) !== locale ? ' hreflang="en"' : '';
+  const restoreHreflang = guideResolvedLocale('restore-timeline', locale) !== locale ? ' hreflang="en"' : '';
   const stepsHtml = seo.howToSteps
     .map(
       (step) =>
@@ -820,9 +823,9 @@ export function renderSeoSectionHtml(locale: LocaleTag): string {
     .map((item, idx) => {
       let answerHtml = escapeHtml(item.answer);
       if (idx === 2) {
-        answerHtml = `${answerHtml} <a href="${exportUrl}">${escapeHtml(seo.exportGuideLabel)}</a>.`;
+        answerHtml = `${answerHtml} <a href="${exportPath}"${exportHreflang}>${escapeHtml(seo.exportGuideLabel)}</a>.`;
       } else if (idx === 3) {
-        answerHtml = `${answerHtml} <a href="${restoreUrl}">${escapeHtml(seo.restoreGuideLabel)}</a>.`;
+        answerHtml = `${answerHtml} <a href="${restorePath}"${restoreHreflang}>${escapeHtml(seo.restoreGuideLabel)}</a>.`;
       }
       return `      <details class="seo-faq-item"><summary>${escapeHtml(item.question)}</summary><p>${answerHtml}</p></details>`;
     })
