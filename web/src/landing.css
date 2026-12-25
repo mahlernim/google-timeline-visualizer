@@ -1,4 +1,5 @@
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#24191d;background:#fff7fa;font-synthesis:none;line-height:1.55}
+:lang(ko){word-break:keep-all;overflow-wrap:break-word}
 *{box-sizing:border-box}body{margin:0}a{color:inherit;text-underline-offset:3px}button,select{font:inherit}button,a,select{-webkit-tap-highlight-color:transparent}
 .landing{max-width:1040px;margin:auto;padding:28px 32px 36px}
 .site-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:50px}

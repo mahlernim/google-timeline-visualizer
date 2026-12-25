@@ -102,6 +102,7 @@ describe('landing priorities', () => {
     expect(appHtml).toContain('id="in-app-copy"');
     expect(appHtml).toContain('id="in-app-url"');
     expect(appHtml).toContain('id="quality-simple"');
+    expect(appHtml).toContain('name="mobile-web-app-capable" content="yes"');
     expect(appHtml).toContain('id="homescreen-hint"');
     expect(appHtml).toContain('id="preview-fallback-slot"');
     expect(appHtml).toContain('id="export-fallback-slot"');
@@ -147,6 +148,10 @@ describe('landing priorities', () => {
     expect(isShareBlockedByChromiumLimit(CHROMIUM_MAX_SHARE_BYTES, true)).toBe(false);
     expect(isShareBlockedByChromiumLimit(CHROMIUM_MAX_SHARE_BYTES + 1, true)).toBe(true);
     expect(isShareBlockedByChromiumLimit(CHROMIUM_MAX_SHARE_BYTES + 1, false)).toBe(false);
+  });
+  it('keeps Korean words intact across line breaks on landing pages', () => {
+    const landingCss = readFileSync(new URL('./landing.css', import.meta.url), 'utf8');
+    expect(landingCss).toContain(':lang(ko){word-break:keep-all;overflow-wrap:break-word}');
   });
   it('does not hardcode 480p or 15 fps in simpleHint across locales', () => {
     for (const locale of LOCALES) {
