@@ -103,8 +103,11 @@ describe('landing priorities', () => {
     expect(appHtml).toContain('id="in-app-url"');
     expect(appHtml).toContain('id="quality-simple"');
     expect(appHtml).toContain('id="homescreen-hint"');
-    expect(appHtml).toContain('id="retry-raster-button"');
-    expect(appHtml).toMatch(/id="workflow-error-slot"[\s\S]*?<\/div>\s*<button id="retry-raster-button"/);
+    expect(appHtml).toContain('id="preview-fallback-slot"');
+    expect(appHtml).toContain('id="export-fallback-slot"');
+    expect(appHtml).toContain('id="vector-fallback-notice"');
+    expect(appHtml).toContain('data-flow="vectorFallbackNotice"');
+    expect(appHtml).not.toContain('id="retry-raster-button"');
     expect(appHtml).toContain('id="android-handoff"');
     expect(appHtml).toContain('id="android-handoff-play"');
     expect(appHtml).toContain('id="android-handoff-apk"');

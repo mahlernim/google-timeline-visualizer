@@ -176,7 +176,6 @@ export const ms: Strings = {
   qualityFullHd: '1080p · 30 fps (Full HD)',
   rangeTooLargeIos: 'Pilihan ini terlalu besar untuk pelayar. Pilih julat tarikh yang lebih pendek dan cuba lagi.',
   errorNoEncoderIos: 'Pelayar ini tidak dapat mencipta video MP4. Buka halaman ini dalam Safari terkini yang menyokong H.264.',
-  retryWithImageMapButton: 'Cuba lagi dengan peta standard',
   androidHandoffTitle: 'Lebih lancar dalam aplikasi Android',
   androidHandoffBody: 'Tanpa iklan, eksport 1080p dan 4K tanpa had memori pelayar, serta jurnal perjalanan terbina dalam.',
   sizeLimitHint: 'Melebihi had eksport {limit} MiB. Kurangkan tempoh, resolusi, atau kadar bingkai. Anda masih boleh mempratonton.',

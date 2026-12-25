@@ -39,12 +39,12 @@ export function selectNoEncoderKey(ios: boolean): 'errorNoEncoderIos' | 'errorNo
   return ios ? 'errorNoEncoderIos' : 'errorNoEncoder';
 }
 
-export function canRetryWithImageMap(
-  isVectorError: boolean,
+export function showVectorFallbackNotice(
+  usedFallback: boolean,
   mapStyle: 'vector' | 'raster',
   step: number,
 ): boolean {
-  return isVectorError && mapStyle === 'vector' && (step === 2 || step === 3);
+  return usedFallback && mapStyle === 'raster' && (step === 2 || step === 3);
 }
 
 export function shouldAutoFallbackToImageMap(

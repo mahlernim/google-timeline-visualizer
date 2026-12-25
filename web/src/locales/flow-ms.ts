@@ -67,5 +67,6 @@ export const flowMs = {
   inAppBrowserHintIos: 'Untuk pemilihan fail dan penyimpanan MP4 yang lancar, buka halaman ini dalam Safari.',
   inAppBrowserHintOther: 'Untuk pemilihan fail dan penyimpanan MP4 yang lancar, buka halaman ini dalam Chrome atau pelayar lalai anda.',
   inAppCopyLink: 'Salin pautan',
-  vectorAutoFallback: 'Peta vektor tidak dapat dimuatkan. Beralih ke peta imej…',
+  vectorAutoFallback: 'Peta vektor tidak dapat dimuatkan. Beralih ke peta standard…',
+  vectorFallbackNotice: 'Menggunakan peta standard kerana peta vektor tidak dapat dimuatkan.',
 } as const;

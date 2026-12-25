@@ -21,7 +21,7 @@ import {
   isSimpleQualityPreset,
   formatSimpleModeSummary,
   selectNoEncoderKey,
-  canRetryWithImageMap,
+  showVectorFallbackNotice,
   shouldAutoFallbackToImageMap,
   inAppBannerHintKey,
   showAndroidExportHandoff,
@@ -120,8 +120,8 @@ const probe = createFormatProbe();
 const QUICK_PREVIEW_SECONDS = 8;
 const workflowStatus = el('workflow-status');
 const errorMessage = el('error-message');
-const retryRasterButton = el<HTMLButtonElement>('retry-raster-button');
-let retryRasterAction: 'preview' | 'export' | null = null;
+const vectorFallbackNotice = el('vector-fallback-notice');
+let usedImageMapFallback = false;
 const layout = platformLayout(navigator.userAgent, navigator.maxTouchPoints);
 const ios = isIosDevice(navigator.userAgent, navigator.maxTouchPoints);
 const chromiumEngine = isChromiumEngine(
@@ -301,7 +301,7 @@ function renderStatus(): void {
   el('progress-label').textContent = statusText() + (busy && step <= 1 ? ' · ' + i18n.formatPercent(progress.value) : '');
   el('error-message').hidden = errorText === null;
   el('error-message').textContent = errorText?.() ?? '';
-  retryRasterButton.hidden = busy || retryRasterAction === null;
+  vectorFallbackNotice.hidden = !showVectorFallbackNotice(usedImageMapFallback, currentMapStyle(), step);
 }
 function fail(error: unknown, fallbackKey: 'errorPreviewFailed' | 'errorExportFailed' = 'errorPreviewFailed'): void {
   const code = error instanceof ImportError ? error.code : error instanceof Error ? error.message : '';
@@ -352,6 +352,7 @@ function refresh(): void {
   moveTo(workflowStatus, el(step === 0 ? 'import-status-slot' : 'workflow-status-slot'));
   moveTo(cancel, el(step === 0 ? 'import-cancel-slot' : 'workflow-actions'));
   moveTo(errorMessage, el(step === 0 ? 'import-error-slot' : 'workflow-error-slot'));
+  moveTo(vectorFallbackNotice, el(step === 3 ? 'export-fallback-slot' : 'preview-fallback-slot'));
   const estimate = estimatedOutputBytes(currentFormat(), currentDuration());
   el('size-estimate').textContent = f('estimatedSize') + ' · ' + i18n.formatNumber(estimate / 1024 ** 2, { maximumFractionDigits: 1 }) + ' MiB';
   el('format-warning').textContent = i18n.t('sizeLimitHint', { limit: activeMaxMiB() });
@@ -442,7 +443,6 @@ function stop(reason: StopReason = 'cancel_button'): void {
   if (!busy) controller = null;
   if (step === 0 && !scan) resetSource();
   releasePreview();
-  retryRasterAction = null;
   statusText = () => f('paused');
   refresh();
 }
@@ -458,7 +458,6 @@ async function job(
   controller = ownController;
   busy = true;
   errorText = null;
-  retryRasterAction = null;
   progress.value = 0;
   statusText = () => f(label);
   refresh();
@@ -488,7 +487,6 @@ function showStep(target: number, stopReason: StopReason = 'step_nav'): void {
   step = target;
   statusText = () => '';
   errorText = null;
-  retryRasterAction = null;
   refresh();
   focusStep();
   emitStepView(step);
@@ -509,6 +507,7 @@ function syncAdvancedFromSimple(wasAdvanced: boolean): void {
 async function load(fileToRead: Blob, name: string): Promise<void> {
   stop('new_file');
   releaseResult();
+  usedImageMapFallback = false;
   scan = null;
   points = [];
   file = fileToRead;
@@ -660,6 +659,7 @@ async function runPreview(): Promise<void> {
           retriedWithRaster = true;
           activeStyle = 'raster';
           mapStyle.value = 'raster';
+          usedImageMapFallback = true;
           progress.value = 0;
           statusText = () => f('vectorAutoFallback');
           renderStatus();
@@ -671,9 +671,6 @@ async function runPreview(): Promise<void> {
     }
   }, (error) => {
     trackEvent('preview_error', { map_style: activeStyle, error_code: classifyPreviewError(error), ...deviceContext });
-    if (canRetryWithImageMap(error instanceof VectorMapError, activeStyle, step)) {
-      retryRasterAction = 'preview';
-    }
   });
 }
 async function runExport(): Promise<void> {
@@ -760,6 +757,7 @@ async function runExport(): Promise<void> {
         retriedWithRaster = true;
         activeStyle = 'raster';
         mapStyle.value = 'raster';
+        usedImageMapFallback = true;
         progress.value = 0;
         statusText = () => f('vectorAutoFallback');
         renderStatus();
@@ -771,21 +769,10 @@ async function runExport(): Promise<void> {
     }
   }, (error) => {
     exportTracker.fail(error);
-    if (canRetryWithImageMap(error instanceof VectorMapError, activeStyle, step)) {
-      retryRasterAction = 'export';
-    }
   }, 'errorExportFailed');
 }
 previewButton.addEventListener('click', () => { void runPreview(); });
 createButton.addEventListener('click', () => { void runExport(); });
-retryRasterButton.addEventListener('click', () => {
-  const action = retryRasterAction;
-  if (!action || busy) return;
-  retryRasterAction = null;
-  mapStyle.value = 'raster';
-  if (action === 'export') void runExport();
-  else void runPreview();
-});
 sourceInput.addEventListener('change', () => { const selected = sourceInput.files?.[0]; if (selected) { sourceInput.value = ''; void load(selected, selected.name); } });
 el('continue-raw-data').addEventListener('click', () => { rawDialog.close(); showStep(1); });
 el('open-google-maps').addEventListener('click', () => { window.open('https://maps.google.com/', '_blank', 'noopener,noreferrer'); });
@@ -793,7 +780,7 @@ rawDialog.addEventListener('cancel', () => { stop('raw_dialog_cancel'); resetSou
 mapStyle.addEventListener('change', () => {
   stop('map_style_change');
   releaseResult();
-  retryRasterAction = null;
+  usedImageMapFallback = false;
   statusText = () => '';
   errorText = null;
   refresh();
@@ -814,7 +801,6 @@ form.addEventListener('input', () => {
   releasePreview();
   releaseResult();
   errorText = null;
-  retryRasterAction = null;
   refresh();
 });
 advanced.addEventListener('change', () => {
@@ -883,7 +869,7 @@ window.addEventListener('pageshow', (event) => {
     simpleQuality.value = defaultSimpleQuality(ios);
     unitSelect.value = unitPreference;
     advanced.checked = false;
-    retryRasterAction = null;
+    usedImageMapFallback = false;
     helpOpenTracker.setOpen(helpPanel, ios);
     localize();
   }

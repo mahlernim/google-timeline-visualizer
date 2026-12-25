@@ -2,7 +2,7 @@
 
 [English](privacy-web.md) · [Bahasa Indonesia](privacy-web.id.md)
 
-**Tarikh kuat kuasa:** 23 Disember 2026
+**Tarikh kuat kuasa:** 25 Disember 2026
 
 **Pembangun:** MahlerLab
 
@@ -24,7 +24,7 @@ Laman yang dihoskan menggunakan Cloudflare Web Analytics dan Google Analytics 4 
 
 ## Permintaan peta
 
-Selepas anda menerima notis privasi peta, aplikasi web meminta petak peta vektor daripada CARTO secara lalai. Anda boleh memilih peta imej sebagai pilihan keserasian. Pemapar vektor juga meminta sumber gaya, fon dan simbol daripada CARTO. Permintaan petak peta mengandungi pengecam petak zoom, x dan y ditambah maklumat rangkaian biasa seperti alamat IP dan ejen pengguna. Pengecam petak peta sepadan dengan kawasan geografi dalam perjalanan yang dipilih dan mungkin mendedahkan kawasan tersebut kepada CARTO.
+Selepas anda menerima notis privasi peta, aplikasi web meminta petak peta vektor daripada CARTO secara lalai. Anda boleh memilih peta imej sebagai pilihan keserasian. Jika peta vektor gagal dimuatkan semasa pratonton atau eksport, aplikasi web beralih sekali secara automatik kepada petak peta imej CARTO dan memaparkan notis. Pemapar vektor juga meminta sumber gaya, fon dan simbol daripada CARTO. Permintaan petak peta mengandungi pengecam petak zoom, x dan y ditambah maklumat rangkaian biasa seperti alamat IP dan ejen pengguna. Pengecam petak peta sepadan dengan kawasan geografi dalam perjalanan yang dipilih dan mungkin mendedahkan kawasan tersebut kepada CARTO.
 
 Aplikasi web tidak menghantar JSON Garis Masa, senarai laluan lengkap, tajuk, bingkai video atau video yang dijana kepada CARTO. Anda boleh memuatkan dan memeriksa fail Garis Masa tanpa menerima notis atau meminta petak peta.
 
