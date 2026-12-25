@@ -16,15 +16,29 @@ class InAppReviewEligibility(
     private var sessionHadIssue = false
 
     fun recordCompletedExport(outputUri: String?) {
-        val uri = outputUri?.takeIf { it.isNotBlank() } ?: return
+        if (recordOutputUri(outputUri)) {
+            completedInSession = true
+        }
+    }
+
+    /**
+     * Records a completed export restored from persisted state on cold launch without
+     * marking it as completed during the current session.
+     */
+    fun recordRestoredCompletedExport(outputUri: String?) {
+        recordOutputUri(outputUri)
+    }
+
+    private fun recordOutputUri(outputUri: String?): Boolean {
+        val uri = outputUri?.takeIf { it.isNotBlank() } ?: return false
         val lastUri = preferences.getString(KEY_LAST_OUTPUT_URI, null)
-        if (uri == lastUri) return
+        if (uri == lastUri) return false
         val nextCount = preferences.getInt(KEY_COMPLETED_COUNT, 0) + 1
         preferences.edit {
             putInt(KEY_COMPLETED_COUNT, nextCount)
             putString(KEY_LAST_OUTPUT_URI, uri)
         }
-        completedInSession = true
+        return true
     }
 
     fun recordSessionIssue() {
