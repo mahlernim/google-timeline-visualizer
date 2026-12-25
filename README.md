@@ -13,22 +13,26 @@ exact dates, preview the Journey, and create an MP4 ready to watch or share.
 ![License](https://img.shields.io/github/license/mahlernim/google-timeline-visualizer)
 ![Build](https://github.com/mahlernim/google-timeline-visualizer/actions/workflows/validate.yml/badge.svg)
 
-## Use on iPhone
+## Official web app
 
-Open the [iPhone web app](https://ahn-lab.org/google-timeline-visualizer/)
-in Safari. There is no app to install and no Timeline file is uploaded.
+Open the [Timeline Visualizer official web app](https://ahn-lab.org/google-timeline-visualizer/)
+in Safari, Chrome, or another modern browser. It is free with no watermark, no
+app to install, and no Timeline file upload.
 
-1. In Google Maps, open **profile picture → Settings → Personal content →
-   Export Timeline data** and save `Timeline.json` in Files.
-2. Return to the web app and select **Choose Timeline.json**.
+1. On iPhone, open Google Maps and go to **profile picture → Settings →
+   Location & Privacy (formerly Personal content) → Export Timeline data**, then
+   save `Timeline.json` in Files. On Android, use **Phone Settings → Location →
+   Location services → Timeline → Export Timeline data**.
+2. Return to the web app and select **Choose Timeline file**.
 3. Choose a month range or exact dates, select the distance unit and camera
    movement, and confirm the map privacy notice.
 4. Preview the journey, then select **Create MP4**.
 5. Play, share, or download the finished video.
 
-MP4 creation requires Safari 16.4 or newer with H.264 encoding support. Keep the
-tab open while the video is being created. To keep the web app on the Home Screen,
-use Safari's Share menu and choose **Add to Home Screen**.
+MP4 creation requires a modern browser with H.264 encoding support, such as
+Safari 16.4 or newer on iPhone/iPad or Chrome on Android/desktop. Keep the tab
+open while the video is being created. To keep the web app on your iPhone Home
+Screen, use Safari's Share menu and choose **Add to Home Screen**.
 
 ## Install on Android
 
@@ -71,7 +75,7 @@ shows these instructions and can open Location settings for you. Android does no
 provide apps with a standard link directly to the Timeline page.
 
 On iPhone, the exported JSON can be used directly in the
-[iPhone web app](https://ahn-lab.org/google-timeline-visualizer/). It can also
+[Timeline Visualizer official web app](https://ahn-lab.org/google-timeline-visualizer/). It can also
 be moved to an Android phone and opened in the Android app.
 
 ## Restore a missing Google Maps Timeline
