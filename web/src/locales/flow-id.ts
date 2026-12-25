@@ -66,6 +66,6 @@ export const flowId = {
   inAppBrowserHintIos: 'Agar pemilihan file dan penyimpanan MP4 berjalan lancar, buka halaman ini di Safari.',
   inAppBrowserHintOther: 'Agar pemilihan file dan penyimpanan MP4 berjalan lancar, buka halaman ini di Chrome atau browser bawaan Anda.',
   inAppCopyLink: 'Salin tautan',
-  vectorAutoFallback: 'Peta vektor tidak dapat dimuat. Beralih ke peta gambar…',
-  vectorFallbackNotice: 'Menggunakan peta gambar karena peta vektor tidak dapat dimuat.',
+  vectorAutoFallback: 'Peta vektor tidak dapat dimuat. Beralih ke peta standar…',
+  vectorFallbackNotice: 'Menggunakan peta standar karena peta vektor tidak dapat dimuat.',
   } as const;
