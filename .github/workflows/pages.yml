@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "web/**"
+      - "docs/images/restore-timeline-*.svg"
       - ".github/workflows/pages.yml"
   release:
     types: [published]

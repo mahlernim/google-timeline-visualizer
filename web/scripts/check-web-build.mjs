@@ -31,9 +31,29 @@ for (const dir of localizedDirs) {
   const file = resolve(root, dir, 'index.html');
   if (!statSync(file).isFile()) throw new Error('Missing localized landing page ' + dir + '/index.html');
 }
+const guidePaths = [
+  'guides/restore-timeline/',
+  'id/guides/restore-timeline/',
+  'ms/guides/restore-timeline/',
+  'ko/guides/restore-timeline/',
+  'ja/guides/restore-timeline/',
+  'guides/export-timeline/',
+  'id/guides/export-timeline/',
+  'ms/guides/export-timeline/',
+  'ko/guides/export-timeline/',
+];
+for (const guidePath of guidePaths) {
+  const file = resolve(root, guidePath, 'index.html');
+  if (!statSync(file).isFile()) throw new Error('Missing guide page ' + guidePath + 'index.html');
+}
+for (const lang of ['en', 'id', 'ms', 'ko', 'ja']) {
+  const svg = resolve(root, 'guides/images/restore-timeline-' + lang + '.svg');
+  if (!statSync(svg).isFile()) throw new Error('Missing guide diagram ' + svg);
+}
 const sitemap = readFileSync(resolve(root, 'sitemap.xml'), 'utf8');
-for (const path of ['', ...localizedDirs.map((d) => d + '/'), 'app/']) {
+const allExpectedPaths = ['', ...localizedDirs.map((d) => d + '/'), 'app/', ...guidePaths];
+for (const path of allExpectedPaths) {
   const expected = 'https://ahn-lab.org/google-timeline-visualizer/' + path;
   if (!sitemap.includes('<loc>' + expected + '</loc>')) throw new Error('Sitemap missing ' + expected);
 }
-console.log('Landing JS ' + compressedBytes + ' gzip bytes, demo ' + demo.length + ' bytes, ' + (localizedDirs.length + 1) + ' landing locales and sitemap verified.');
+console.log('Landing JS ' + compressedBytes + ' gzip bytes, demo ' + demo.length + ' bytes, ' + (localizedDirs.length + 1) + ' landing locales, ' + guidePaths.length + ' guide pages, and ' + allExpectedPaths.length + '-URL sitemap verified.');

@@ -162,9 +162,14 @@ function bindCta(selector: string, cta: LandingCta): void {
   });
 }
 bindCta('.open-web', 'open_web');
-document.querySelector('.open-web')?.addEventListener('click', () => {
+document.querySelector('.open-web')?.addEventListener('click', (event) => {
   const handoff = preferenceForAppHandoff(staticLocale, preference, browserLanguages(), window.location.hash);
-  if (handoff !== null) writeLanguagePreference(handoff);
+  if (handoff !== null) {
+    writeLanguagePreference(handoff);
+    if (readLanguagePreference() !== handoff) {
+      (event.currentTarget as HTMLAnchorElement).href = `${import.meta.env.BASE_URL}app/#lang=${handoff}`;
+    }
+  }
 });
 bindCta('a[href*="play.google.com/store/apps/details"]', 'play_store');
 bindCta('#apk-link', 'apk_download');
