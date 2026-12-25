@@ -2,7 +2,7 @@
 
 [English](privacy-web.md) · [Bahasa Melayu](privacy-web.ms.md)
 
-**Tanggal berlaku:** 23 Desember 2026
+**Tanggal berlaku:** 25 Desember 2026
 
 **Pengembang:** MahlerLab
 
@@ -24,7 +24,7 @@ Situs yang di-host menggunakan Cloudflare Web Analytics dan Google Analytics 4 u
 
 ## Permintaan peta
 
-Setelah Anda menyetujui pemberitahuan privasi peta, aplikasi web meminta petak peta vektor dari CARTO secara default. Anda dapat memilih peta gambar sebagai opsi kompatibilitas. Perender vektor juga meminta sumber daya gaya, font, dan simbol dari CARTO. Permintaan petak peta berisi pengidentifikasi petak zoom, x, dan y ditambah informasi jaringan normal seperti alamat IP dan agen pengguna. Pengidentifikasi petak peta sesuai dengan area geografis dalam perjalanan yang dipilih dan dapat mengungkapkan area tersebut kepada CARTO.
+Setelah Anda menyetujui pemberitahuan privasi peta, aplikasi web meminta petak peta vektor dari CARTO secara default. Anda dapat memilih peta gambar sebagai opsi kompatibilitas. Jika peta vektor gagal dimuat saat pratinjau atau ekspor, aplikasi web beralih sekali secara otomatis ke petak peta gambar CARTO dan menampilkan pemberitahuan. Perender vektor juga meminta sumber daya gaya, font, dan simbol dari CARTO. Permintaan petak peta berisi pengidentifikasi petak zoom, x, dan y ditambah informasi jaringan normal seperti alamat IP dan agen pengguna. Pengidentifikasi petak peta sesuai dengan area geografis dalam perjalanan yang dipilih dan dapat mengungkapkan area tersebut kepada CARTO.
 
 Aplikasi web tidak mengirim JSON Linimasa, daftar rute lengkap, judul, frame video, atau video yang dihasilkan ke CARTO. Anda dapat memuat dan memeriksa file Linimasa tanpa menyetujui pemberitahuan atau meminta petak peta.
 

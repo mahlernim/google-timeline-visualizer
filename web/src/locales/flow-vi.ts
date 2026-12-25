@@ -74,4 +74,5 @@ export const flowVi = {
   inAppBrowserHintOther: "Để chọn tệp và lưu MP4 ổn định, hãy mở trang này bằng Chrome hoặc trình duyệt mặc định của bạn.",
   inAppCopyLink: "Sao chép liên kết",
   vectorAutoFallback: "Không thể tải bản đồ vector. Đang chuyển sang bản đồ hình ảnh…",
+  vectorFallbackNotice: "Đang sử dụng bản đồ hình ảnh vì không thể tải bản đồ vector.",
 } as const;

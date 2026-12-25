@@ -222,7 +222,6 @@ export const fr: Strings = {
   qualityFullHd: '1080p · 30 fps (Full HD)',
   rangeTooLargeIos: 'Cette sélection est trop volumineuse pour le navigateur. Choisissez une période plus courte et réessayez.',
   errorNoEncoderIos: 'Ce navigateur ne peut pas créer de vidéo MP4. Ouvrez cette page dans une version récente de Safari compatible H.264.',
-  retryWithImageMapButton: 'Réessayer avec la carte en images',
   androidHandoffTitle: 'Profitez-en encore plus avec l’appli Android',
   androidHandoffBody: 'Sans publicité, exportation en 1080p et 4K sans limite de mémoire du navigateur et journal de voyage intégré.',
   sizeLimitHint: 'La limite d’exportation de {limit} MiB est dépassée. Réduisez la durée, la résolution ou la fréquence d’images. L’aperçu reste disponible.',

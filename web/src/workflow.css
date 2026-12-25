@@ -10,7 +10,7 @@
 #advanced-fields{margin-top:16px;padding-top:12px;border-top:1px solid #eadde3}
 .workflow-status p:empty{display:none}
 .workflow-actions{margin-top:16px}
-.retry-raster{margin-top:10px}
+.vector-fallback-notice{margin:10px 0 0;padding:10px 12px;border:1px solid #e7c2b3;border-radius:12px;background:#fff5ee;color:#72320d;font-size:14px}
 .android-handoff{margin-top:16px;padding:14px;border:1px solid #e8c6d5;border-radius:14px;background:#fff1f7}
 .android-handoff h3{margin:0 0 6px;font-size:15px;color:#493a40}
 .android-handoff p{margin:0;font-size:14px}

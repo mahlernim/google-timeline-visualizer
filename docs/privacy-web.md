@@ -2,7 +2,7 @@
 
 [Bahasa Indonesia](privacy-web.id.md) · [Bahasa Melayu](privacy-web.ms.md)
 
-**Effective date:** December 23, 2026
+**Effective date:** December 25, 2026
 
 **Developer:** MahlerLab
 
@@ -43,8 +43,10 @@ using the
 ## Map requests
 
 After you accept the map privacy notice, the web app requests vector map tiles
-from CARTO by default. You can select image maps as a compatibility option. The
-vector renderer also requests style, font, and symbol resources from CARTO. Map
+from CARTO by default. You can select image maps as a compatibility option. If
+the vector map fails to load during preview or export, the web app switches to
+CARTO image map tiles once automatically and displays a notice. The vector
+renderer also requests style, font, and symbol resources from CARTO. Map
 tile requests contain zoom, x, and y tile identifiers plus normal
 network information such as the IP address and user agent. Tile identifiers
 correspond to geographic areas in the selected journey and may reveal those
