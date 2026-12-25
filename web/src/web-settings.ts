@@ -47,6 +47,21 @@ export function canRetryWithImageMap(
   return isVectorError && mapStyle === 'vector' && (step === 2 || step === 3);
 }
 
+export function shouldAutoFallbackToImageMap(
+  isVectorError: boolean,
+  mapStyle: 'vector' | 'raster',
+  alreadyRetried: boolean,
+  aborted: boolean,
+): boolean {
+  return isVectorError && mapStyle === 'vector' && !alreadyRetried && !aborted;
+}
+
+export function inAppBannerHintKey(
+  layout: PlatformLayout,
+): 'inAppBrowserHintIos' | 'inAppBrowserHintOther' {
+  return layout === 'ios' ? 'inAppBrowserHintIos' : 'inAppBrowserHintOther';
+}
+
 export function showAndroidExportHandoff(layout: PlatformLayout, hasResult: boolean): boolean {
   return layout === 'android' && hasResult;
 }

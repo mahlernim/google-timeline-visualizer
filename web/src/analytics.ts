@@ -11,6 +11,7 @@ export type LandingCta =
   | 'apk_download'
   | 'open_testing'
   | 'share_app'
+  | 'copy_in_app_link'
   | 'demo_play';
 export type MapStyleValue = 'vector' | 'raster';
 export type ShareOutcome = 'success' | 'cancelled' | 'unavailable';

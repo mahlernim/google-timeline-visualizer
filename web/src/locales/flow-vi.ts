@@ -70,4 +70,8 @@ export const flowVi = {
   toPreview: "Đi tới xem trước",
   exportSettings: "Cài đặt xuất",
   changeFile: "Chọn tệp khác",
+  inAppBrowserHintIos: "Để chọn tệp và lưu MP4 ổn định, hãy mở trang này bằng Safari.",
+  inAppBrowserHintOther: "Để chọn tệp và lưu MP4 ổn định, hãy mở trang này bằng Chrome hoặc trình duyệt mặc định của bạn.",
+  inAppCopyLink: "Sao chép liên kết",
+  vectorAutoFallback: "Không thể tải bản đồ vector. Đang chuyển sang bản đồ hình ảnh…",
 } as const;

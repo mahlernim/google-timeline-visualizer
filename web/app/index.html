@@ -89,7 +89,14 @@
       <form id="settings-form" autocomplete="off">
       <section id="step-import" class="card" data-panel="0">
         <h2 tabindex="-1" data-i18n="fileCardTitle">Timeline file</h2>
-        <p id="in-app-banner" class="in-app-banner" role="status" hidden data-i18n="inAppBrowserHint">For reliable file selection and MP4 saving, open this page in Safari.</p>
+        <div id="in-app-banner" class="in-app-banner" role="status" hidden>
+          <p id="in-app-banner-text" data-i18n="inAppBrowserHint">For reliable file selection and MP4 saving, open this page in Safari.</p>
+          <div class="in-app-actions">
+            <button id="in-app-copy" type="button" class="secondary" data-flow="inAppCopyLink">Copy link</button>
+            <span id="in-app-copy-status" class="in-app-copy-status" role="status"></span>
+          </div>
+          <input id="in-app-url" class="in-app-url" type="text" readonly hidden aria-label="App link">
+        </div>
         <p data-i18n="fileCardIntro">Choose your exported Timeline file. The file stays on this device, and only map resources are requested from the map provider.</p>
         <details id="export-help" class="help-panel">
           <summary data-flow="exportHelpTitle">How to get your Timeline file</summary>

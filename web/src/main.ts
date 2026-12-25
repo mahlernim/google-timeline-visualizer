@@ -22,9 +22,13 @@ import {
   formatSimpleModeSummary,
   selectNoEncoderKey,
   canRetryWithImageMap,
+  shouldAutoFallbackToImageMap,
+  inAppBannerHintKey,
   showAndroidExportHandoff,
   syncAdvancedFieldsFromSimple,
 } from './web-settings';
+import { copyUrl, SHARE_URL } from './share-app';
+import { SHARE_STRINGS } from './share-i18n';
 import { createBrowserExportWakeLock } from './wake-lock';
 import { sweepOrphanOpfsExports } from './opfs-storage';
 import { createResultLifecycle } from './result-lifecycle';
@@ -158,7 +162,37 @@ function setHelpPlatform(ios: boolean): void {
 el('help-android').addEventListener('click', () => setHelpPlatform(false));
 el('help-ios').addEventListener('click', () => setHelpPlatform(true));
 setHelpPlatform(ios);
-el('in-app-banner').hidden = !(ios && inApp);
+el('in-app-banner').hidden = !inApp;
+const inAppCopyButton = el<HTMLButtonElement>('in-app-copy');
+const inAppCopyStatus = el('in-app-copy-status');
+const inAppUrl = el<HTMLInputElement>('in-app-url');
+function clearInAppCopyFeedback(): void {
+  inAppCopyStatus.textContent = '';
+  inAppUrl.value = '';
+  inAppUrl.hidden = true;
+}
+inAppCopyButton.addEventListener('click', async () => {
+  const labels = SHARE_STRINGS[i18n.locale];
+  const url = /^https?:$/i.test(window.location.protocol)
+    ? window.location.origin + window.location.pathname
+    : SHARE_URL;
+  clearInAppCopyFeedback();
+  inAppCopyButton.disabled = true;
+  trackEvent('landing_cta', { cta: 'copy_in_app_link', ...deviceContext });
+  try {
+    const result = await copyUrl(url);
+    if (result === 'copied') inAppCopyStatus.textContent = labels.copied;
+    else {
+      inAppCopyStatus.textContent = labels.manual;
+      inAppUrl.value = url;
+      inAppUrl.hidden = false;
+      inAppUrl.focus();
+      inAppUrl.select();
+    }
+  } finally {
+    inAppCopyButton.disabled = false;
+  }
+});
 if (ios) {
   const fileHint = el('export-file-hint');
   fileHint.removeAttribute('data-flow');
@@ -375,6 +409,9 @@ function localize(): void {
   syncDocumentLang(i18n);
   applyStrings(document, i18n);
   applyFlowStrings(document, i18n.locale);
+  el('in-app-banner-text').textContent = f(inAppBannerHintKey(layout));
+  inAppUrl.setAttribute('aria-label', SHARE_STRINGS[i18n.locale].manualInputLabel);
+  clearInAppCopyFeedback();
   el<HTMLAnchorElement>('google-guide-android').href = googleExportGuideUrl('Android', i18n.locale);
   el<HTMLAnchorElement>('google-guide-ios').href = googleExportGuideUrl('iOS', i18n.locale);
   el<HTMLAnchorElement>('privacy-policy-link').href = webPrivacyPolicyUrl(i18n.locale);
@@ -582,9 +619,10 @@ next.addEventListener('click', async () => {
 async function runPreview(): Promise<void> {
   if (!requireConsent()) return;
   releasePreview();
-  const previewStyle = currentMapStyle();
+  let activeStyle = currentMapStyle();
+  let retriedWithRaster = false;
   const previewAspect = aspect.value as VideoAspectRatio;
-  trackEvent('preview_start', { map_style: previewStyle, aspect_ratio: previewAspect, ...deviceContext });
+  trackEvent('preview_start', { map_style: activeStyle, aspect_ratio: previewAspect, ...deviceContext });
   await job('working', async (signal, current) => {
     renderer = await import('./renderer');
     signal.throwIfAborted();
@@ -595,99 +633,145 @@ async function runPreview(): Promise<void> {
     canvas.height = size.height;
     canvas.style.setProperty('--preview-aspect', String(format.width / format.height));
     canvas.hidden = false;
-    prepared = await renderer.prepareJourney(points, size, currentCamera(), currentDuration(), signal, undefined, previewStyle);
-    const text = overlay();
-    const frames = QUICK_PREVIEW_SECONDS * 15;
-    for (let frame = 0; frame <= frames; frame += 1) {
-      signal.throwIfAborted();
-      const started = performance.now();
-      await renderer.drawJourneyFrame(canvas, prepared, frameAtElapsedSeconds(frame / 15, QUICK_PREVIEW_SECONDS), text, signal);
-      if (!current()) return;
-      progress.value = frame / frames;
-      // Waiting only for the remaining frame time keeps map loading from creating a burst.
-      await new Promise<void>((resolve) => window.setTimeout(resolve, Math.max(0, 1000 / 15 - (performance.now() - started))));
+    while (true) {
+      try {
+        prepared = await renderer.prepareJourney(points, size, currentCamera(), currentDuration(), signal, undefined, activeStyle);
+        const text = overlay();
+        const frames = QUICK_PREVIEW_SECONDS * 15;
+        for (let frame = 0; frame <= frames; frame += 1) {
+          signal.throwIfAborted();
+          const started = performance.now();
+          await renderer.drawJourneyFrame(canvas, prepared, frameAtElapsedSeconds(frame / 15, QUICK_PREVIEW_SECONDS), text, signal);
+          if (!current()) return;
+          progress.value = frame / frames;
+          // Waiting only for the remaining frame time keeps map loading from creating a burst.
+          await new Promise<void>((resolve) => window.setTimeout(resolve, Math.max(0, 1000 / 15 - (performance.now() - started))));
+        }
+        renderer.releaseJourney(prepared);
+        prepared = null;
+        trackEvent('preview_complete', { map_style: activeStyle, aspect_ratio: previewAspect, ...deviceContext });
+        statusText = () => i18n.t('progressPreviewComplete');
+        return;
+      } catch (error) {
+        renderer.releaseJourney(prepared);
+        prepared = null;
+        if (current() && shouldAutoFallbackToImageMap(error instanceof VectorMapError, activeStyle, retriedWithRaster, signal.aborted)) {
+          trackEvent('preview_error', { map_style: activeStyle, error_code: classifyPreviewError(error), ...deviceContext });
+          retriedWithRaster = true;
+          activeStyle = 'raster';
+          mapStyle.value = 'raster';
+          progress.value = 0;
+          statusText = () => f('vectorAutoFallback');
+          renderStatus();
+          trackEvent('preview_start', { map_style: activeStyle, aspect_ratio: previewAspect, ...deviceContext });
+          continue;
+        }
+        throw error;
+      }
     }
-    renderer.releaseJourney(prepared);
-    prepared = null;
-    trackEvent('preview_complete', { map_style: previewStyle, aspect_ratio: previewAspect, ...deviceContext });
-    statusText = () => i18n.t('progressPreviewComplete');
   }, (error) => {
-    trackEvent('preview_error', { map_style: previewStyle, error_code: classifyPreviewError(error), ...deviceContext });
-    if (canRetryWithImageMap(error instanceof VectorMapError, previewStyle, step)) {
+    trackEvent('preview_error', { map_style: activeStyle, error_code: classifyPreviewError(error), ...deviceContext });
+    if (canRetryWithImageMap(error instanceof VectorMapError, activeStyle, step)) {
       retryRasterAction = 'preview';
     }
   });
 }
 async function runExport(): Promise<void> {
   if (!supportedExport || !encoder || !requireConsent()) return;
-  const { format, maxOutputBytes } = supportedExport;
   const videoEncoder = encoder;
   const durationSeconds = currentDuration();
-  const style = currentMapStyle();
+  let activeStyle = currentMapStyle();
+  let retriedWithRaster = false;
   releaseResult();
   releasePreview();
-  exportTracker.start({ ...formatMeta(format, durationSeconds), map_style: style });
+  exportTracker.start({ ...formatMeta(supportedExport.format, durationSeconds), map_style: activeStyle });
   await job('working', async (signal, current) => {
     renderer = await import('./renderer');
     signal.throwIfAborted();
-    const exportCanvas = document.createElement('canvas');
-    exportCanvas.width = format.width;
-    exportCanvas.height = format.height;
-    let journey: PreparedJourney | null = null;
-    let exportResult: Mp4ExportResult | null = null;
-    let handedOff = false;
-    const wakeLock = createBrowserExportWakeLock();
-    try {
-      await wakeLock.acquire();
-      signal.throwIfAborted();
-      journey = await renderer.prepareJourney(points, format, currentCamera(), durationSeconds, signal, undefined, style);
-      exportResult = await videoEncoder.createJourneyMp4(exportCanvas, journey, {
-        format,
-        durationSeconds,
-        overlay: overlay(),
-        signal,
-        maxOutputBytes,
-        probeFormat: probe,
-        onMemoryFallback: (fallbackMaxBytes, refitted) => {
-          opfsLimitTracker.setLimit(fallbackMaxBytes);
-          supportedExport = refitted ? { format: refitted, maxOutputBytes: fallbackMaxBytes } : null;
-          if (refitted) {
-            el('export-settings').textContent = refitted.width + ' × ' + refitted.height + ' · ' + refitted.frameRate + ' fps · '
-              + i18n.t('durationSeconds', { count: durationSeconds });
-          }
-          refresh();
-        },
-        onProgress: (fraction) => {
-          if (!current()) return;
-          progress.value = fraction;
-          statusText = () => i18n.t('progressCreatingPercent', { percent: i18n.formatPercent(fraction) });
-          renderStatus();
-        },
-      });
-      if (!current()) return;
-      const finishedSize = exportResult.size;
-      const url = URL.createObjectURL(exportResult.file);
-      resultLifecycle.adopt(exportResult, url);
-      handedOff = true;
-      download.href = url;
-      resultVideo.src = url;
-      resultVideo.style.setProperty('--preview-aspect', String(format.width / format.height));
-      resultVideo.hidden = false;
-      resultActions.hidden = false;
-      exportTracker.complete(finishedSize);
-      statusText = () => i18n.t('progressVideoReady', { size: i18n.formatNumber(finishedSize / 1_000_000, { maximumFractionDigits: 1 }) });
-    } finally {
-      if (!handedOff && exportResult) {
-        await exportResult.release().catch(() => undefined);
+    while (true) {
+      const activeExport = supportedExport;
+      if (!activeExport) return;
+      const { format, maxOutputBytes } = activeExport;
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = format.width;
+      exportCanvas.height = format.height;
+      let journey: PreparedJourney | null = null;
+      let exportResult: Mp4ExportResult | null = null;
+      let handedOff = false;
+      let retryWithRaster = false;
+      const wakeLock = createBrowserExportWakeLock();
+      try {
+        await wakeLock.acquire();
+        signal.throwIfAborted();
+        journey = await renderer.prepareJourney(points, format, currentCamera(), durationSeconds, signal, undefined, activeStyle);
+        exportResult = await videoEncoder.createJourneyMp4(exportCanvas, journey, {
+          format,
+          durationSeconds,
+          overlay: overlay(),
+          signal,
+          maxOutputBytes,
+          probeFormat: probe,
+          onMemoryFallback: (fallbackMaxBytes, refitted) => {
+            opfsLimitTracker.setLimit(fallbackMaxBytes);
+            supportedExport = refitted ? { format: refitted, maxOutputBytes: fallbackMaxBytes } : null;
+            if (refitted) {
+              el('export-settings').textContent = refitted.width + ' × ' + refitted.height + ' · ' + refitted.frameRate + ' fps · '
+                + i18n.t('durationSeconds', { count: durationSeconds });
+            }
+            refresh();
+          },
+          onProgress: (fraction) => {
+            if (!current()) return;
+            progress.value = fraction;
+            statusText = () => i18n.t('progressCreatingPercent', { percent: i18n.formatPercent(fraction) });
+            renderStatus();
+          },
+        });
+        if (!current()) return;
+        const finishedSize = exportResult.size;
+        const url = URL.createObjectURL(exportResult.file);
+        resultLifecycle.adopt(exportResult, url);
+        handedOff = true;
+        download.href = url;
+        resultVideo.src = url;
+        resultVideo.style.setProperty('--preview-aspect', String(format.width / format.height));
+        resultVideo.hidden = false;
+        resultActions.hidden = false;
+        exportTracker.complete(finishedSize);
+        statusText = () => i18n.t('progressVideoReady', { size: i18n.formatNumber(finishedSize / 1_000_000, { maximumFractionDigits: 1 }) });
+        return;
+      } catch (error) {
+        if (current() && shouldAutoFallbackToImageMap(error instanceof VectorMapError, activeStyle, retriedWithRaster, signal.aborted)) {
+          retryWithRaster = true;
+          exportTracker.fail(error);
+        } else {
+          throw error;
+        }
+      } finally {
+        if (!handedOff && exportResult) {
+          await exportResult.release().catch(() => undefined);
+        }
+        renderer.releaseJourney(journey);
+        exportCanvas.width = 1;
+        exportCanvas.height = 1;
+        await wakeLock.release();
       }
-      renderer.releaseJourney(journey);
-      exportCanvas.width = 1;
-      exportCanvas.height = 1;
-      await wakeLock.release();
+      if (retryWithRaster && current()) {
+        retriedWithRaster = true;
+        activeStyle = 'raster';
+        mapStyle.value = 'raster';
+        progress.value = 0;
+        statusText = () => f('vectorAutoFallback');
+        renderStatus();
+        const nextExport = supportedExport ?? activeExport;
+        exportTracker.start({ ...formatMeta(nextExport.format, durationSeconds), map_style: activeStyle });
+        continue;
+      }
+      return;
     }
   }, (error) => {
     exportTracker.fail(error);
-    if (canRetryWithImageMap(error instanceof VectorMapError, style, step)) {
+    if (canRetryWithImageMap(error instanceof VectorMapError, activeStyle, step)) {
       retryRasterAction = 'export';
     }
   }, 'errorExportFailed');

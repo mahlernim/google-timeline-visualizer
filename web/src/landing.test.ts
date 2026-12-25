@@ -93,9 +93,14 @@ describe('landing priorities', () => {
     expect(landingHtml).toContain('id="android-disclosure"');
     expect(landingHtml).toContain('id="ios-highlight"');
     expect(landingHtml).toContain('id="web-hint"');
+    expect(landingHtml).toContain('id="in-app-banner"');
+    expect(landingHtml).toContain('id="in-app-copy"');
+    expect(landingHtml).toContain('id="in-app-url"');
 
     const appHtml = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
     expect(appHtml).toContain('id="in-app-banner"');
+    expect(appHtml).toContain('id="in-app-copy"');
+    expect(appHtml).toContain('id="in-app-url"');
     expect(appHtml).toContain('id="quality-simple"');
     expect(appHtml).toContain('id="homescreen-hint"');
     expect(appHtml).toContain('id="retry-raster-button"');

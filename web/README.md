@@ -63,8 +63,10 @@ maps despite reducing tile requests in the tested journeys.
 
 The map style selector offers image maps for browsers without working WebGL or
 for users who prefer the previous renderer. It keeps the two simultaneous tile
-loads and 32 MiB decoded-image cache. There is no automatic fallback that silently
-adds raster requests. Failed loads stop export and show recovery guidance.
+loads and 32 MiB decoded-image cache. When vector map loading fails after map
+consent, preview and export visibly switch the selector to image maps and retry
+once automatically while reporting the vector error to analytics. Subsequent
+failures stop and show recovery guidance.
 Cancellation and completion release the map, background, and listeners. Every
 export retains OpenStreetMap/CARTO attribution, and vector videos include the CARTO
 logo. The application footer links the provider logo to CARTO.
