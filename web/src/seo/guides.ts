@@ -812,7 +812,8 @@ const GUIDE_STYLE = `    :root{font-family:-apple-system,BlinkMacSystemFont,"Seg
     .guide-footer p{margin:0;color:#806b74}
     .guide-footer nav{display:flex;flex-wrap:wrap;gap:10px 16px}
     .guide-footer a{color:#69575e}
-    .note-small{font-size:12.5px;color:#806b74;margin-top:18px}`;
+    .note-small{font-size:12.5px;color:#806b74;margin-top:18px}
+    :lang(ko){word-break:keep-all;overflow-wrap:break-word}`;
 
 function renderGuideHreflang(slug: GuideSlug): string {
   const locales = guideLocalesForSlug(slug);

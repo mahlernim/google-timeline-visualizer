@@ -86,6 +86,8 @@ describe('static SEO guide pages', () => {
 
     const jaRestore = renderGuideHtml('restore-timeline', 'ja');
     expect(jaRestore).toContain(`href="${guidePathForLocale('export-timeline', 'ja')}" hreflang="en"`);
+    const koExport = renderGuideHtml('export-timeline', 'ko');
+    expect(koExport).toContain(':lang(ko){word-break:keep-all;overflow-wrap:break-word}');
   });
 
   it('falls back to English guide URL when a locale lacks a translated guide', () => {
