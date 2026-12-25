@@ -27,9 +27,51 @@ function collectPublicAssets(directory: string, root = directory): PublicAsset[]
 }
 
 function staticSeoPages(): Plugin {
+  const basePath = '/google-timeline-visualizer/';
+  const slugToLocale = new Map(
+    LOCALES.filter((locale) => locale !== 'en').map((locale) => [locale.toLowerCase(), locale] as const),
+  );
   return {
     name: 'static-seo-pages',
     enforce: 'post',
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        if ((req.method !== 'GET' && req.method !== 'HEAD') || !req.url) {
+          next();
+          return;
+        }
+        const pathname = req.url.split('?')[0];
+        if (pathname === `${basePath}sitemap.xml`) {
+          const xml = renderSitemapXml();
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+          res.end(req.method === 'HEAD' ? undefined : xml);
+          return;
+        }
+        const match = /^\/google-timeline-visualizer\/([^/]+)(\/(?:index\.html)?)?$/.exec(pathname);
+        const matchedLocale = match ? slugToLocale.get(match[1]) : undefined;
+        if (!matchedLocale) {
+          next();
+          return;
+        }
+        if (!match?.[2]) {
+          res.statusCode = 302;
+          res.setHeader('Location', `${basePath}${match![1]}/`);
+          res.end();
+          return;
+        }
+        try {
+          const rawHtml = readFileSync(resolve(import.meta.dirname, 'index.html'), 'utf8');
+          const transformed = await server.transformIndexHtml(`${basePath}index.html`, rawHtml);
+          const localized = renderLocalizedLandingHtml(transformed, matchedLocale);
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          res.end(req.method === 'HEAD' ? undefined : localized);
+        } catch (error) {
+          next(error);
+        }
+      });
+    },
     transformIndexHtml(html, ctx) {
       const normalized = (ctx.filename ?? ctx.path ?? '').replaceAll('\\', '/');
       if (normalized.endsWith('/app/index.html')) return html;

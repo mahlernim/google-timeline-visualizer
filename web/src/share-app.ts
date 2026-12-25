@@ -15,8 +15,8 @@ export async function copyUrl(
   }
 }
 
-export async function shareApp(text: string): Promise<ShareResult> {
-  const data = { title: 'Timeline Visualizer', text, url: SHARE_URL };
+export async function shareApp(text: string, url: string = SHARE_URL): Promise<ShareResult> {
+  const data = { title: 'Timeline Visualizer', text, url };
 
   if (navigator.share) {
     try {
@@ -28,5 +28,5 @@ export async function shareApp(text: string): Promise<ShareResult> {
     }
   }
 
-  return copyUrl(SHARE_URL);
+  return copyUrl(url);
 }

@@ -28,7 +28,8 @@ function extractJsonLd(html: string): { '@graph': Array<Record<string, unknown>>
 }
 
 describe('landing SEO and 12-locale static generation', () => {
-  it('uses the non-login Google Form feedback link in both landing and app HTML', () => {
+  it('uses the non-login Google Form feedback link in both landing and app HTML and keeps brand relative', () => {
+    expect(rawRootHtml).toContain('<a href="./" class="brand">');
     expect(rawRootHtml).toContain(`href="${FEEDBACK_FORM_URL}"`);
     expect(rawAppHtml).toContain(`href="${FEEDBACK_FORM_URL}"`);
     expect(rawRootHtml).not.toContain('google-timeline-visualizer/discussions');

@@ -1,19 +1,24 @@
 import './landing.css';
 import {
-  activeLocale,
   isLanguagePreference,
   isLocaleTag,
-  localeLandingPath,
   readLanguagePreference,
-  resolveLocale,
   webPrivacyPolicyUrl,
   writeLanguagePreference,
 } from './language';
+import {
+  ENGLISH_HASH,
+  landingNavigationTarget,
+  localizedShareUrl,
+  preferenceForAppHandoff,
+  resolveLandingLocale,
+} from './landing-locale';
 import { populateLanguageSelect } from './language-select';
 import { applyFlowStrings, flowText } from './flow-i18n';
 import { mayAutoplay, platformLayout, landingPresentation, isInAppBrowser, isStandaloneDisplay } from './device';
 import { trackEvent } from './analytics';
 import type { LandingCta } from './analytics';
+import { localeLandingPath } from './language';
 import { shareApp, copyUrl, SHARE_URL } from './share-app';
 import { SHARE_STRINGS } from './share-i18n';
 import { inAppBannerHintKey } from './web-settings';
@@ -41,11 +46,10 @@ const staticLocaleAttr = document.documentElement.dataset.staticLocale ?? '';
 const staticLocale = isLocaleTag(staticLocaleAttr) ? staticLocaleAttr : null;
 const seoGuide = document.getElementById('seo-guide');
 let preference = readLanguagePreference();
-function effectivePreferredLanguages(): readonly string[] {
-  if (staticLocale && preference === 'system') return [staticLocale];
+function browserLanguages(): readonly string[] {
   return navigator.languages ?? [navigator.language];
 }
-let locale = activeLocale(preference, effectivePreferredLanguages());
+let locale = resolveLandingLocale(staticLocale, preference, browserLanguages(), window.location.hash);
 let visible = false;
 let manuallyPaused = false;
 let autoplayBlocked = false;
@@ -70,13 +74,14 @@ function syncSeoGuide(targetLocale: typeof locale): void {
   });
 }
 function text(): void {
-  const preferred = effectivePreferredLanguages();
-  locale = activeLocale(preference, preferred);
+  const preferred = browserLanguages();
+  locale = resolveLandingLocale(staticLocale, preference, preferred, window.location.hash);
   document.documentElement.lang = locale;
   applyFlowStrings(document, locale);
   language.setAttribute('aria-label', flowText(locale, 'language'));
   document.querySelector<HTMLAnchorElement>('a[data-flow="privacy"]')?.setAttribute('href', webPrivacyPolicyUrl(locale));
-  populateLanguageSelect(language, preference, preferred);
+  const selectPreference = staticLocale ?? (locale === 'en' && window.location.hash === ENGLISH_HASH ? 'en' : preference);
+  populateLanguageSelect(language, selectPreference, preferred);
   toggle.textContent = flowText(locale, video.paused ? 'playDemo' : 'pauseDemo');
   shareButton.textContent = SHARE_STRINGS[locale].button;
   shareUrl.setAttribute('aria-label', SHARE_STRINGS[locale].manualInputLabel);
@@ -121,15 +126,16 @@ inAppCopyButton.addEventListener('click', async () => {
 });
 shareButton.addEventListener('click', async () => {
   const labels = SHARE_STRINGS[locale];
+  const targetShareUrl = localizedShareUrl(locale);
   clearShareFeedback();
   shareButton.disabled = true;
 
   try {
-    const result = await shareApp(labels.text);
+    const result = await shareApp(labels.text, targetShareUrl);
     if (result === 'copied') shareStatus.textContent = labels.copied;
     if (result === 'manual') {
       shareStatus.textContent = labels.manual;
-      shareUrl.value = SHARE_URL;
+      shareUrl.value = targetShareUrl;
       shareUrl.hidden = false;
       shareUrl.focus();
       shareUrl.select();
@@ -157,9 +163,8 @@ function bindCta(selector: string, cta: LandingCta): void {
 }
 bindCta('.open-web', 'open_web');
 document.querySelector('.open-web')?.addEventListener('click', () => {
-  if (staticLocale && preference === 'system' && resolveLocale(navigator.languages ?? [navigator.language]) !== staticLocale) {
-    writeLanguagePreference(staticLocale);
-  }
+  const handoff = preferenceForAppHandoff(staticLocale, preference, browserLanguages(), window.location.hash);
+  if (handoff !== null) writeLanguagePreference(handoff);
 });
 bindCta('a[href*="play.google.com/store/apps/details"]', 'play_store');
 bindCta('#apk-link', 'apk_download');
@@ -199,15 +204,18 @@ language.addEventListener('change', () => {
   preference = language.value;
   writeLanguagePreference(preference);
   if (/^https?:$/i.test(window.location.protocol)) {
-    const targetPath = import.meta.env.BASE_URL + (preference === 'system' ? '' : localeLandingPath(preference));
-    if (window.location.pathname !== targetPath) {
-      window.location.assign(targetPath);
+    const targetUrl = preference === 'system'
+      ? import.meta.env.BASE_URL
+      : landingNavigationTarget(import.meta.env.BASE_URL, preference, readLanguagePreference());
+    if (window.location.pathname + window.location.hash !== targetUrl) {
+      window.location.assign(targetUrl);
       return;
     }
   }
   clearShareFeedback();
   text();
 });
+window.addEventListener('hashchange', () => { clearShareFeedback(); text(); });
 window.addEventListener('languagechange', () => { clearShareFeedback(); text(); });
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
