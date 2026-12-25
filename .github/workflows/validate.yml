@@ -45,7 +45,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
       - uses: gradle/actions/setup-gradle@v5
@@ -63,7 +63,7 @@ jobs:
         run: |
           test -n "$CARTO_ANDROID_BASEMAP_API_KEY"
           ./gradlew -PsignedDeviceTests assembleGithubDebug assembleGithubDebugAndroidTest --stacktrace
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: signed-vector-device-tests
           path: |
@@ -82,7 +82,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
       - uses: gradle/actions/setup-gradle@v5
@@ -97,7 +97,7 @@ jobs:
           echo "key=$key" >> "$GITHUB_OUTPUT"
       # Robolectric downloads these outside Gradle, so setup-gradle does not cache them.
       - name: Cache Robolectric Android runtimes
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ runner.os }}-${{ steps.robolectric.outputs.key }}
@@ -115,7 +115,7 @@ jobs:
             --tests dev.mahlernim.timelinevisualizer.journal.JournalOnboardingStoreTest \
             --tests dev.mahlernim.timelinevisualizer.journal.JournalSetupNavigationTest \
             --stacktrace
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: timeline-visualizer-debug
           path: app/build/outputs/apk/*/debug/*.apk

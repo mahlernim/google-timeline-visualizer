@@ -27,7 +27,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
       - uses: gradle/actions/setup-gradle@v5
@@ -65,7 +65,7 @@ jobs:
           test "$version_name" = "${RELEASE_TAG#v}"
           sha256sum "$apk_path"
       - name: Save Play Console bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: timeline-visualizer-play-${{ env.RELEASE_TAG }}
           path: app/build/outputs/bundle/playRelease/app-play-release.aab
