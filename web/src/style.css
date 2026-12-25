@@ -6,6 +6,11 @@
   text-rendering: optimizeLegibility;
 }
 
+:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
 * { box-sizing: border-box; }
 
 body {

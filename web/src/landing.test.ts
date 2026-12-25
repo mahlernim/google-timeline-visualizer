@@ -149,9 +149,13 @@ describe('landing priorities', () => {
     expect(isShareBlockedByChromiumLimit(CHROMIUM_MAX_SHARE_BYTES + 1, true)).toBe(true);
     expect(isShareBlockedByChromiumLimit(CHROMIUM_MAX_SHARE_BYTES + 1, false)).toBe(false);
   });
-  it('keeps Korean words intact across line breaks on landing pages', () => {
+  it('keeps Korean words intact across line breaks on landing and app pages', () => {
     const landingCss = readFileSync(new URL('./landing.css', import.meta.url), 'utf8');
     expect(landingCss).toContain(':lang(ko){word-break:keep-all;overflow-wrap:break-word}');
+    const appCss = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
+    expect(appCss).toContain(':lang(ko)');
+    expect(appCss).toContain('word-break: keep-all');
+    expect(appCss).toContain('overflow-wrap: break-word');
   });
   it('does not hardcode 480p or 15 fps in simpleHint across locales', () => {
     for (const locale of LOCALES) {
