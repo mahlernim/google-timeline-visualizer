@@ -212,4 +212,7 @@ export const ko: Strings = {
   sizeLimitHint: '내보내기 한도인 {limit} MiB를 초과합니다. 길이, 해상도 또는 프레임 속도를 줄여 주세요. 미리보기는 계속 사용할 수 있습니다.',
   errorOutputTooLarge: '영상이 웹 한도인 {limit} MiB를 초과합니다. 길이, 해상도 또는 프레임 속도를 낮추세요.',
   shareLimitDownloadHint: '50 MiB를 넘는 영상은 이 브라우저에서 바로 공유할 수 없습니다. MP4 다운로드를 이용해 주세요.',
+  androidHandoffDismiss: '다시 보지 않기',
+  androidErrorRescuePrefix: '브라우저에서 문제가 계속되나요?',
+  androidErrorRescueLink: '무료 Android 앱 사용해 보기',
 };

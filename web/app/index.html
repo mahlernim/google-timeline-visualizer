@@ -299,12 +299,20 @@
             <a id="android-handoff-play" class="button" href="https://play.google.com/store/apps/details?id=dev.mahlernim.timelinevisualizer" target="_blank" rel="noopener noreferrer" data-flow="playTesting">Get it on Google Play</a>
             <a id="android-handoff-apk" class="button secondary" href="__APK_URL__" target="_blank" rel="noopener noreferrer" data-flow="downloadApk">Download APK</a>
           </div>
+          <button id="android-handoff-dismiss" type="button" class="link-dismiss" data-i18n="androidHandoffDismiss">Don’t show again</button>
         </aside>
       </section>
       <div id="workflow-status-slot"><div id="workflow-status" class="workflow-status" role="status" aria-live="polite">
         <p id="progress-label"></p><progress id="export-progress" aria-labelledby="progress-label" value="0" max="1" hidden></progress>
       </div></div>
-      <div id="workflow-error-slot"><p id="error-message" class="error" role="alert" hidden></p></div>
+      <div id="workflow-error-slot">
+        <p id="error-message" class="error" role="alert" hidden></p>
+        <p id="android-error-rescue" class="android-error-rescue" hidden>
+          <span data-i18n="androidErrorRescuePrefix">Having trouble in the browser?</span>
+          <a id="android-error-rescue-play" href="https://play.google.com/store/apps/details?id=dev.mahlernim.timelinevisualizer" target="_blank" rel="noopener noreferrer" data-i18n="androidErrorRescueLink">Try the free Android app</a>
+          <button id="android-error-rescue-dismiss" type="button" class="link-dismiss" data-i18n="androidHandoffDismiss">Don’t show again</button>
+        </p>
+      </div>
       <div id="workflow-actions" class="actions workflow-actions">
         <button id="back-button" class="secondary" type="button" data-flow="back" hidden>Back</button>
         <button id="next-button" type="button" hidden>Go to preview</button>

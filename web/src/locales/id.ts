@@ -170,4 +170,7 @@ export const id: Strings = {
   sizeLimitHint: 'Melebihi batas ekspor {limit} MiB. Kurangi durasi, resolusi, atau laju frame. Anda tetap dapat mempratinjau.',
   errorOutputTooLarge: 'Video ini melampaui batas web {limit} MiB. Kurangi durasi, resolusi, atau laju frame.',
   shareLimitDownloadHint: 'Video di atas 50 MiB tidak dapat dibagikan langsung di browser ini. Gunakan Unduh MP4.',
+  androidHandoffDismiss: 'Jangan tampilkan lagi',
+  androidErrorRescuePrefix: 'Mengalami kendala di browser?',
+  androidErrorRescueLink: 'Coba aplikasi Android gratis',
   };

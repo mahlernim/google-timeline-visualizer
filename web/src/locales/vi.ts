@@ -222,4 +222,7 @@ export const vi: Strings = {
     "Video vượt quá giới hạn web {limit} MiB. Hãy giảm thời lượng, độ phân giải hoặc tốc độ khung hình.",
   shareLimitDownloadHint:
     "Không thể chia sẻ trực tiếp video lớn hơn 50 MiB trên trình duyệt này. Hãy dùng Tải MP4.",
+  androidHandoffDismiss: "Không hiển thị lại",
+  androidErrorRescuePrefix: "Gặp sự cố trên trình duyệt?",
+  androidErrorRescueLink: "Thử ứng dụng Android miễn phí",
 };

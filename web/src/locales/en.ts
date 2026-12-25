@@ -218,4 +218,7 @@ export const en: Strings = {
   sizeLimitHint: 'Above the {limit} MiB export limit. Reduce duration, resolution, or frame rate. You can still preview.',
   errorOutputTooLarge: 'This video exceeds the {limit} MiB web limit. Reduce the duration, resolution, or frame rate.',
   shareLimitDownloadHint: 'Videos over 50 MiB cannot be shared directly in this browser. Use Download MP4 instead.',
+  androidHandoffDismiss: 'Don’t show again',
+  androidErrorRescuePrefix: 'Having trouble in the browser?',
+  androidErrorRescueLink: 'Try the free Android app',
 };

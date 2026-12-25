@@ -5,7 +5,9 @@ import {
   inAppBannerHintKey,
   defaultSimpleQuality,
   formatSimpleModeSummary,
+  isAndroidRescueErrorCode,
   resolveSimpleQuality,
+  showAndroidErrorRescue,
   showAndroidExportHandoff,
   syncAdvancedFieldsFromSimple,
   validateWebSettings,
@@ -120,10 +122,28 @@ describe('web preset validation', () => {
     expect(inAppBannerHintKey('other')).toBe('inAppBrowserHintOther');
   });
 
-  it('shows the Android export handoff card only on Android after a video is ready', () => {
+  it('shows the Android export handoff card only on Android after a video is ready and not dismissed', () => {
     expect(showAndroidExportHandoff('android', true)).toBe(true);
+    expect(showAndroidExportHandoff('android', true, true)).toBe(false);
     expect(showAndroidExportHandoff('android', false)).toBe(false);
     expect(showAndroidExportHandoff('ios', true)).toBe(false);
     expect(showAndroidExportHandoff('other', true)).toBe(false);
+  });
+
+  it('shows the one-line Android error rescue only on Android for targeted errors when not dismissed', () => {
+    expect(isAndroidRescueErrorCode('malformed-json')).toBe(true);
+    expect(isAndroidRescueErrorCode('rangeTooLarge')).toBe(true);
+    expect(isAndroidRescueErrorCode('outputTooLarge')).toBe(true);
+    expect(isAndroidRescueErrorCode('empty-file')).toBe(false);
+    expect(isAndroidRescueErrorCode('errorTooFewPoints')).toBe(false);
+
+    expect(showAndroidErrorRescue('android', 'malformed-json', false)).toBe(true);
+    expect(showAndroidErrorRescue('android', 'rangeTooLarge', false)).toBe(true);
+    expect(showAndroidErrorRescue('android', 'outputTooLarge', false)).toBe(true);
+    expect(showAndroidErrorRescue('android', 'malformed-json', true)).toBe(false);
+    expect(showAndroidErrorRescue('android', 'empty-file', false)).toBe(false);
+    expect(showAndroidErrorRescue('android', null, false)).toBe(false);
+    expect(showAndroidErrorRescue('ios', 'malformed-json', false)).toBe(false);
+    expect(showAndroidErrorRescue('other', 'outputTooLarge', false)).toBe(false);
   });
 });

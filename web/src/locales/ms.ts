@@ -181,4 +181,7 @@ export const ms: Strings = {
   sizeLimitHint: 'Melebihi had eksport {limit} MiB. Kurangkan tempoh, resolusi, atau kadar bingkai. Anda masih boleh mempratonton.',
   errorOutputTooLarge: 'Video ini melebihi had web {limit} MiB. Kurangkan tempoh, resolusi, atau kadar bingkai.',
   shareLimitDownloadHint: 'Video melebihi 50 MiB tidak boleh dikongsi terus dalam pelayar ini. Gunakan Muat turun MP4.',
+  androidHandoffDismiss: 'Jangan tunjukkan lagi',
+  androidErrorRescuePrefix: 'Menghadapi masalah dalam pelayar?',
+  androidErrorRescueLink: 'Cuba aplikasi Android percuma',
 };

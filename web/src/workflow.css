@@ -15,6 +15,11 @@
 .android-handoff h3{margin:0 0 6px;font-size:15px;color:#493a40}
 .android-handoff p{margin:0;font-size:14px}
 .android-handoff .actions{margin-top:12px}
+.link-dismiss{background:none;border:0;padding:4px 0;margin-top:8px;color:#806b74;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;display:inline-block}
+.android-error-rescue{margin:8px 0 0;font-size:13.5px;color:#69575e;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.android-error-rescue[hidden]{display:none}
+.android-error-rescue a{color:#8c003b;font-weight:600;text-underline-offset:3px}
+.android-error-rescue .link-dismiss{margin-top:0;font-size:12.5px}
 .actions.single-action{grid-template-columns:1fr}
 canvas,video{max-width:100%}
 #journey-canvas,#result-video{display:block;width:min(100%,calc(60vh * var(--preview-aspect,1)));height:auto;aspect-ratio:var(--preview-aspect,1);margin:16px auto;border-radius:14px}

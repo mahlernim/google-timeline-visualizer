@@ -62,8 +62,50 @@ export function inAppBannerHintKey(
   return layout === 'ios' ? 'inAppBrowserHintIos' : 'inAppBrowserHintOther';
 }
 
-export function showAndroidExportHandoff(layout: PlatformLayout, hasResult: boolean): boolean {
-  return layout === 'android' && hasResult;
+export const ANDROID_HANDOFF_DISMISSED_KEY = 'timeline-visualizer.android-handoff-dismissed';
+
+function storage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function readAndroidHandoffDismissed(): boolean {
+  try {
+    return storage()?.getItem(ANDROID_HANDOFF_DISMISSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function writeAndroidHandoffDismissed(): void {
+  try {
+    storage()?.setItem(ANDROID_HANDOFF_DISMISSED_KEY, '1');
+  } catch {
+    // Storage-restricted contexts simply hide the card for the current session.
+  }
+}
+
+export function showAndroidExportHandoff(
+  layout: PlatformLayout,
+  hasResult: boolean,
+  dismissed = false,
+): boolean {
+  return layout === 'android' && hasResult && !dismissed;
+}
+
+export function isAndroidRescueErrorCode(code: string): boolean {
+  return code === 'malformed-json' || code === 'rangeTooLarge' || code === 'outputTooLarge';
+}
+
+export function showAndroidErrorRescue(
+  layout: PlatformLayout,
+  errorCode: string | null,
+  dismissed = false,
+): boolean {
+  return layout === 'android' && errorCode !== null && isAndroidRescueErrorCode(errorCode) && !dismissed;
 }
 
 export interface AdvancedSettingsSyncInput {

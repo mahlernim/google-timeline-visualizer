@@ -24,6 +24,9 @@ import {
   showVectorFallbackNotice,
   shouldAutoFallbackToImageMap,
   inAppBannerHintKey,
+  readAndroidHandoffDismissed,
+  writeAndroidHandoffDismissed,
+  showAndroidErrorRescue,
   showAndroidExportHandoff,
   syncAdvancedFieldsFromSimple,
 } from './web-settings';
@@ -132,6 +135,8 @@ const resultLifecycle = createResultLifecycle({
 });
 let statusText: () => string = () => '';
 let errorText: (() => string) | null = null;
+let lastErrorCode: string | null = null;
+let androidHandoffDismissed = readAndroidHandoffDismissed();
 const probe = createFormatProbe();
 const QUICK_PREVIEW_SECONDS = 8;
 const workflowStatus = el('workflow-status');
@@ -317,10 +322,12 @@ function renderStatus(): void {
   el('progress-label').textContent = statusText() + (busy && step <= 1 ? ' · ' + i18n.formatPercent(progress.value) : '');
   el('error-message').hidden = errorText === null;
   el('error-message').textContent = errorText?.() ?? '';
+  el('android-error-rescue').hidden = errorText === null || !showAndroidErrorRescue(layout, lastErrorCode, androidHandoffDismissed);
   vectorFallbackNotice.hidden = !showVectorFallbackNotice(usedImageMapFallback, currentMapStyle(), step);
 }
 function fail(error: unknown, fallbackKey: 'errorPreviewFailed' | 'errorExportFailed' = 'errorPreviewFailed'): void {
   const code = error instanceof ImportError ? error.code : error instanceof Error ? error.message : '';
+  lastErrorCode = code || null;
   const parseKeys: Record<string, TextKey> = {
     'malformed-json': 'errorMalformedJson', 'empty-file': 'errorEmptyFile',
     'truncated-json': 'errorTruncatedJson', 'legacy-format': 'errorLegacyFormat',
@@ -393,7 +400,7 @@ function refresh(): void {
   el('simple-quality-field').hidden = advanced.checked;
   el('simple-duration-field').hidden = advanced.checked;
   el('homescreen-hint').hidden = !(ios && !standalone && activeResult !== null);
-  el('android-handoff').hidden = !showAndroidExportHandoff(layout, activeResult !== null);
+  el('android-handoff').hidden = !showAndroidExportHandoff(layout, activeResult !== null, androidHandoffDismissed);
   el('month-range-fields').classList.toggle('hidden', exact.checked);
   el('exact-date-fields').classList.toggle('hidden', !exact.checked);
   el('raw-signals-row').classList.toggle('hidden', !scan?.hasRaw);
@@ -474,6 +481,7 @@ async function job(
   controller = ownController;
   busy = true;
   errorText = null;
+  lastErrorCode = null;
   progress.value = 0;
   statusText = () => f(label);
   refresh();
@@ -503,6 +511,7 @@ function showStep(target: number, stopReason: StopReason = 'step_nav'): void {
   step = target;
   statusText = () => '';
   errorText = null;
+  lastErrorCode = null;
   refresh();
   focusStep();
   emitStepView(step);
@@ -572,6 +581,7 @@ function validSettings(): boolean {
 function requireConsent(): boolean {
   if (consent.checked) return true;
   errorText = () => i18n.t('errorMapConsent');
+  lastErrorCode = null;
   renderStatus();
   consent.focus();
   return false;
@@ -799,6 +809,7 @@ mapStyle.addEventListener('change', () => {
   usedImageMapFallback = false;
   statusText = () => '';
   errorText = null;
+  lastErrorCode = null;
   refresh();
 });
 consent.addEventListener('change', () => {
@@ -817,6 +828,7 @@ form.addEventListener('input', () => {
   releasePreview();
   releaseResult();
   errorText = null;
+  lastErrorCode = null;
   refresh();
 });
 advanced.addEventListener('change', () => {
@@ -863,6 +875,7 @@ share.addEventListener('click', async () => {
     } else {
       trackEvent('export_share', { outcome: 'unavailable', ...deviceContext });
       errorText = () => i18n.t('errorShareUnavailable');
+      lastErrorCode = null;
       renderStatus();
     }
   } finally {
@@ -880,6 +893,18 @@ el('android-handoff-play').addEventListener('click', () => {
 });
 el('android-handoff-apk').addEventListener('click', () => {
   trackEvent('export_android_cta', { cta: 'apk_download', ...deviceContext });
+});
+function dismissAndroidHandoff(): void {
+  androidHandoffDismissed = true;
+  writeAndroidHandoffDismissed();
+  trackEvent('export_android_cta', { cta: 'dismiss', ...deviceContext });
+  el('android-handoff').hidden = true;
+  el('android-error-rescue').hidden = true;
+}
+el('android-handoff-dismiss').addEventListener('click', dismissAndroidHandoff);
+el('android-error-rescue-dismiss').addEventListener('click', dismissAndroidHandoff);
+el('android-error-rescue-play').addEventListener('click', () => {
+  trackEvent('export_android_cta', { cta: 'error_rescue_play', ...deviceContext });
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && step === 2 && busy) stop('visibility_hidden'); });
 window.addEventListener('languagechange', localize);

@@ -210,4 +210,7 @@ export const ja: Strings = {
   sizeLimitHint: '書き出し上限の{limit} MiBを超えています。長さ、解像度、フレームレートを下げてください。プレビューは引き続き使えます。',
   errorOutputTooLarge: '動画がウェブ版の上限{limit} MiBを超えます。長さ、解像度、フレームレートを下げてください。',
   shareLimitDownloadHint: '50 MiBを超える動画はこのブラウザで直接共有できません。MP4ダウンロードをご利用ください。',
+  androidHandoffDismiss: '今後表示しない',
+  androidErrorRescuePrefix: 'ブラウザでうまくいきませんか？',
+  androidErrorRescueLink: '無料の Android アプリを試す',
 };

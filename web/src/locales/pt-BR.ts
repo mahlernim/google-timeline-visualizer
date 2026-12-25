@@ -227,4 +227,7 @@ export const ptBR: Strings = {
   sizeLimitHint: 'Acima do limite de exportação de {limit} MiB. Reduza a duração, a resolução ou a taxa de quadros. A prévia continua disponível.',
   errorOutputTooLarge: 'O vídeo ultrapassa o limite web de {limit} MiB. Reduza a duração, a resolução ou a taxa de quadros.',
   shareLimitDownloadHint: 'Vídeos com mais de 50 MiB não podem ser compartilhados diretamente neste navegador. Use Baixar MP4.',
+  androidHandoffDismiss: 'Não mostrar novamente',
+  androidErrorRescuePrefix: 'Problemas no navegador?',
+  androidErrorRescueLink: 'Teste o app Android gratuito',
 };
