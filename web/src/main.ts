@@ -140,7 +140,7 @@ let androidHandoffDismissed = readAndroidHandoffDismissed();
 const probe = createFormatProbe();
 const QUICK_PREVIEW_SECONDS = 8;
 const workflowStatus = el('workflow-status');
-const errorMessage = el('error-message');
+const errorFeedback = el('error-feedback');
 const vectorFallbackNotice = el('vector-fallback-notice');
 let usedImageMapFallback = false;
 const layout = platformLayout(navigator.userAgent, navigator.maxTouchPoints);
@@ -374,7 +374,7 @@ function refresh(): void {
   el('selected-file').textContent = fileName;
   moveTo(workflowStatus, el(step === 0 ? 'import-status-slot' : 'workflow-status-slot'));
   moveTo(cancel, el(step === 0 ? 'import-cancel-slot' : 'workflow-actions'));
-  moveTo(errorMessage, el(step === 0 ? 'import-error-slot' : 'workflow-error-slot'));
+  moveTo(errorFeedback, el(step === 0 ? 'import-error-slot' : 'workflow-error-slot'));
   moveTo(vectorFallbackNotice, el(step === 3 ? 'export-fallback-slot' : 'preview-fallback-slot'));
   const estimate = estimatedOutputBytes(currentFormat(), currentDuration());
   el('size-estimate').textContent = f('estimatedSize') + ' · ' + i18n.formatNumber(estimate / 1024 ** 2, { maximumFractionDigits: 1 }) + ' MiB';
@@ -917,6 +917,9 @@ window.addEventListener('pageshow', (event) => {
     unitSelect.value = unitPreference;
     advanced.checked = false;
     usedImageMapFallback = false;
+    errorText = null;
+    lastErrorCode = null;
+    androidHandoffDismissed = readAndroidHandoffDismissed();
     helpOpenTracker.setOpen(helpPanel, ios);
     localize();
   }

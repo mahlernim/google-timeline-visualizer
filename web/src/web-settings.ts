@@ -97,7 +97,7 @@ export function showAndroidExportHandoff(
 }
 
 export function isAndroidRescueErrorCode(code: string): boolean {
-  return code === 'malformed-json' || code === 'rangeTooLarge' || code === 'outputTooLarge';
+  return code === 'rangeTooLarge' || code === 'outputTooLarge';
 }
 
 export function showAndroidErrorRescue(

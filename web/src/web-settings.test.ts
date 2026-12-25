@@ -130,20 +130,21 @@ describe('web preset validation', () => {
     expect(showAndroidExportHandoff('other', true)).toBe(false);
   });
 
-  it('shows the one-line Android error rescue only on Android for targeted errors when not dismissed', () => {
-    expect(isAndroidRescueErrorCode('malformed-json')).toBe(true);
+  it('shows the one-line Android error rescue only on Android for size/range errors when not dismissed', () => {
+    expect(isAndroidRescueErrorCode('malformed-json')).toBe(false);
     expect(isAndroidRescueErrorCode('rangeTooLarge')).toBe(true);
     expect(isAndroidRescueErrorCode('outputTooLarge')).toBe(true);
     expect(isAndroidRescueErrorCode('empty-file')).toBe(false);
     expect(isAndroidRescueErrorCode('errorTooFewPoints')).toBe(false);
 
-    expect(showAndroidErrorRescue('android', 'malformed-json', false)).toBe(true);
+    expect(showAndroidErrorRescue('android', 'malformed-json', false)).toBe(false);
     expect(showAndroidErrorRescue('android', 'rangeTooLarge', false)).toBe(true);
     expect(showAndroidErrorRescue('android', 'outputTooLarge', false)).toBe(true);
-    expect(showAndroidErrorRescue('android', 'malformed-json', true)).toBe(false);
+    expect(showAndroidErrorRescue('android', 'rangeTooLarge', true)).toBe(false);
+    expect(showAndroidErrorRescue('android', 'outputTooLarge', true)).toBe(false);
     expect(showAndroidErrorRescue('android', 'empty-file', false)).toBe(false);
     expect(showAndroidErrorRescue('android', null, false)).toBe(false);
-    expect(showAndroidErrorRescue('ios', 'malformed-json', false)).toBe(false);
+    expect(showAndroidErrorRescue('ios', 'rangeTooLarge', false)).toBe(false);
     expect(showAndroidErrorRescue('other', 'outputTooLarge', false)).toBe(false);
   });
 });
