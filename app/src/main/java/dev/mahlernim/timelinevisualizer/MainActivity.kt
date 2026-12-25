@@ -176,6 +176,8 @@ import dev.mahlernim.timelinevisualizer.trips.TripDetectionRequest
 import dev.mahlernim.timelinevisualizer.trips.TripKind
 import dev.mahlernim.timelinevisualizer.trips.TripProject
 import dev.mahlernim.timelinevisualizer.trips.TripSuggestion
+import dev.mahlernim.timelinevisualizer.review.DistributionReviewManager
+import dev.mahlernim.timelinevisualizer.review.InAppReviewEligibility
 import dev.mahlernim.timelinevisualizer.trips.TripsStore
 import dev.mahlernim.timelinevisualizer.update.AvailableAppUpdate
 import dev.mahlernim.timelinevisualizer.update.DistributionUpdateManager
@@ -311,6 +313,8 @@ class MainActivity : AppCompatActivity() {
     private var syncingBottomNavigation = false
     private var exportingVideo = false
     private lateinit var distributionUpdateManager: DistributionUpdateManager
+    private val reviewEligibility by lazy { InAppReviewEligibility(preferences) }
+    private lateinit var distributionReviewManager: DistributionReviewManager
     private var pendingAppUpdate: AvailableAppUpdate? = null
     private var updatePromptDialog: AlertDialog? = null
     private var updateReadyShown = false
@@ -439,6 +443,7 @@ class MainActivity : AppCompatActivity() {
             updateLauncher = appUpdateLauncher,
             onUpdateDownloaded = ::showDownloadedUpdate,
         )
+        distributionReviewManager = DistributionReviewManager(this)
         applySystemBarAppearance()
         if (!BuildConfig.IS_JOURNAL_LAB) {
             timelineSourceStore.recoverInterruptedImport()?.let { uri ->
@@ -908,6 +913,7 @@ class MainActivity : AppCompatActivity() {
         renderTrips()
         maybeCheckForAutomaticUpdate()
         maybeShowPendingUpdate()
+        maybeRequestInAppReview()
         if (BuildConfig.IS_JOURNAL_LAB) {
             loadJournalIfNeeded()
             return
@@ -4420,17 +4426,26 @@ class MainActivity : AppCompatActivity() {
                     getString(R.string.video_saved)
                 }
                 showCompletedExportTray(snapshot)
-                if (lastRenderedExportStatus != VideoExportStatus.COMPLETE) renderVideos()
+                if (lastRenderedExportStatus != VideoExportStatus.COMPLETE) {
+                    reviewEligibility.recordCompletedExport(snapshot.outputUri)
+                    renderVideos()
+                }
             }
             VideoExportStatus.CANCELLED -> {
                 setExporting(false)
                 hideExportTray()
                 editor.statusText.text = getString(R.string.video_creation_cancelled)
+                if (lastRenderedExportStatus != VideoExportStatus.CANCELLED) {
+                    reviewEligibility.recordSessionIssue()
+                }
             }
             VideoExportStatus.FAILED -> {
                 setExporting(false)
                 editor.statusText.setText(R.string.video_export_failed)
                 showFailedExportTray(snapshot)
+                if (lastRenderedExportStatus != VideoExportStatus.FAILED) {
+                    reviewEligibility.recordSessionIssue()
+                }
             }
         }
         lastRenderedExportStatus = snapshot.status
@@ -5976,6 +5991,16 @@ class MainActivity : AppCompatActivity() {
             if (updatePromptDialog === dialog) updatePromptDialog = null
         }
         dialog.show()
+    }
+
+    private fun maybeRequestInAppReview() {
+        if (!::distributionReviewManager.isInitialized) return
+        if (exportingVideo || isFinishing || isDestroyed) return
+        val hasPendingUpdate = pendingAppUpdate != null || updatePromptDialog != null
+        if (!reviewEligibility.shouldRequestReview(hasPendingUpdate)) return
+        distributionReviewManager.requestReviewIfPossible {
+            reviewEligibility.markRequested()
+        }
     }
 
     private fun showDownloadedUpdate() {

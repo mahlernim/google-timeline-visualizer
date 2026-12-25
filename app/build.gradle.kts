@@ -124,6 +124,8 @@ dependencies {
     implementation("androidx.viewpager2:viewpager2:1.1.0")
     "playImplementation"("com.google.android.play:app-update:2.1.0")
     "playImplementation"("com.google.android.play:app-update-ktx:2.1.0")
+    "playImplementation"("com.google.android.play:review:2.0.2")
+    "playImplementation"("com.google.android.play:review-ktx:2.0.2")
     ksp("androidx.room:room-compiler:2.8.4")
 
     testImplementation("junit:junit:4.13.2")
