@@ -6,6 +6,7 @@ import { defineConfig } from 'vitest/config';
 import type { Plugin } from 'vite';
 
 import { LOCALES, localeLandingPath } from './src/language.ts';
+import { ALL_GUIDE_PAGES, GUIDE_DIAGRAM_FILES, renderGuideHtml } from './src/seo/guides.ts';
 import { injectRootLandingSeo, renderLocalizedLandingHtml, renderSitemapXml } from './src/seo/landing-seo.ts';
 import { renderServiceWorker, SERVICE_WORKER_CACHE_PREFIX } from './src/service-worker-build.ts';
 
@@ -31,6 +32,15 @@ function staticSeoPages(): Plugin {
   const slugToLocale = new Map(
     LOCALES.filter((locale) => locale !== 'en').map((locale) => [locale.toLowerCase(), locale] as const),
   );
+  const guideByPath = new Map<string, (typeof ALL_GUIDE_PAGES)[number]>(
+    ALL_GUIDE_PAGES.map((page) => [`${basePath}${page.relPath}`, page]),
+  );
+  const guideNoSlash = new Map<string, string>(
+    ALL_GUIDE_PAGES.map((page) => [`${basePath}${page.relPath.slice(0, -1)}`, `${basePath}${page.relPath}`]),
+  );
+  const diagramByPath = new Map(
+    GUIDE_DIAGRAM_FILES.map((diagram) => [diagram.publicUrl, diagram] as const),
+  );
   return {
     name: 'static-seo-pages',
     enforce: 'post',
@@ -46,6 +56,29 @@ function staticSeoPages(): Plugin {
           res.statusCode = 200;
           res.setHeader('Content-Type', 'application/xml; charset=utf-8');
           res.end(req.method === 'HEAD' ? undefined : xml);
+          return;
+        }
+        const diagram = diagramByPath.get(pathname);
+        if (diagram) {
+          const svg = readFileSync(resolve(import.meta.dirname, diagram.sourceRelPath));
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+          res.end(req.method === 'HEAD' ? undefined : svg);
+          return;
+        }
+        const redirectTarget = guideNoSlash.get(pathname);
+        if (redirectTarget) {
+          res.statusCode = 302;
+          res.setHeader('Location', redirectTarget);
+          res.end();
+          return;
+        }
+        const guidePage = guideByPath.get(pathname) ?? guideByPath.get(pathname.replace(/index\.html$/, ''));
+        if (guidePage) {
+          const html = renderGuideHtml(guidePage.slug, guidePage.locale);
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          res.end(req.method === 'HEAD' ? undefined : html);
           return;
         }
         const match = /^\/google-timeline-visualizer\/([^/]+)(\/(?:index\.html)?)?$/.exec(pathname);
@@ -91,6 +124,20 @@ function staticSeoPages(): Plugin {
           type: 'asset',
           fileName: `${localeLandingPath(locale)}index.html`,
           source: renderLocalizedLandingHtml(rootHtml, locale),
+        });
+      }
+      for (const page of ALL_GUIDE_PAGES) {
+        this.emitFile({
+          type: 'asset',
+          fileName: `${page.relPath}index.html`,
+          source: renderGuideHtml(page.slug, page.locale),
+        });
+      }
+      for (const diagram of GUIDE_DIAGRAM_FILES) {
+        this.emitFile({
+          type: 'asset',
+          fileName: diagram.outputPath,
+          source: readFileSync(resolve(import.meta.dirname, diagram.sourceRelPath)),
         });
       }
       this.emitFile({

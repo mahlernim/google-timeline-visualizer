@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { FLOW_STRINGS } from '../flow-i18n';
 import { LOCALES, localeLandingPath, webPrivacyPolicyUrl } from '../language';
 import { SHARE_STRINGS } from '../share-i18n';
+import { ALL_GUIDE_PAGES, guideUrlForLocale } from './guides';
 import {
   APP_URL,
   FEEDBACK_FORM_URL,
@@ -112,7 +113,16 @@ describe('landing SEO and 12-locale static generation', () => {
     }
   });
 
-  it('generates a sitemap containing all 12 localized landing pages and /app/', () => {
+  it('links landing FAQs internally to on-domain export and restore guides', () => {
+    const rootWithSeo = injectRootLandingSeo(rawRootHtml);
+    expect(rootWithSeo).toContain(`href="${guideUrlForLocale('export-timeline', 'en')}"`);
+    expect(rootWithSeo).toContain(`href="${guideUrlForLocale('restore-timeline', 'en')}"`);
+    const idHtml = renderLocalizedLandingHtml(rootWithSeo, 'id');
+    expect(idHtml).toContain(`href="${guideUrlForLocale('export-timeline', 'id')}"`);
+    expect(idHtml).toContain(`href="${guideUrlForLocale('restore-timeline', 'id')}"`);
+  });
+
+  it('generates a sitemap containing all 12 localized landing pages, /app/, and 9 guide pages', () => {
     const xml = renderSitemapXml();
     expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>');
     expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
@@ -122,6 +132,10 @@ describe('landing SEO and 12-locale static generation', () => {
       expect(xml).toContain(`xhtml:link rel="alternate" hreflang="${locale}" href="${expected}"`);
     }
     expect(xml).toContain(`<loc>${APP_URL}</loc>`);
+    for (const page of ALL_GUIDE_PAGES) {
+      expect(xml).toContain(`<loc>${page.canonicalUrl}</loc>`);
+    }
+    expect(xml.match(/<loc>/g)).toHaveLength(22);
     expect(xml).toContain(`xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}"`);
   });
 });
