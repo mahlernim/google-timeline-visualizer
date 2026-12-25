@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: main
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 11.19.0
           run_install: false
@@ -59,8 +59,8 @@ jobs:
         run: |
           test -n "$VITE_CARTO_BASEMAP_API_KEY"
           pnpm build
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: web/dist
 
@@ -73,4 +73,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
