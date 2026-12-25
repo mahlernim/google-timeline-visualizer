@@ -1,6 +1,6 @@
 import './style.css';
 import './workflow.css';
-import { createI18n, activeLocale, applyAppHashLocale, formattingLocale, googleExportGuideUrl, webPrivacyPolicyUrl, readLanguagePreference, writeLanguagePreference, isLanguagePreference } from './i18n';
+import { createI18n, activeLocale, appHashAfterLanguageChange, appHashAfterStartup, applyAppHashLocale, formattingLocale, googleExportGuideUrl, webPrivacyPolicyUrl, readLanguagePreference, writeLanguagePreference, isLanguagePreference } from './i18n';
 import type { I18n, TextKey } from './i18n';
 import { applyStrings, syncDocumentLang } from './i18n-dom';
 import { applyFlowStrings, flowText } from './flow-i18n';
@@ -84,10 +84,24 @@ const resultActions = el('result-actions');
 const download = el<HTMLAnchorElement>('download-link');
 const share = el<HTMLButtonElement>('share-button');
 const rawDialog = el<HTMLDialogElement>('raw-only-dialog');
+function replaceAppHash(nextHash: string | null): void {
+  if (nextHash === null || window.location.hash === nextHash) return;
+  try {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search + nextHash);
+  } catch {
+    // Restricted history contexts simply keep the current URL.
+  }
+}
 const languages = (): readonly string[] => navigator.languages ?? [navigator.language];
 const initialLanguage = applyAppHashLocale(readLanguagePreference(), languages(), window.location.hash);
 let languagePreference = initialLanguage.preference;
 if (initialLanguage.shouldPersist) writeLanguagePreference(languagePreference);
+replaceAppHash(appHashAfterStartup(
+  window.location.hash,
+  initialLanguage.shouldPersist,
+  readLanguagePreference(),
+  languagePreference,
+));
 let unitPreference = readDistanceUnitPreference();
 function makeI18n(): I18n {
   const locale = activeLocale(languagePreference, languages());
@@ -822,6 +836,12 @@ language.addEventListener('change', () => {
   if (!isLanguagePreference(language.value)) return;
   languagePreference = language.value;
   writeLanguagePreference(languagePreference);
+  replaceAppHash(appHashAfterLanguageChange(
+    window.location.hash,
+    languagePreference,
+    readLanguagePreference(),
+    languages(),
+  ));
   localize();
 });
 unitSelect.addEventListener('change', () => {

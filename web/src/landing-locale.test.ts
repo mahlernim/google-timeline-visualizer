@@ -6,7 +6,7 @@ import {
   preferenceForAppHandoff,
   resolveLandingLocale,
 } from './landing-locale';
-import { applyAppHashLocale, parseLocaleHash } from './language';
+import { appHashAfterLanguageChange, appHashAfterStartup, applyAppHashLocale, parseLocaleHash } from './language';
 import { SHARE_URL } from './share-app';
 
 describe('landing locale resolution and navigation', () => {
@@ -77,5 +77,29 @@ describe('landing locale resolution and navigation', () => {
       .toEqual({ preference: 'ko', shouldPersist: false });
     expect(applyAppHashLocale('system', ['en-US'], '#lang=xx'))
       .toEqual({ preference: 'system', shouldPersist: false });
+  });
+
+  it('clears #lang= after one-time handoff so choosing en and reloading does not revert', () => {
+    // 1. Open with #lang=id in a ko-KR browser (normal storage persists id) -> hash is cleared.
+    const startup = applyAppHashLocale('system', ['ko-KR'], '#lang=id');
+    expect(startup).toEqual({ preference: 'id', shouldPersist: true });
+    expect(appHashAfterStartup('#lang=id', startup.shouldPersist, 'id', startup.preference)).toBe('');
+
+    // 2. User switches to en and reloads with no hash -> stays en.
+    expect(applyAppHashLocale('en', ['ko-KR'], '')).toEqual({ preference: 'en', shouldPersist: false });
+
+    // Nothing needed saving (system + ms-BN + #lang=ms) -> hash still cleared, keeping system.
+    expect(appHashAfterStartup('#lang=ms', false, 'system', 'system')).toBe('');
+
+    // Storage blocked: keep #lang=id at startup, then update/clear on menu change.
+    expect(appHashAfterStartup('#lang=id', true, 'system', 'id')).toBeNull();
+    expect(appHashAfterLanguageChange('#lang=id', 'en', 'system', ['ko-KR'])).toBe('#lang=en');
+    expect(applyAppHashLocale('system', ['ko-KR'], '#lang=en')).toEqual({ preference: 'en', shouldPersist: true });
+    expect(appHashAfterLanguageChange('#lang=id', 'ko', 'system', ['ko-KR'])).toBe('');
+    expect(appHashAfterLanguageChange('#lang=id', 'system', 'system', ['ko-KR'])).toBe('');
+
+    // Unrelated hashes are never modified.
+    expect(appHashAfterStartup('#other', false, 'system', 'system')).toBeNull();
+    expect(appHashAfterLanguageChange('#other', 'en', 'en', ['ko-KR'])).toBeNull();
   });
 });

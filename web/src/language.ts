@@ -266,3 +266,39 @@ export function applyAppHashLocale(
   }
   return { preference: hashLocale, shouldPersist: true };
 }
+
+/**
+ * Treats #lang= as a one-time handoff: clear it once saved or when nothing needed saving.
+ * When storage is blocked so the preference could not persist, keep it so reload preserves
+ * the handoff language until the user explicitly chooses another language.
+ */
+export function appHashAfterStartup(
+  locationHash: string,
+  shouldPersist: boolean,
+  persistedPreference: LanguagePreference,
+  appliedPreference: LanguagePreference,
+): string | null {
+  if (parseLocaleHash(locationHash) === null) return null;
+  if (!shouldPersist || persistedPreference === appliedPreference) return '';
+  return null;
+}
+
+/**
+ * Updates or clears a lingering #lang= hash when the user picks a language in the app menu.
+ */
+export function appHashAfterLanguageChange(
+  locationHash: string,
+  selectedPreference: LanguagePreference,
+  persistedPreference: LanguagePreference,
+  navigatorLanguages: readonly string[],
+): string | null {
+  if (parseLocaleHash(locationHash) === null) return null;
+  if (
+    selectedPreference === 'system'
+    || persistedPreference === selectedPreference
+    || resolveLocale(navigatorLanguages) === selectedPreference
+  ) {
+    return '';
+  }
+  return `#lang=${selectedPreference}`;
+}
