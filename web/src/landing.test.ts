@@ -64,8 +64,6 @@ describe('landing priorities', () => {
     ['Mozilla/5.0 (Linux; Android 13; Pixel 6; wv) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36', false, true],
     ['Mozilla/5.0 (Linux; Android 13; Pixel 6; wv) AppleWebKit/537.36 Version/4.0 Chrome/131.0 Mobile Safari/537.36 [LinkedInApp]/2.291.99', false, true],
     ['Mozilla/5.0 (Linux; Android 13; Pixel 6) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36 [LinkedInApp]/2.291.99', false, true],
-    ['Mozilla/5.0 (Linux; Android 13; Pixel 6) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36 Telegram-Android/11.5.0', false, true],
-    ['Mozilla/5.0 (Linux; Android 13; Pixel 6) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36 WhatsApp/2.25.1', false, true],
     ['Mozilla/5.0 (Linux; Android 13; Pixel 6) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36', false, false],
   ])('detects in-app browser for %s (standalone=%s)', (agent, standalone, expected) => {
     expect(isInAppBrowser(agent, standalone)).toBe(expected);

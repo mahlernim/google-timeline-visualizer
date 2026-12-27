@@ -24,7 +24,7 @@ export function isStandaloneDisplay(): boolean {
   return mediaStandalone || iosStandalone;
 }
 
-const IN_APP_TOKEN_PATTERN = /FBAN|FBAV|Instagram|Line\/|Musical_ly|TikTok|BytedanceWebview|Twitter|KAKAOTALK|NAVER|GSA\/|MicroMessenger|Snapchat|Pinterest|LinkedInApp|Telegram|WhatsApp|; wv\)/i;
+const IN_APP_TOKEN_PATTERN = /FBAN|FBAV|Instagram|Line\/|Musical_ly|TikTok|BytedanceWebview|Twitter|KAKAOTALK|NAVER|GSA\/|MicroMessenger|Snapchat|Pinterest|LinkedInApp|; wv\)/i;
 const IOS_BROWSER_PATTERN = /CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/i;
 
 export function isInAppBrowser(userAgent: string, standalone = false): boolean {

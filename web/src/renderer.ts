@@ -55,6 +55,10 @@ const RTL_SCRIPT_LETTER = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\
 /** Returns 'rtl' when the first strong Unicode letter belongs to an RTL script, else 'ltr'. */
 export function detectTextDirection(text: string): 'rtl' | 'ltr' {
   for (const char of text) {
+    // Check explicit directional marks and Arabic tatweel (U+0640: Lm, Script=Common, Bidi AL)
+    // before the script check so the result matches HTML dir="auto" input behavior.
+    if (char === '\u200F' || char === '\u061C' || char === '\u0640') return 'rtl';
+    if (char === '\u200E') return 'ltr';
     if (!UNICODE_LETTER.test(char)) continue;
     return RTL_SCRIPT_LETTER.test(char) ? 'rtl' : 'ltr';
   }
