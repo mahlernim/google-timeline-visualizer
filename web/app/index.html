@@ -91,7 +91,7 @@
       <section id="step-import" class="card" data-panel="0">
         <h2 tabindex="-1" data-i18n="fileCardTitle">Timeline file</h2>
         <div id="in-app-banner" class="in-app-banner" role="status" hidden>
-          <p id="in-app-banner-text" data-i18n="inAppBrowserHint">For reliable file selection and MP4 saving, open this page in Safari.</p>
+          <p id="in-app-banner-text" data-i18n="inAppBrowserHint">For reliable file selection and MP4 saving, open this page in your browser from the menu. If that option is unavailable, copy the link and paste it into Safari. You will need to choose your Timeline file again in Safari.</p>
           <div class="in-app-actions">
             <button id="in-app-copy" type="button" class="secondary" data-flow="inAppCopyLink">Copy link</button>
             <span id="in-app-copy-status" class="in-app-copy-status" role="status"></span>
@@ -113,7 +113,7 @@
               <li data-flow="androidExport3">Tap Export Timeline data, then Continue.</li>
               <li data-flow="androidExport4">Choose where to save the JSON file, tap Save, then return here.</li>
             </ol>
-            <p class="field-help" data-i18n="androidExportNote">Menu names may vary on Samsung, Xiaomi, OPPO, and vivo devices.</p>
+            <p class="field-help" data-i18n="androidExportNote">Menu names vary by phone. If you can’t find Timeline, search for “Timeline” in Settings.</p>
             <a id="google-guide-android" href="https://support.google.com/maps/answer/6258979?co=GENIE.Platform%3DAndroid" target="_blank" rel="noopener noreferrer" data-flow="googleGuide">Google’s export guide</a>
           </div>
           <div id="guide-ios" hidden>
@@ -309,6 +309,10 @@
       <div id="workflow-error-slot">
         <div id="error-feedback">
           <p id="error-message" class="error" role="alert" hidden></p>
+          <div id="import-error-recovery" class="import-error-recovery" hidden>
+            <a id="import-recovery-restore" class="button secondary" href="https://ahn-lab.org/google-timeline-visualizer/guides/restore-timeline/" target="_blank" rel="noopener noreferrer" data-i18n="importRecoveryRestoreGuide" hidden>Restore Google Maps Timeline</a>
+            <button id="import-recovery-export" type="button" class="secondary" data-i18n="importRecoveryExportGuide">Show export steps</button>
+          </div>
           <p id="android-error-rescue" class="android-error-rescue" hidden>
             <span data-i18n="androidErrorRescuePrefix">Having trouble in the browser?</span>
             <a id="android-error-rescue-play" href="https://play.google.com/store/apps/details?id=dev.mahlernim.timelinevisualizer" target="_blank" rel="noopener noreferrer" data-i18n="androidErrorRescueLink">Try the free Android app</a>

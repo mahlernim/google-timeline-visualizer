@@ -97,7 +97,7 @@ export interface AnalyticsEventMap {
   step_view: { step: 0 | 1 | 2 | 3 } & DeviceContext;
   export_help_open: { help_platform: 'android' | 'ios' } & DeviceContext;
   timeline_import_success: { has_semantic: boolean; has_raw: boolean; file_size_bucket: FileSizeBucket } & DeviceContext;
-  timeline_import_error: { error_code: ImportErrorCode; step: 0 | 1 } & DeviceContext;
+  timeline_import_error: { error_code: ImportErrorCode; step: 0 | 1; file_size_bucket?: FileSizeBucket } & DeviceContext;
   map_consent_accept: { map_style: MapStyleValue } & DeviceContext;
   preview_start: { map_style: MapStyleValue; aspect_ratio: VideoAspectRatio } & DeviceContext;
   preview_complete: { map_style: MapStyleValue; aspect_ratio: VideoAspectRatio } & DeviceContext;
@@ -127,7 +127,7 @@ const ALLOWED_KEYS: { [K in AnalyticsEventName]: ReadonlyArray<keyof AnalyticsEv
   step_view: ['step', 'platform_layout', 'is_in_app_browser'],
   export_help_open: ['help_platform', 'platform_layout', 'is_in_app_browser'],
   timeline_import_success: ['has_semantic', 'has_raw', 'file_size_bucket', 'platform_layout', 'is_in_app_browser'],
-  timeline_import_error: ['error_code', 'step', 'platform_layout', 'is_in_app_browser'],
+  timeline_import_error: ['error_code', 'step', 'file_size_bucket', 'platform_layout', 'is_in_app_browser'],
   map_consent_accept: ['map_style', 'platform_layout', 'is_in_app_browser'],
   preview_start: ['map_style', 'aspect_ratio', 'platform_layout', 'is_in_app_browser'],
   preview_complete: ['map_style', 'aspect_ratio', 'platform_layout', 'is_in_app_browser'],

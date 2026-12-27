@@ -56,4 +56,20 @@ for (const path of allExpectedPaths) {
   const expected = 'https://ahn-lab.org/google-timeline-visualizer/' + path;
   if (!sitemap.includes('<loc>' + expected + '</loc>')) throw new Error('Sitemap missing ' + expected);
 }
+const guideOnlyMarker = 'Under Your backups, select the device that contains the older Timeline.';
+const appEntry = manifest['app/index.html'];
+if (!appEntry) throw new Error('Missing manifest entry app/index.html');
+const appJs = new Set();
+const visitApp = (key) => {
+  const entry = manifest[key];
+  if (!entry || appJs.has(entry.file)) return;
+  appJs.add(entry.file);
+  for (const dependency of entry.imports ?? []) visitApp(dependency);
+};
+visitApp('app/index.html');
+for (const file of [...new Set([...js, ...appJs])]) {
+  if (readFileSync(resolve(root, file), 'utf8').includes(guideOnlyMarker)) {
+    throw new Error('SEO guide content leaked into bundle ' + file);
+  }
+}
 console.log('Landing JS ' + compressedBytes + ' gzip bytes, demo ' + demo.length + ' bytes, ' + (localizedDirs.length + 1) + ' landing locales, ' + guidePaths.length + ' guide pages, and ' + allExpectedPaths.length + '-URL sitemap verified.');

@@ -687,4 +687,10 @@ describe('platform-neutral copy and export guide URLs', () => {
       expect(CATALOGS[locale].errorNoEncoder, locale).not.toMatch(/iPhone|Safari/i);
     }
   });
+
+  it('keeps Android export notes brand-agnostic across all locales', () => {
+    for (const locale of LOCALES) {
+      expect(CATALOGS[locale].androidExportNote, locale).not.toMatch(/Samsung|Xiaomi|OPPO|vivo/i);
+    }
+  });
 });

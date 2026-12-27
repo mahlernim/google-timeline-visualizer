@@ -96,6 +96,15 @@ export function showAndroidExportHandoff(
   return layout === 'android' && hasResult && !dismissed;
 }
 
+export type ImportErrorRecoveryMode = 'restore-and-export' | 'export-only' | null;
+
+export function importErrorRecoveryMode(step: number, errorCode: string | null): ImportErrorRecoveryMode {
+  if (step !== 0 || errorCode === null) return null;
+  if (errorCode === 'no-usable-locations') return 'restore-and-export';
+  if (errorCode === 'empty-file') return 'export-only';
+  return null;
+}
+
 export function isAndroidRescueErrorCode(code: string): boolean {
   return code === 'rangeTooLarge' || code === 'outputTooLarge';
 }

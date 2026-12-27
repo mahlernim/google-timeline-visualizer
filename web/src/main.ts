@@ -24,12 +24,14 @@ import {
   showVectorFallbackNotice,
   shouldAutoFallbackToImageMap,
   inAppBannerHintKey,
+  importErrorRecoveryMode,
   readAndroidHandoffDismissed,
   writeAndroidHandoffDismissed,
   showAndroidErrorRescue,
   showAndroidExportHandoff,
   syncAdvancedFieldsFromSimple,
 } from './web-settings';
+import { guideUrlForLocale } from './guide-urls';
 import { copyUrl, SHARE_URL } from './share-app';
 import { SHARE_STRINGS } from './share-i18n';
 import { createBrowserExportWakeLock } from './wake-lock';
@@ -322,6 +324,11 @@ function renderStatus(): void {
   el('progress-label').textContent = statusText() + (busy && step <= 1 ? ' · ' + i18n.formatPercent(progress.value) : '');
   el('error-message').hidden = errorText === null;
   el('error-message').textContent = errorText?.() ?? '';
+  const recoveryMode = errorText === null ? null : importErrorRecoveryMode(step, lastErrorCode);
+  el('import-error-recovery').hidden = recoveryMode === null;
+  const restoreLink = el<HTMLAnchorElement>('import-recovery-restore');
+  restoreLink.hidden = recoveryMode !== 'restore-and-export';
+  if (!restoreLink.hidden) restoreLink.href = guideUrlForLocale('restore-timeline', i18n.locale);
   el('android-error-rescue').hidden = errorText === null || !showAndroidErrorRescue(layout, lastErrorCode, androidHandoffDismissed);
   vectorFallbackNotice.hidden = !showVectorFallbackNotice(usedImageMapFallback, currentMapStyle(), step);
 }
@@ -438,6 +445,7 @@ function localize(): void {
   clearInAppCopyFeedback();
   el<HTMLAnchorElement>('google-guide-android').href = googleExportGuideUrl('Android', i18n.locale);
   el<HTMLAnchorElement>('google-guide-ios').href = googleExportGuideUrl('iOS', i18n.locale);
+  el<HTMLAnchorElement>('import-recovery-restore').href = guideUrlForLocale('restore-timeline', i18n.locale);
   el<HTMLAnchorElement>('privacy-policy-link').href = webPrivacyPolicyUrl(i18n.locale);
   populateLanguageSelect(language, languagePreference, languages());
   populateDates();
@@ -564,7 +572,12 @@ async function load(fileToRead: Blob, name: string): Promise<void> {
     } else { showStep(1); }
     statusText = () => '';
   }, (error) => {
-    trackEvent('timeline_import_error', { error_code: classifyImportError(error), step: 0, ...deviceContext });
+    trackEvent('timeline_import_error', {
+      error_code: classifyImportError(error),
+      step: 0,
+      file_size_bucket: fileSizeBucket(fileToRead.size),
+      ...deviceContext,
+    });
   });
 }
 function validSettings(): boolean {
@@ -602,7 +615,12 @@ next.addEventListener('click', async () => {
       showStep(2);
       localize();
     }, (error) => {
-      trackEvent('timeline_import_error', { error_code: classifyImportError(error), step: 1, ...deviceContext });
+      trackEvent('timeline_import_error', {
+        error_code: classifyImportError(error),
+        step: 1,
+        ...(file ? { file_size_bucket: fileSizeBucket(file.size) } : {}),
+        ...deviceContext,
+      });
     });
   } else if (step === 2 && requireConsent()) {
     releasePreview();
@@ -905,6 +923,12 @@ el('android-handoff-dismiss').addEventListener('click', dismissAndroidHandoff);
 el('android-error-rescue-dismiss').addEventListener('click', dismissAndroidHandoff);
 el('android-error-rescue-play').addEventListener('click', () => {
   trackEvent('export_android_cta', { cta: 'error_rescue_play', ...deviceContext });
+});
+el('import-recovery-export').addEventListener('click', () => {
+  setHelpPlatform(ios);
+  helpOpenTracker.setOpen(helpPanel, true);
+  helpPanel.scrollIntoView({ block: 'start' });
+  helpPanel.querySelector('summary')?.focus({ preventScroll: true });
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && step === 2 && busy) stop('visibility_hidden'); });
 window.addEventListener('languagechange', localize);

@@ -5,6 +5,7 @@ import {
   inAppBannerHintKey,
   defaultSimpleQuality,
   formatSimpleModeSummary,
+  importErrorRecoveryMode,
   isAndroidRescueErrorCode,
   resolveSimpleQuality,
   showAndroidErrorRescue,
@@ -146,5 +147,15 @@ describe('web preset validation', () => {
     expect(showAndroidErrorRescue('android', null, false)).toBe(false);
     expect(showAndroidErrorRescue('ios', 'rangeTooLarge', false)).toBe(false);
     expect(showAndroidErrorRescue('other', 'outputTooLarge', false)).toBe(false);
+  });
+
+  it('shows empty-import recovery actions only on Step 0 for empty-file and no-usable-locations', () => {
+    expect(importErrorRecoveryMode(0, 'no-usable-locations')).toBe('restore-and-export');
+    expect(importErrorRecoveryMode(0, 'empty-file')).toBe('export-only');
+    expect(importErrorRecoveryMode(1, 'no-usable-locations')).toBeNull();
+    expect(importErrorRecoveryMode(1, 'empty-file')).toBeNull();
+    for (const code of ['malformed-json', 'truncated-json', 'unsupported-format', 'rangeTooLarge', 'errorTooFewPoints', null]) {
+      expect(importErrorRecoveryMode(0, code), String(code)).toBeNull();
+    }
   });
 });

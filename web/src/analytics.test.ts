@@ -85,6 +85,22 @@ describe('web funnel analytics', () => {
       file_size_bucket: '1-10mb',
       ...IOS_IN_APP,
     });
+
+    gtag.mockClear();
+    const importErrorPayload = {
+      error_code: 'no-usable-locations',
+      step: 0,
+      file_size_bucket: '10-50mb',
+      filename: 'secret.json',
+      ...IOS_IN_APP,
+    } as unknown as Parameters<typeof trackEvent<'timeline_import_error'>>[1];
+    expect(trackEvent('timeline_import_error', importErrorPayload, { hostname: 'ahn-lab.org', gtag })).toBe(true);
+    expect(gtag).toHaveBeenCalledWith('event', 'timeline_import_error', {
+      error_code: 'no-usable-locations',
+      step: 0,
+      file_size_bucket: '10-50mb',
+      ...IOS_IN_APP,
+    });
   });
 
   it('buckets file and output sizes coarsely', () => {

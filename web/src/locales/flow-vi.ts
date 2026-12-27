@@ -70,7 +70,7 @@ export const flowVi = {
   toPreview: "Đi tới xem trước",
   exportSettings: "Cài đặt xuất",
   changeFile: "Chọn tệp khác",
-  inAppBrowserHintIos: "Để chọn tệp và lưu MP4 ổn định, hãy mở trang này bằng Safari.",
+  inAppBrowserHintIos: "Để chọn tệp và lưu MP4 ổn định, hãy mở trang này bằng trình duyệt từ menu. Nếu không có tùy chọn đó, hãy sao chép liên kết và dán vào Safari. Bạn sẽ cần chọn lại tệp Dòng thời gian trong Safari.",
   inAppBrowserHintOther: "Để chọn tệp và lưu MP4 ổn định, hãy mở trang này bằng Chrome hoặc trình duyệt mặc định của bạn.",
   inAppCopyLink: "Sao chép liên kết",
   vectorAutoFallback: "Không thể tải bản đồ vectơ. Đang chuyển sang bản đồ ảnh…",
