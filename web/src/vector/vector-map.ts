@@ -1,7 +1,10 @@
-import { Map as LibreMap } from 'maplibre-gl';
+import { Map as LibreMap, setWorkerUrl } from 'maplibre-gl';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import type { RenderSize, Viewport } from '../types';
 import { VectorMapError } from '../errors';
 import { OVERSCAN, expandedViewport, reusableBackground, cropRectangle } from './background-cache';
+
+setWorkerUrl(workerUrl);
 
 export function vectorCamera(view: Viewport, size: RenderSize) {
   const x = (view.minX + view.maxX) / 2;

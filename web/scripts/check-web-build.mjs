@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { resolve } from 'node:path';
 
@@ -19,7 +19,7 @@ const sw = readFileSync(resolve(root, 'service-worker.js'), 'utf8');
 const precache = JSON.parse(/const PRECACHE_URLS = (.*);/.exec(sw)[1]);
 for (const url of precache) {
   if (/\.js$/.test(url) && !js.has(url.slice(2))) throw new Error('Service worker preloads app-only code ' + url);
-  if (/\.mp4$|sample-timeline|import\.worker|opfs-export\.worker/.test(url)) throw new Error('Service worker preloads deferred media or data');
+  if (/\.mp4$|sample-timeline|import\.worker|opfs-export\.worker|maplibre-gl-worker/.test(url)) throw new Error('Service worker preloads deferred media or data');
   if (url !== './' && !statSync(resolve(root, url.slice(2))).isFile()) throw new Error('Missing precached file ' + url);
 }
 const demo = readFileSync(resolve(root, 'demo-mahlerlab.mp4'));
@@ -72,4 +72,18 @@ for (const file of [...new Set([...js, ...appJs])]) {
     throw new Error('SEO guide content leaked into bundle ' + file);
   }
 }
-console.log('Landing JS ' + compressedBytes + ' gzip bytes, demo ' + demo.length + ' bytes, ' + (localizedDirs.length + 1) + ' landing locales, ' + guidePaths.length + ' guide pages, and ' + allExpectedPaths.length + '-URL sitemap verified.');
+const assetFiles = readdirSync(resolve(root, 'assets'));
+const maplibreWorkers = assetFiles.filter((file) => /^maplibre-gl-worker-.*\.js$/.test(file));
+if (maplibreWorkers.length === 0) throw new Error('Missing emitted MapLibre worker asset in dist/assets/');
+for (const workerFile of maplibreWorkers) {
+  if (statSync(resolve(root, 'assets', workerFile)).size <= 0) {
+    throw new Error('Emitted MapLibre worker asset is empty: ' + workerFile);
+  }
+}
+const vectorChunks = assetFiles.filter((file) => /^vector-map-.*\.js$/.test(file));
+if (vectorChunks.length === 0) throw new Error('Missing vector-map chunk in dist/assets/');
+const vectorCode = vectorChunks.map((file) => readFileSync(resolve(root, 'assets', file), 'utf8')).join('\n');
+if (!maplibreWorkers.some((workerFile) => vectorCode.includes(workerFile))) {
+  throw new Error('vector-map chunk does not reference any emitted MapLibre worker asset: ' + maplibreWorkers.join(', '));
+}
+console.log('Landing JS ' + compressedBytes + ' gzip bytes, demo ' + demo.length + ' bytes, ' + (localizedDirs.length + 1) + ' landing locales, ' + guidePaths.length + ' guide pages, ' + allExpectedPaths.length + '-URL sitemap, and MapLibre worker (' + maplibreWorkers.join(', ') + ') verified.');
