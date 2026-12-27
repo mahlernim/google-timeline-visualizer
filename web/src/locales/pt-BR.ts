@@ -191,7 +191,7 @@ export const ptBR: Strings = {
   errorLegacyFormat: 'Este é um formato antigo do Google Takeout. Exporte os dados do Timeline pelo telefone.',
   errorRawSignalsOnly: 'Esta exportação contém sinais brutos, mas nenhuma jornada reconstruída do Timeline.',
   errorUnsupportedFormat: 'O JSON do Timeline precisa ser um array ou conter semanticSegments.',
-  errorNoUsableLocations: 'Nenhum histórico de localização salvo foi encontrado neste arquivo. Se a Linha do tempo estava desativada ou foi ativada há pouco tempo, aguarde alguns dias de registros antes de exportar novamente. Se você trocou de celular ou reinstalou o Google Maps, pode ser necessário restaurar o backup primeiro e exportar novamente.',
+  errorNoUsableLocations: 'Nenhum histórico de localização salvo foi encontrado neste arquivo. Verifique se a Linha do tempo está ativada no Google Maps. Se você a ativou há pouco tempo, aguarde alguns dias de registros antes de exportar novamente. Se você trocou de celular ou reinstalou o Google Maps, pode ser necessário restaurar o backup primeiro e exportar novamente.',
   importRecoveryRestoreGuide: 'Restaurar Linha do tempo do Google Maps',
   importRecoveryExportGuide: 'Ver etapas de exportação',
   errorFileUnreadable: 'Não foi possível ler o arquivo selecionado.',

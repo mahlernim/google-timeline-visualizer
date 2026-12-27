@@ -176,7 +176,7 @@ export const zhCN: Strings = {
   errorLegacyFormat: '这是旧版 Google Takeout 格式。请改为从手机导出 Timeline 数据。',
   errorRawSignalsOnly: '此导出文件包含原始信号，但没有重建的 Timeline 旅程。',
   errorUnsupportedFormat: 'Timeline JSON 必须是数组，或包含 semanticSegments。',
-  errorNoUsableLocations: '此文件中没有找到已保存的位置记录。如果时间轴之前关闭或刚开启，请等待几天记录行程后再重新导出。如果更换了手机或重新安装了 Google 地图，可能需要先恢复时间轴备份，再重新导出。',
+  errorNoUsableLocations: '此文件中没有找到已保存的位置记录。请确认 Google 地图中的时间轴已开启。如果刚刚开启，请等待几天记录行程后再重新导出。如果更换了手机或重新安装了 Google 地图，可能需要先恢复时间轴备份，再重新导出。',
   importRecoveryRestoreGuide: '恢复 Google 地图时间轴',
   importRecoveryExportGuide: '查看导出步骤',
   errorFileUnreadable: '无法读取所选文件。',

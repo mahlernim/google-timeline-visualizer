@@ -145,7 +145,7 @@ export const ms: Strings = {
   errorLegacyFormat: 'Ini ialah format Google Takeout lama. Eksport data Garis Masa daripada telefon anda.',
   errorRawSignalsOnly: 'Eksport ini mengandungi isyarat mentah, tetapi tiada perjalanan Garis Masa yang dibina semula.',
   errorUnsupportedFormat: 'JSON Garis Masa mestilah tatasusunan atau mengandungi semanticSegments.',
-  errorNoUsableLocations: 'Tiada sejarah lokasi tersimpan ditemui dalam fail ini. Jika Garis Masa dimatikan atau baru diaktifkan, tunggu beberapa hari perjalanan direkodkan sebelum mengeksport semula. Jika anda menukar telefon atau memasang semula Google Maps, anda mungkin perlu memulihkan sandaran Garis Masa dahulu, kemudian eksport semula.',
+  errorNoUsableLocations: 'Tiada sejarah lokasi tersimpan ditemui dalam fail ini. Pastikan Garis Masa diaktifkan dalam Google Maps. Jika anda baru sahaja mengaktifkannya, tunggu beberapa hari perjalanan direkodkan sebelum mengeksport semula. Jika anda menukar telefon atau memasang semula Google Maps, anda mungkin perlu memulihkan sandaran Garis Masa dahulu, kemudian eksport semula.',
   importRecoveryRestoreGuide: 'Pulihkan Garis Masa Google Maps',
   importRecoveryExportGuide: 'Lihat langkah eksport',
   errorFileUnreadable: 'Fail yang dipilih tidak dapat dibaca.',

@@ -135,7 +135,7 @@ export const id: Strings = {
   errorLegacyFormat: 'Ini adalah format Google Takeout lama. Ekspor data Linimasa dari ponsel Anda.',
   errorRawSignalsOnly: 'Ekspor ini berisi sinyal mentah, tetapi tidak ada perjalanan Linimasa yang direkonstruksi.',
   errorUnsupportedFormat: 'JSON Linimasa harus berupa array atau berisi semanticSegments.',
-  errorNoUsableLocations: 'Tidak ada riwayat lokasi tersimpan di file ini. Jika Linimasa sebelumnya mati atau baru diaktifkan, tunggu beberapa hari perjalanan tercatat sebelum mengekspor lagi. Jika Anda ganti ponsel atau menginstal ulang Google Maps, Anda mungkin perlu memulihkan cadangan Linimasa terlebih dahulu, lalu ekspor lagi.',
+  errorNoUsableLocations: 'Tidak ada riwayat lokasi tersimpan di file ini. Pastikan Linimasa aktif di Google Maps. Jika Anda baru saja mengaktifkannya, tunggu beberapa hari perjalanan tercatat sebelum mengekspor lagi. Jika Anda ganti ponsel atau menginstal ulang Google Maps, Anda mungkin perlu memulihkan cadangan Linimasa terlebih dahulu, lalu ekspor lagi.',
   importRecoveryRestoreGuide: 'Pulihkan Linimasa Google Maps',
   importRecoveryExportGuide: 'Lihat langkah ekspor',
   errorFileUnreadable: 'File yang dipilih tidak dapat dibaca.',

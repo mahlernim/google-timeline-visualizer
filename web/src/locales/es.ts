@@ -191,7 +191,7 @@ export const es: Strings = {
   errorLegacyFormat: 'Este es un formato antiguo de Google Takeout. Exporta los datos de Timeline desde tu teléfono.',
   errorRawSignalsOnly: 'Esta exportación contiene señales sin procesar, pero no viajes de Timeline reconstruidos.',
   errorUnsupportedFormat: 'El JSON de Timeline debe ser un array o contener semanticSegments.',
-  errorNoUsableLocations: 'No se encontró ningún historial de ubicaciones guardado en este archivo. Si la cronología estaba desactivada o acabas de activarla, espera unos días de viajes registrados antes de volver a exportarla. Si cambiaste de teléfono o reinstalaste Google Maps, es posible que debas restaurar tu copia de seguridad primero y luego volver a exportarla.',
+  errorNoUsableLocations: 'No se encontró ningún historial de ubicaciones guardado en este archivo. Comprueba que la cronología esté activada en Google Maps. Si acabas de activarla, espera unos días de viajes registrados antes de volver a exportarla. Si cambiaste de teléfono o reinstalaste Google Maps, es posible que debas restaurar tu copia de seguridad primero y luego volver a exportarla.',
   importRecoveryRestoreGuide: 'Restaurar cronología de Google Maps',
   importRecoveryExportGuide: 'Ver pasos de exportación',
   errorFileUnreadable: 'No se pudo leer el archivo seleccionado.',

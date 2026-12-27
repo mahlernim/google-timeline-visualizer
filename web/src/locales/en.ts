@@ -182,7 +182,7 @@ export const en: Strings = {
   errorLegacyFormat: 'This is an older Google Takeout format. Export Timeline data from your phone instead.',
   errorRawSignalsOnly: 'This export contains raw signals but no reconstructed Timeline journeys.',
   errorUnsupportedFormat: 'Timeline JSON must be an array or contain semanticSegments.',
-  errorNoUsableLocations: 'No saved location history was found in this file. If Timeline was off or you just turned it on, wait for a few days of recorded trips before exporting again. If you changed phones or reinstalled Google Maps, you may need to restore your Timeline backup first, then export again.',
+  errorNoUsableLocations: 'No saved location history was found in this file. Check that Timeline is turned on in Google Maps. If you just turned it on, wait for a few days of recorded trips before exporting again. If you changed phones or reinstalled Google Maps, you may need to restore your Timeline backup first, then export again.',
   importRecoveryRestoreGuide: 'Restore Google Maps Timeline',
   importRecoveryExportGuide: 'Show export steps',
   errorFileUnreadable: 'The selected file could not be read.',

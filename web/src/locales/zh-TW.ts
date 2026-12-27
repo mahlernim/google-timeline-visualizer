@@ -171,7 +171,7 @@ export const zhTW: Strings = {
   errorLegacyFormat: '這是舊版的 Google Takeout 格式。請改從手機匯出時間軸資料。',
   errorRawSignalsOnly: '此匯出檔含有原始訊號，但沒有重建的時間軸行程。',
   errorUnsupportedFormat: '時間軸 JSON 必須是陣列，或包含 semanticSegments。',
-  errorNoUsableLocations: '此檔案中找不到已儲存的位置紀錄。如果時間軸先前關閉或剛開啟，請等待幾天記錄行程後再重新匯出。如果更換了手機或重新安裝了 Google 地圖，可能需要先還原時間軸備份，再重新匯出。',
+  errorNoUsableLocations: '此檔案中找不到已儲存的位置紀錄。請確認 Google 地圖中的時間軸已開啟。如果剛剛開啟，請等待幾天記錄行程後再重新匯出。如果更換了手機或重新安裝了 Google 地圖，可能需要先還原時間軸備份，再重新匯出。',
   importRecoveryRestoreGuide: '還原 Google 地圖時間軸',
   importRecoveryExportGuide: '查看匯出步驟',
   errorFileUnreadable: '無法讀取所選的檔案。',

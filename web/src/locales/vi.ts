@@ -170,7 +170,7 @@ export const vi: Strings = {
   errorUnsupportedFormat:
     "JSON Dòng thời gian phải là mảng hoặc chứa semanticSegments.",
   errorNoUsableLocations:
-    "Không tìm thấy lịch sử vị trí nào được lưu trong tệp này. Nếu Dòng thời gian đang tắt hoặc vừa mới bật, hãy chờ vài ngày có dữ liệu rồi xuất lại. Nếu bạn vừa đổi máy hoặc cài lại Google Maps, có thể bạn cần khôi phục bản sao lưu trước rồi xuất lại.",
+    "Không tìm thấy lịch sử vị trí nào được lưu trong tệp này. Hãy kiểm tra xem Dòng thời gian đã bật trong Google Maps chưa. Nếu bạn vừa mới bật, hãy chờ vài ngày có dữ liệu rồi xuất lại. Nếu bạn vừa đổi máy hoặc cài lại Google Maps, có thể bạn cần khôi phục bản sao lưu trước rồi xuất lại.",
   importRecoveryRestoreGuide: "Khôi phục Dòng thời gian Google Maps",
   importRecoveryExportGuide: "Xem hướng dẫn xuất",
   errorFileUnreadable: "Không thể đọc tệp đã chọn.",

@@ -174,7 +174,7 @@ export const ja: Strings = {
   errorLegacyFormat: '以前の Google Takeout 形式です。端末からタイムライン データを書き出してください。',
   errorRawSignalsOnly: 'この書き出しには未処理のシグナルのみが含まれ、再構成されたタイムラインの移動経路がありません。',
   errorUnsupportedFormat: 'Timeline JSONは配列であるか、semanticSegmentsを含む必要があります。',
-  errorNoUsableLocations: 'このファイルに保存された位置履歴が見つかりません。タイムラインがオフだった、またはオンにしたばかりの場合は、数日分の記録がたまってから再度書き出してください。機種変更やGoogle マップの再インストール後は、バックアップを先に復元してから再度書き出してください。',
+  errorNoUsableLocations: 'このファイルに保存された位置履歴が見つかりません。Google マップでタイムラインがオンになっているか確認してください。オンにしたばかりの場合は、数日分の記録がたまってから再度書き出してください。機種変更やGoogle マップの再インストール後は、バックアップを先に復元してから再度書き出してください。',
   importRecoveryRestoreGuide: 'Google マップのタイムラインを復元',
   importRecoveryExportGuide: '書き出し手順を見る',
   errorFileUnreadable: '選択したファイルを読み取れませんでした。',
