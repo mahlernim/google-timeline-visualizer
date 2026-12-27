@@ -5,7 +5,9 @@ import {
   inAppBannerHintKey,
   defaultSimpleQuality,
   formatSimpleModeSummary,
+  importErrorRecoveryMode,
   isAndroidRescueErrorCode,
+  revealExportHelpForRecovery,
   resolveSimpleQuality,
   showAndroidErrorRescue,
   showAndroidExportHandoff,
@@ -146,5 +148,65 @@ describe('web preset validation', () => {
     expect(showAndroidErrorRescue('android', null, false)).toBe(false);
     expect(showAndroidErrorRescue('ios', 'rangeTooLarge', false)).toBe(false);
     expect(showAndroidErrorRescue('other', 'outputTooLarge', false)).toBe(false);
+  });
+
+  it('shows empty-import recovery actions only on Step 0 for empty-file and no-usable-locations', () => {
+    expect(importErrorRecoveryMode(0, 'no-usable-locations')).toBe('restore-and-export');
+    expect(importErrorRecoveryMode(0, 'empty-file')).toBe('export-only');
+    expect(importErrorRecoveryMode(1, 'no-usable-locations')).toBeNull();
+    expect(importErrorRecoveryMode(1, 'empty-file')).toBeNull();
+    for (const code of ['malformed-json', 'truncated-json', 'unsupported-format', 'rangeTooLarge', 'errorTooFewPoints', null]) {
+      expect(importErrorRecoveryMode(0, code), String(code)).toBeNull();
+    }
+  });
+
+  it('preserves the chosen guide tab on desktop when revealing export steps after an import error', () => {
+    const calls: string[] = [];
+    let selectedIosTab = true;
+    revealExportHelpForRecovery({
+      layout: 'other',
+      ios: false,
+      setHelpPlatform: (useIos) => {
+        selectedIosTab = useIos;
+        calls.push(`tab:${useIos ? 'ios' : 'android'}`);
+      },
+      openHelp: () => calls.push('open'),
+      scrollToHelp: () => calls.push('scroll'),
+      focusSummary: () => calls.push('focus'),
+    });
+    expect(selectedIosTab).toBe(true);
+    expect(calls).toEqual(['open', 'scroll', 'focus']);
+
+    const mobileCalls: string[] = [];
+    let mobileIosTab = false;
+    revealExportHelpForRecovery({
+      layout: 'ios',
+      ios: true,
+      setHelpPlatform: (useIos) => {
+        mobileIosTab = useIos;
+        mobileCalls.push(`tab:${useIos ? 'ios' : 'android'}`);
+      },
+      openHelp: () => mobileCalls.push('open'),
+      scrollToHelp: () => mobileCalls.push('scroll'),
+      focusSummary: () => mobileCalls.push('focus'),
+    });
+    expect(mobileIosTab).toBe(true);
+    expect(mobileCalls).toEqual(['tab:ios', 'open', 'scroll', 'focus']);
+
+    const androidCalls: string[] = [];
+    let androidIosTab = true;
+    revealExportHelpForRecovery({
+      layout: 'android',
+      ios: false,
+      setHelpPlatform: (useIos) => {
+        androidIosTab = useIos;
+        androidCalls.push(`tab:${useIos ? 'ios' : 'android'}`);
+      },
+      openHelp: () => androidCalls.push('open'),
+      scrollToHelp: () => androidCalls.push('scroll'),
+      focusSummary: () => androidCalls.push('focus'),
+    });
+    expect(androidIosTab).toBe(false);
+    expect(androidCalls).toEqual(['tab:android', 'open', 'scroll', 'focus']);
   });
 });

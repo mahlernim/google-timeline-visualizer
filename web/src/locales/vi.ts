@@ -20,7 +20,7 @@ export const vi: Strings = {
   exportHelpStep4:
     "Chọn Lưu vào Tệp, chọn thư mục rồi lưu. Quay lại đây với location-history.json hoặc Timeline.json.",
   androidExportNote:
-    "Tên mục cài đặt có thể khác trên thiết bị Samsung, Xiaomi, OPPO và vivo.",
+    "Tên mục cài đặt khác nhau tùy điện thoại. Nếu không thấy Dòng thời gian, hãy tìm “Dòng thời gian” trong Cài đặt.",
   addToHomeScreenHint:
     "Để giữ ứng dụng này trên iPhone, hãy mở menu Chia sẻ của Safari và chọn Thêm vào Màn hình chính.",
   chooseFileButton: "Chọn tệp Dòng thời gian",
@@ -160,7 +160,7 @@ export const vi: Strings = {
   errorMalformedJson:
     "Đây không phải tệp JSON hợp lệ hoặc đầy đủ. Hãy chọn tệp Timeline.json hoặc location-history.json đã xuất thay vì tệp ZIP hoặc loại tệp khác.",
   errorEmptyFile:
-    "Tệp này bị trống. Hãy đợi quá trình lưu bản xuất Dòng thời gian hoàn tất, rồi chọn tệp cục bộ Timeline.json hoặc location-history.json đầy đủ.",
+    "Tệp này bị trống. Hãy đợi lưu bản xuất xong, kiểm tra tệp đã lưu đầy đủ trên thiết bị và không phải 0 byte, rồi chọn lại Timeline.json hoặc location-history.json.",
   errorTruncatedJson:
     "Tệp JSON này có vẻ chưa đầy đủ hoặc bị cắt giữa chừng. Hãy đợi quá trình lưu bản xuất Dòng thời gian hoàn tất, rồi chọn tệp cục bộ Timeline.json hoặc location-history.json đầy đủ.",
   errorLegacyFormat:
@@ -170,7 +170,9 @@ export const vi: Strings = {
   errorUnsupportedFormat:
     "JSON Dòng thời gian phải là mảng hoặc chứa semanticSegments.",
   errorNoUsableLocations:
-    "Không tìm thấy lịch sử vị trí nào được lưu trong tệp này. Hãy kiểm tra xem Dòng thời gian đã bật trong Google Maps chưa, rồi xuất và thử lại sau vài ngày có dữ liệu.",
+    "Không tìm thấy lịch sử vị trí nào được lưu trong tệp này. Hãy kiểm tra xem Dòng thời gian đã bật trong Google Maps chưa. Nếu bạn vừa mới bật, hãy chờ vài ngày có dữ liệu rồi xuất lại. Nếu bạn vừa đổi máy hoặc cài lại Google Maps, có thể bạn cần khôi phục bản sao lưu trước rồi xuất lại.",
+  importRecoveryRestoreGuide: "Khôi phục Dòng thời gian Google Maps",
+  importRecoveryExportGuide: "Xem hướng dẫn xuất",
   errorFileUnreadable: "Không thể đọc tệp đã chọn.",
   errorSampleUnavailable: "Không thể tải mẫu hư cấu.",
   errorMapTilesFailed: "Không thể tải hình ảnh bản đồ. Hãy kiểm tra kết nối và thử lại.",
@@ -202,7 +204,7 @@ export const vi: Strings = {
     "Không thể đổi định dạng video khi đang chuẩn bị bản đồ.",
 
   inAppBrowserHint:
-    "Để chọn tệp và lưu MP4 ổn định, hãy mở trang này trong Safari.",
+    "Để chọn tệp và lưu MP4 ổn định, hãy mở trang này bằng trình duyệt từ menu. Nếu không có tùy chọn đó, hãy sao chép liên kết và dán vào Safari. Sau đó chọn tệp Dòng thời gian trong Safari.",
   exportFileHintIos:
     "Chọn tệp JSON đã xuất từ ứng dụng Tệp bên dưới.",
   qualityLabel: "Chất lượng video",

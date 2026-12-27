@@ -96,6 +96,31 @@ export function showAndroidExportHandoff(
   return layout === 'android' && hasResult && !dismissed;
 }
 
+export type ImportErrorRecoveryMode = 'restore-and-export' | 'export-only' | null;
+
+export function importErrorRecoveryMode(step: number, errorCode: string | null): ImportErrorRecoveryMode {
+  if (step !== 0 || errorCode === null) return null;
+  if (errorCode === 'no-usable-locations') return 'restore-and-export';
+  if (errorCode === 'empty-file') return 'export-only';
+  return null;
+}
+
+export interface ExportHelpRecoveryTarget {
+  readonly layout: PlatformLayout;
+  readonly ios: boolean;
+  readonly setHelpPlatform: (useIos: boolean) => void;
+  readonly openHelp: () => void;
+  readonly scrollToHelp: () => void;
+  readonly focusSummary: () => void;
+}
+
+export function revealExportHelpForRecovery(target: ExportHelpRecoveryTarget): void {
+  if (target.layout !== 'other') target.setHelpPlatform(target.ios);
+  target.openHelp();
+  target.scrollToHelp();
+  target.focusSummary();
+}
+
 export function isAndroidRescueErrorCode(code: string): boolean {
   return code === 'rangeTooLarge' || code === 'outputTooLarge';
 }

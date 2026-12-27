@@ -20,6 +20,9 @@
 .android-error-rescue[hidden]{display:none}
 .android-error-rescue a{color:#8c003b;font-weight:600;text-underline-offset:3px}
 .android-error-rescue .link-dismiss{margin-top:0;font-size:12.5px}
+.import-error-recovery{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.import-error-recovery[hidden]{display:none}
+.import-error-recovery .button,.import-error-recovery button{width:auto;min-height:40px;padding:8px 13px;font-size:13.5px}
 .actions.single-action{grid-template-columns:1fr}
 canvas,video{max-width:100%}
 #journey-canvas,#result-video{display:block;width:min(100%,calc(60vh * var(--preview-aspect,1)));height:auto;aspect-ratio:var(--preview-aspect,1);margin:16px auto;border-radius:14px}

@@ -1,23 +1,39 @@
 import { FLOW_STRINGS } from '../flow-i18n.ts';
 import { LANGUAGE_NAMES, localeLandingPath, webPrivacyPolicyUrl } from '../language.ts';
 import type { LocaleTag } from '../language.ts';
+import {
+  EXPORT_GUIDE_LOCALES,
+  RESTORE_GUIDE_LOCALES,
+  SITE_BASE_PATH,
+  SITE_ORIGIN,
+  SITE_URL,
+  guideLocalesForSlug,
+  guidePathForLocale,
+  guideRelPath,
+  guideResolvedLocale,
+  guideUrlForLocale,
+} from '../guide-urls.ts';
+import type { ExportGuideLocale, GuideSlug, RestoreGuideLocale } from '../guide-urls.ts';
 
-export const SITE_ORIGIN = 'https://ahn-lab.org';
-export const SITE_BASE_PATH = '/google-timeline-visualizer/';
-export const SITE_URL = `${SITE_ORIGIN}${SITE_BASE_PATH}`;
+export {
+  EXPORT_GUIDE_LOCALES,
+  RESTORE_GUIDE_LOCALES,
+  SITE_BASE_PATH,
+  SITE_ORIGIN,
+  SITE_URL,
+  guideLocalesForSlug,
+  guidePathForLocale,
+  guideRelPath,
+  guideResolvedLocale,
+  guideUrlForLocale,
+};
+export type { ExportGuideLocale, GuideSlug, RestoreGuideLocale };
+
 export const APP_URL = `${SITE_URL}app/`;
 export const SOCIAL_CARD_URL = `${SITE_URL}social-card.png`;
 export const GITHUB_URL = 'https://github.com/mahlernim/google-timeline-visualizer';
 export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=dev.mahlernim.timelinevisualizer';
 export const FEEDBACK_FORM_URL = 'https://forms.gle/SCeSqnpRawktdH2K6';
-
-export type GuideSlug = 'restore-timeline' | 'export-timeline';
-
-export const RESTORE_GUIDE_LOCALES = ['en', 'id', 'ms', 'ko', 'ja'] as const;
-export type RestoreGuideLocale = (typeof RESTORE_GUIDE_LOCALES)[number];
-
-export const EXPORT_GUIDE_LOCALES = ['en', 'id', 'ms', 'ko'] as const;
-export type ExportGuideLocale = (typeof EXPORT_GUIDE_LOCALES)[number];
 
 export interface GuidePageDescriptor {
   readonly slug: GuideSlug;
@@ -31,28 +47,6 @@ export interface GuideDiagramDescriptor {
   readonly sourceRelPath: string;
   readonly outputPath: string;
   readonly publicUrl: string;
-}
-
-export function guideLocalesForSlug(slug: GuideSlug): readonly LocaleTag[] {
-  return slug === 'restore-timeline' ? RESTORE_GUIDE_LOCALES : EXPORT_GUIDE_LOCALES;
-}
-
-export function guideRelPath(slug: GuideSlug, locale: LocaleTag): string {
-  const prefix = localeLandingPath(locale);
-  return `${prefix}guides/${slug}/`;
-}
-
-export function guideResolvedLocale(slug: GuideSlug, locale: LocaleTag): LocaleTag {
-  const supported = guideLocalesForSlug(slug);
-  return supported.includes(locale) ? locale : 'en';
-}
-
-export function guidePathForLocale(slug: GuideSlug, locale: LocaleTag): string {
-  return `${SITE_BASE_PATH}${guideRelPath(slug, guideResolvedLocale(slug, locale))}`;
-}
-
-export function guideUrlForLocale(slug: GuideSlug, locale: LocaleTag): string {
-  return `${SITE_URL}${guideRelPath(slug, guideResolvedLocale(slug, locale))}`;
 }
 
 export const ALL_GUIDE_PAGES: readonly GuidePageDescriptor[] = [

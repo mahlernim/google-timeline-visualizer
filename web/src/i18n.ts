@@ -214,6 +214,8 @@ export interface Strings {
   errorRawSignalsOnly: string;
   errorUnsupportedFormat: string;
   errorNoUsableLocations: string;
+  importRecoveryRestoreGuide: string;
+  importRecoveryExportGuide: string;
   errorFileUnreadable: string;
   errorSampleUnavailable: string;
   errorMapTilesFailed: string;
