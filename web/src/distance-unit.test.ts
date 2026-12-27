@@ -12,7 +12,7 @@ describe('distance units', () => {
     expect(automaticDistanceUnit([locale])).toBe('miles');
   });
 
-  it.each(['ko-KR', 'ja-JP', 'de-DE', 'fr-CA'])('uses kilometers for %s', (locale) => {
+  it.each(['ko-KR', 'ja-JP', 'de-DE', 'fr-CA', 'en-AE', 'ar-AE'])('uses kilometers for %s', (locale) => {
     expect(automaticDistanceUnit([locale])).toBe('kilometers');
   });
 

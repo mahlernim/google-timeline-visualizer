@@ -49,6 +49,18 @@ export interface OverlayText {
  */
 export const MAP_ATTRIBUTION = '© OpenStreetMap contributors © CARTO';
 
+const UNICODE_LETTER = /\p{Letter}/u;
+const RTL_SCRIPT_LETTER = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u;
+
+/** Returns 'rtl' when the first strong Unicode letter belongs to an RTL script, else 'ltr'. */
+export function detectTextDirection(text: string): 'rtl' | 'ltr' {
+  for (const char of text) {
+    if (!UNICODE_LETTER.test(char)) continue;
+    return RTL_SCRIPT_LETTER.test(char) ? 'rtl' : 'ltr';
+  }
+  return 'ltr';
+}
+
 // Route and marker sizes are authored on the same 720 design grid as the overlay,
 // so a single scale keeps every stroke proportional at any output size.
 const TRAIL_WIDTH = 7.5;           // 5 px at 480
@@ -478,7 +490,9 @@ export function drawFrame(
   context.textAlign = 'center';
   context.fillStyle = '#24191d';
   context.font = `700 ${34 * scale}px -apple-system, BlinkMacSystemFont, sans-serif`;
+  context.direction = detectTextDirection(text.title);
   context.fillText(text.title, card.centerX, 72 * scale, card.width - 36 * scale);
+  context.direction = 'ltr';
   context.fillStyle = '#5c4b52';
   context.font = `${20 * scale}px -apple-system, BlinkMacSystemFont, sans-serif`;
   const distanceLabel = text.formatDistance(currentDistance);

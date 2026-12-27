@@ -58,9 +58,14 @@ describe('landing priorities', () => {
     ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0 Mobile/15E148 Safari/604.1', false, false],
     ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0', false, true],
     ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS]', false, true],
+    ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/9.28.9948', false, true],
     ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148', false, true],
     ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148', true, false],
     ['Mozilla/5.0 (Linux; Android 13; Pixel 6; wv) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36', false, true],
+    ['Mozilla/5.0 (Linux; Android 13; Pixel 6; wv) AppleWebKit/537.36 Version/4.0 Chrome/131.0 Mobile Safari/537.36 [LinkedInApp]/2.291.99', false, true],
+    ['Mozilla/5.0 (Linux; Android 13; Pixel 6) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36 [LinkedInApp]/2.291.99', false, true],
+    ['Mozilla/5.0 (Linux; Android 13; Pixel 6) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36 Telegram-Android/11.5.0', false, true],
+    ['Mozilla/5.0 (Linux; Android 13; Pixel 6) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36 WhatsApp/2.25.1', false, true],
     ['Mozilla/5.0 (Linux; Android 13; Pixel 6) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36', false, false],
   ])('detects in-app browser for %s (standalone=%s)', (agent, standalone, expected) => {
     expect(isInAppBrowser(agent, standalone)).toBe(expected);
@@ -102,6 +107,7 @@ describe('landing priorities', () => {
     expect(appHtml).toContain('id="in-app-copy"');
     expect(appHtml).toContain('id="in-app-url"');
     expect(appHtml).toContain('id="quality-simple"');
+    expect(appHtml).toMatch(/id="video-title"[^>]*\bdir="auto"/);
     expect(appHtml).toContain('name="mobile-web-app-capable" content="yes"');
     expect(appHtml).toContain('id="homescreen-hint"');
     expect(appHtml).toContain('id="preview-fallback-slot"');
