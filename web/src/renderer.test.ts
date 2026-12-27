@@ -10,6 +10,7 @@ import { cumulativeDistances, overviewRouteSegments, unwrapJourneyPoints } from 
 import {
   ASPECT_EPSILON,
   cartoTileUrl,
+  detectTextDirection,
   drawFrame,
   drawJourneyFrame,
   parseRetryAfterMs,
@@ -785,5 +786,66 @@ describe('raster tile retry, Retry-After pacing, and classification', () => {
     await vi.advanceTimersByTimeAsync(5000);
     expect(fetchMock).toHaveBeenCalledTimes(expectedCalls);
     releaseJourney(journey);
+  });
+});
+
+describe('title text direction', () => {
+  it.each([
+    ['رحلة دبي 2026', 'rtl'],
+    ['🇦🇪 دبي - أبوظبي', 'rtl'],
+    ['2026 رحلة دبي', 'rtl'],
+    ['٢٠٢٦ رحلة دبي', 'rtl'],
+    ['دبئی کا سفر', 'rtl'],
+    ['سفر دبی', 'rtl'],
+    ['תל אביב', 'rtl'],
+    ['\u0640رحلة دبي 2026', 'rtl'],
+    ['\u200FDubai 2026', 'rtl'],
+    ['\u061CDubai 2026', 'rtl'],
+    ['\u200Eرحلة دبي 2026', 'ltr'],
+    ['Dubai دبي 2026', 'ltr'],
+    ['Seoul to Busan', 'ltr'],
+    ['서울 여행', 'ltr'],
+    ['2026!', 'ltr'],
+    ['', 'ltr'],
+  ] as const)('detects %s as %s', (title, expected) => {
+    expect(detectTextDirection(title)).toBe(expected);
+  });
+
+  function directionsByFillText(title: string): Map<string, string | undefined> {
+    const { canvas, calls } = recordingCanvas(480, 480);
+    drawFrame(canvas, preparedAt(FORMATS[0]), { journeyProgress: 0.5, outroProgress: 0 }, {
+      title,
+      periodLabel: 'March 2026',
+      separator: ' · ',
+      formatDistance: (kilometers) => `${Math.round(kilometers)} km`,
+    });
+    let currentDirection: string | undefined;
+    const seen = new Map<string, string | undefined>();
+    for (const call of calls) {
+      if (call.method === 'set:direction') {
+        currentDirection = String(call.args[0]);
+      } else if (call.method === 'fillText') {
+        seen.set(String(call.args[0]), currentDirection);
+      }
+    }
+    return seen;
+  }
+
+  it('sets rtl for an Arabic title and resets to ltr for subtitle and attribution', () => {
+    const seen = directionsByFillText('رحلة دبي 2026');
+    expect(seen.get('رحلة دبي 2026')).toBe('rtl');
+    const subtitle = [...seen.keys()].find((text) => text.startsWith('March 2026 · '));
+    expect(subtitle).toBeDefined();
+    expect(seen.get(subtitle!)).toBe('ltr');
+    expect(seen.get(MAP_ATTRIBUTION)).toBe('ltr');
+  });
+
+  it('keeps ltr for an English title, subtitle, and attribution', () => {
+    const seen = directionsByFillText('Dubai 2026');
+    expect(seen.get('Dubai 2026')).toBe('ltr');
+    const subtitle = [...seen.keys()].find((text) => text.startsWith('March 2026 · '));
+    expect(subtitle).toBeDefined();
+    expect(seen.get(subtitle!)).toBe('ltr');
+    expect(seen.get(MAP_ATTRIBUTION)).toBe('ltr');
   });
 });

@@ -703,3 +703,22 @@ describe('platform-neutral copy and export guide URLs', () => {
     expect(CATALOGS.en.inAppBrowserHint).not.toMatch(/\bagain\b/i);
   });
 });
+
+describe('UAE browser locales', () => {
+  // Pins existing fallback behavior: ar-AE alone resolves to the default 'en' catalog
+  // (US date format) when no supported language appears in the preferred list.
+  it.each([
+    [['en-AE'], 'en', 'en-AE', '15 Mar 2026'],
+    [['ar-AE', 'en-AE'], 'en', 'en-AE', '15 Mar 2026'],
+    [['ar-AE'], 'en', 'en', 'Mar 15, 2026'],
+  ] as const)('resolves %j to %s with formatting locale %s', (preferred, locale, expectedFormatLocale, expectedDate) => {
+    expect(resolveLocale(preferred)).toBe(locale);
+    const fmtLocale = formattingLocale('system', preferred, locale);
+    expect(fmtLocale).toBe(expectedFormatLocale);
+    const i18n = createI18n(locale, fmtLocale);
+    const date = new Date(2026, 2, 15, 12);
+    expect(i18n.formatMonth(date)).toBe('March 2026');
+    expect(i18n.formatMediumDate(date)).toBe(expectedDate);
+    expect(i18n.formatDistance(1234, 'kilometers')).toBe('1,234 km');
+  });
+});

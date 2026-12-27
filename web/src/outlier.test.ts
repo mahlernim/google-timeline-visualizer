@@ -298,4 +298,19 @@ describe('filterLocationOutliers', () => {
     expect(result.points).toEqual([points[0], points[2], points[4]]);
     expect(result.removedCount).toBe(2);
   });
+
+  it('removes a Dubai to Beirut Airport GNSS spoofing excursion returning within 10 minutes', () => {
+    // Pins the existing conservative 3-point-run filter (not extended GNSS spoofing outages).
+    // Dubai (~25.2048, 55.2708) to Beirut Airport (~33.8209, 35.4884) is ~2,140 km each way.
+    const points = [
+      point('2026-12-20T08:00:00Z', 25.2048, 55.2708),
+      point('2026-12-20T08:05:00Z', 33.8209, 35.4884),
+      point('2026-12-20T08:10:00Z', 25.1972, 55.2744),
+    ];
+
+    const result = filterLocationOutliers(points, 'conservative');
+
+    expect(result.points).toEqual([points[0], points[2]]);
+    expect(result.removedCount).toBe(1);
+  });
 });
