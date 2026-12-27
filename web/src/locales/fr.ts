@@ -191,7 +191,7 @@ export const fr: Strings = {
   errorLegacyFormat: 'Il s’agit d’un ancien format Google Takeout. Exportez les données Timeline depuis votre téléphone.',
   errorRawSignalsOnly: 'Cette exportation contient des signaux bruts, mais aucun voyage Timeline reconstitué.',
   errorUnsupportedFormat: 'Le JSON Timeline doit être un tableau ou contenir semanticSegments.',
-  errorNoUsableLocations: 'Aucun historique de localisation enregistré n’a été trouvé dans ce fichier. Vérifiez que Vos trajets est activé dans Google Maps. Si vous avez changé de téléphone ou réinstallé Google Maps, vous devrez peut-être d’abord restaurer votre sauvegarde, puis exporter et réessayer.',
+  errorNoUsableLocations: 'Aucun historique de localisation enregistré n’a été trouvé dans ce fichier. Si Vos trajets était désactivé ou vient d’être activé, attendez quelques jours de trajets enregistrés avant d’exporter à nouveau. Si vous avez changé de téléphone ou réinstallé Google Maps, vous devrez peut-être d’abord restaurer votre sauvegarde, puis exporter à nouveau.',
   importRecoveryRestoreGuide: 'Restaurer Vos trajets dans Google Maps',
   importRecoveryExportGuide: 'Afficher les étapes d’exportation',
   errorFileUnreadable: 'Le fichier sélectionné n’a pas pu être lu.',
@@ -216,7 +216,7 @@ export const fr: Strings = {
   warnFormatLockedExporting: 'Le format vidéo ne peut pas être modifié pendant la création d’une vidéo.',
   warnFormatLockedPreparing: 'Le format vidéo ne peut pas être modifié pendant la préparation de la carte.',
 
-  inAppBrowserHint: 'Pour sélectionner des fichiers et enregistrer des MP4 de manière fiable, ouvrez cette page dans votre navigateur depuis le menu. Si cette option n’est pas disponible, copiez le lien et collez-le dans Safari. Vous devrez sélectionner de nouveau votre fichier dans Safari.',
+  inAppBrowserHint: 'Pour sélectionner des fichiers et enregistrer des MP4 de manière fiable, ouvrez cette page dans votre navigateur depuis le menu. Si cette option n’est pas disponible, copiez le lien et collez-le dans Safari. Sélectionnez ensuite votre fichier dans Safari.',
   exportFileHintIos: 'Sélectionnez ci-dessous le fichier JSON enregistré dans l’app Fichiers.',
   qualityLabel: 'Qualité vidéo',
   qualityLight: '480p · 15 fps (légère)',

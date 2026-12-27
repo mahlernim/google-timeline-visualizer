@@ -191,7 +191,7 @@ export const ptBR: Strings = {
   errorLegacyFormat: 'Este é um formato antigo do Google Takeout. Exporte os dados do Timeline pelo telefone.',
   errorRawSignalsOnly: 'Esta exportação contém sinais brutos, mas nenhuma jornada reconstruída do Timeline.',
   errorUnsupportedFormat: 'O JSON do Timeline precisa ser um array ou conter semanticSegments.',
-  errorNoUsableLocations: 'Nenhum histórico de localização salvo foi encontrado neste arquivo. Verifique se a Linha do tempo está ativada no Google Maps. Se você trocou de celular ou reinstalou o Google Maps, pode ser necessário restaurar o backup primeiro, exportar novamente e tentar de novo.',
+  errorNoUsableLocations: 'Nenhum histórico de localização salvo foi encontrado neste arquivo. Se a Linha do tempo estava desativada ou foi ativada há pouco tempo, aguarde alguns dias de registros antes de exportar novamente. Se você trocou de celular ou reinstalou o Google Maps, pode ser necessário restaurar o backup primeiro e exportar novamente.',
   importRecoveryRestoreGuide: 'Restaurar Linha do tempo do Google Maps',
   importRecoveryExportGuide: 'Ver etapas de exportação',
   errorFileUnreadable: 'Não foi possível ler o arquivo selecionado.',
@@ -216,7 +216,7 @@ export const ptBR: Strings = {
   warnFormatLockedExporting: 'O formato de vídeo não pode ser alterado enquanto um vídeo está sendo criado.',
   warnFormatLockedPreparing: 'O formato de vídeo não pode ser alterado enquanto o mapa está sendo preparado.',
 
-  inAppBrowserHint: 'Para selecionar arquivos e salvar MP4 com segurança, abra esta página no navegador pelo menu. Se essa opção não existir, copie o link e cole no Safari. Você precisará escolher seu arquivo novamente no Safari.',
+  inAppBrowserHint: 'Para selecionar arquivos e salvar MP4 com segurança, abra esta página no navegador pelo menu. Se essa opção não existir, copie o link e cole no Safari. Depois, escolha seu arquivo no Safari.',
   exportFileHintIos: 'Selecione abaixo o arquivo JSON salvo no app Arquivos.',
   qualityLabel: 'Qualidade do vídeo',
   qualityLight: '480p · 15 fps (Leve)',

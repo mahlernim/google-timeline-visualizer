@@ -182,7 +182,7 @@ export const de: Strings = {
   errorLegacyFormat: 'Dies ist ein älteres Google Takeout-Format. Exportieren Sie die Timeline-Daten stattdessen vom Telefon.',
   errorRawSignalsOnly: 'Dieser Export enthält Rohsignale, aber keine rekonstruierten Timeline-Reisen.',
   errorUnsupportedFormat: 'Timeline-JSON muss ein Array sein oder semanticSegments enthalten.',
-  errorNoUsableLocations: 'In dieser Datei wurde kein gespeicherter Standortverlauf gefunden. Prüfe, ob die Zeitachse in Google Maps aktiviert ist. Wenn du das Telefon gewechselt oder Google Maps neu installiert hast, musst du möglicherweise zuerst deine Sicherung wiederherstellen und dann erneut exportieren.',
+  errorNoUsableLocations: 'In dieser Datei wurde kein gespeicherter Standortverlauf gefunden. Wenn die Zeitachse aus war oder gerade erst aktiviert wurde, warte ein paar Tage mit aufgezeichneten Fahrten, bevor du erneut exportierst. Wenn du das Telefon gewechselt oder Google Maps neu installiert hast, musst du möglicherweise zuerst deine Sicherung wiederherstellen und dann erneut exportieren.',
   importRecoveryRestoreGuide: 'Google Maps Zeitachse wiederherstellen',
   importRecoveryExportGuide: 'Export-Anleitung anzeigen',
   errorFileUnreadable: 'Die ausgewählte Datei konnte nicht gelesen werden.',
@@ -207,7 +207,7 @@ export const de: Strings = {
   warnFormatLockedExporting: 'Das Videoformat kann nicht geändert werden, während ein Video erstellt wird.',
   warnFormatLockedPreparing: 'Das Videoformat kann nicht geändert werden, während die Karte vorbereitet wird.',
 
-  inAppBrowserHint: 'Öffne diese Seite über das Menü in deinem Browser, damit Dateiauswahl und MP4-Speicherung zuverlässig funktionieren. Falls das nicht geht, kopiere den Link und füge ihn in Safari ein. Dort musst du deine Zeitachse-Datei erneut auswählen.',
+  inAppBrowserHint: 'Öffne diese Seite über das Menü in deinem Browser, damit Dateiauswahl und MP4-Speicherung zuverlässig funktionieren. Falls das nicht geht, kopiere den Link und füge ihn in Safari ein. Wähle dort deine Zeitachse-Datei aus.',
   exportFileHintIos: 'Wähle unten die exportierte JSON-Datei aus der Dateien-App.',
   qualityLabel: 'Videoqualität',
   qualityLight: '480p · 15 fps (Leicht)',

@@ -135,7 +135,7 @@ export const id: Strings = {
   errorLegacyFormat: 'Ini adalah format Google Takeout lama. Ekspor data Linimasa dari ponsel Anda.',
   errorRawSignalsOnly: 'Ekspor ini berisi sinyal mentah, tetapi tidak ada perjalanan Linimasa yang direkonstruksi.',
   errorUnsupportedFormat: 'JSON Linimasa harus berupa array atau berisi semanticSegments.',
-  errorNoUsableLocations: 'Tidak ada riwayat lokasi tersimpan di file ini. Pastikan Linimasa aktif di Google Maps. Jika Anda ganti ponsel atau menginstal ulang Google Maps, Anda mungkin perlu memulihkan cadangan Linimasa terlebih dahulu, lalu ekspor dan coba lagi.',
+  errorNoUsableLocations: 'Tidak ada riwayat lokasi tersimpan di file ini. Jika Linimasa sebelumnya mati atau baru diaktifkan, tunggu beberapa hari perjalanan tercatat sebelum mengekspor lagi. Jika Anda ganti ponsel atau menginstal ulang Google Maps, Anda mungkin perlu memulihkan cadangan Linimasa terlebih dahulu, lalu ekspor lagi.',
   importRecoveryRestoreGuide: 'Pulihkan Linimasa Google Maps',
   importRecoveryExportGuide: 'Lihat langkah ekspor',
   errorFileUnreadable: 'File yang dipilih tidak dapat dibaca.',
@@ -159,7 +159,7 @@ export const id: Strings = {
   warnFormatLockedExporting: 'Format video tidak dapat diubah saat video dibuat.',
   warnFormatLockedPreparing: 'Format video tidak dapat diubah saat peta disiapkan.',
 
-  inAppBrowserHint: 'Agar pemilihan file dan penyimpanan MP4 lancar, buka halaman ini di browser dari menu. Jika opsi itu tidak tersedia, salin tautan lalu tempel di Safari. Anda perlu memilih file Linimasa lagi di Safari.',
+  inAppBrowserHint: 'Agar pemilihan file dan penyimpanan MP4 lancar, buka halaman ini di browser dari menu. Jika opsi itu tidak tersedia, salin tautan lalu tempel di Safari. Lalu pilih file Linimasa Anda di Safari.',
   exportFileHintIos: 'Pilih file JSON hasil ekspor dari aplikasi File di bawah ini.',
   qualityLabel: 'Kualitas video',
   qualityLight: '480p · 15 fps (Ringan)',

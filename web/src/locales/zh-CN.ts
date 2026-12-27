@@ -176,7 +176,7 @@ export const zhCN: Strings = {
   errorLegacyFormat: '这是旧版 Google Takeout 格式。请改为从手机导出 Timeline 数据。',
   errorRawSignalsOnly: '此导出文件包含原始信号，但没有重建的 Timeline 旅程。',
   errorUnsupportedFormat: 'Timeline JSON 必须是数组，或包含 semanticSegments。',
-  errorNoUsableLocations: '此文件中没有找到已保存的位置记录。请确认 Google 地图中的时间轴已开启。如果更换了手机或重新安装了 Google 地图，可能需要先恢复时间轴备份，再重新导出并重试。',
+  errorNoUsableLocations: '此文件中没有找到已保存的位置记录。如果时间轴之前关闭或刚开启，请等待几天记录行程后再重新导出。如果更换了手机或重新安装了 Google 地图，可能需要先恢复时间轴备份，再重新导出。',
   importRecoveryRestoreGuide: '恢复 Google 地图时间轴',
   importRecoveryExportGuide: '查看导出步骤',
   errorFileUnreadable: '无法读取所选文件。',
@@ -201,7 +201,7 @@ export const zhCN: Strings = {
   warnFormatLockedExporting: '创建视频期间无法更改视频格式。',
   warnFormatLockedPreparing: '准备地图期间无法更改视频格式。',
 
-  inAppBrowserHint: '为确保文件选择和 MP4 保存顺畅，请从菜单中用浏览器打开此页面。如果没有该选项，请复制链接并粘贴到 Safari 中打开。打开后需要在 Safari 中重新选择时间轴文件。',
+  inAppBrowserHint: '为确保文件选择和 MP4 保存顺畅，请从菜单中用浏览器打开此页面。如果没有该选项，请复制链接并粘贴到 Safari 中打开，然后在 Safari 中选择时间轴文件。',
   exportFileHintIos: '在下方从“文件”应用选择导出的 JSON 文件。',
   qualityLabel: '视频画质',
   qualityLight: '480p · 15 fps（轻量）',

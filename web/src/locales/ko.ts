@@ -176,7 +176,7 @@ export const ko: Strings = {
   errorLegacyFormat: '이 파일은 이전 Google 테이크아웃 형식입니다. 휴대전화에서 타임라인 데이터를 내보내 주세요.',
   errorRawSignalsOnly: '이 내보내기 파일에는 원시 신호만 있고 재구성된 타임라인 이동 경로가 없습니다.',
   errorUnsupportedFormat: 'Timeline JSON은 배열이거나 semanticSegments를 포함해야 합니다.',
-  errorNoUsableLocations: '이 파일에 저장된 위치 기록이 없습니다. Google 지도에서 타임라인이 켜져 있는지 확인하세요. 기기를 바꿨거나 Google 지도를 재설치했다면 타임라인 백업을 먼저 복원한 뒤 다시 내보내 시도해 주세요.',
+  errorNoUsableLocations: '이 파일에 저장된 위치 기록이 없습니다. 타임라인이 꺼져 있었거나 방금 켰다면 며칠간 기록이 쌓인 뒤 다시 내보내 주세요. 기기를 바꿨거나 Google 지도를 재설치했다면 타임라인 백업을 먼저 복원한 뒤 다시 내보내 주세요.',
   importRecoveryRestoreGuide: 'Google 지도 타임라인 복원 안내',
   importRecoveryExportGuide: '내보내기 방법 보기',
   errorFileUnreadable: '선택한 파일을 읽을 수 없습니다.',
@@ -201,7 +201,7 @@ export const ko: Strings = {
   warnFormatLockedExporting: '동영상을 만드는 중에는 동영상 형식을 변경할 수 없습니다.',
   warnFormatLockedPreparing: '지도를 준비하는 중에는 동영상 형식을 변경할 수 없습니다.',
 
-  inAppBrowserHint: '안정적인 파일 선택과 MP4 저장을 위해 메뉴에서 브라우저로 열어 주세요. 해당 항목이 없으면 링크를 복사해 Safari에 붙여넣으세요. Safari에서 타임라인 파일을 다시 선택해야 합니다.',
+  inAppBrowserHint: '안정적인 파일 선택과 MP4 저장을 위해 메뉴에서 브라우저로 열어 주세요. 해당 항목이 없으면 링크를 복사해 Safari에 붙여넣으세요. 그런 다음 Safari에서 타임라인 파일을 선택하세요.',
   exportFileHintIos: '아래에서 파일 앱에 저장한 JSON 파일을 선택하세요.',
   qualityLabel: '영상 화질',
   qualityLight: '480p · 15 fps (가볍게)',

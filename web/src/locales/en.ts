@@ -182,7 +182,7 @@ export const en: Strings = {
   errorLegacyFormat: 'This is an older Google Takeout format. Export Timeline data from your phone instead.',
   errorRawSignalsOnly: 'This export contains raw signals but no reconstructed Timeline journeys.',
   errorUnsupportedFormat: 'Timeline JSON must be an array or contain semanticSegments.',
-  errorNoUsableLocations: 'No saved location history was found in this file. Check that Timeline is turned on in Google Maps. If you changed phones or reinstalled Google Maps, you may need to restore your Timeline backup first, then export and try again.',
+  errorNoUsableLocations: 'No saved location history was found in this file. If Timeline was off or you just turned it on, wait for a few days of recorded trips before exporting again. If you changed phones or reinstalled Google Maps, you may need to restore your Timeline backup first, then export again.',
   importRecoveryRestoreGuide: 'Restore Google Maps Timeline',
   importRecoveryExportGuide: 'Show export steps',
   errorFileUnreadable: 'The selected file could not be read.',
@@ -207,7 +207,7 @@ export const en: Strings = {
   warnFormatLockedExporting: 'Video format cannot change while a video is being created.',
   warnFormatLockedPreparing: 'Video format cannot change while the map is being prepared.',
 
-  inAppBrowserHint: 'For reliable file selection and MP4 saving, open this page in your browser from the menu. If that option is unavailable, copy the link and paste it into Safari. You will need to choose your Timeline file again in Safari.',
+  inAppBrowserHint: 'For reliable file selection and MP4 saving, open this page in your browser from the menu. If that option is unavailable, copy the link and paste it into Safari. Then choose your Timeline file in Safari.',
   exportFileHintIos: 'Choose the exported JSON file from the Files app below.',
   qualityLabel: 'Video quality',
   qualityLight: '480p · 15 fps (Light)',

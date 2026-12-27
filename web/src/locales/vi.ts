@@ -170,7 +170,7 @@ export const vi: Strings = {
   errorUnsupportedFormat:
     "JSON Dòng thời gian phải là mảng hoặc chứa semanticSegments.",
   errorNoUsableLocations:
-    "Không tìm thấy lịch sử vị trí nào được lưu trong tệp này. Hãy kiểm tra Dòng thời gian đã bật trong Google Maps chưa. Nếu bạn vừa đổi máy hoặc cài lại Google Maps, có thể bạn cần khôi phục bản sao lưu trước, rồi xuất và thử lại.",
+    "Không tìm thấy lịch sử vị trí nào được lưu trong tệp này. Nếu Dòng thời gian đang tắt hoặc vừa mới bật, hãy chờ vài ngày có dữ liệu rồi xuất lại. Nếu bạn vừa đổi máy hoặc cài lại Google Maps, có thể bạn cần khôi phục bản sao lưu trước rồi xuất lại.",
   importRecoveryRestoreGuide: "Khôi phục Dòng thời gian Google Maps",
   importRecoveryExportGuide: "Xem hướng dẫn xuất",
   errorFileUnreadable: "Không thể đọc tệp đã chọn.",
@@ -204,7 +204,7 @@ export const vi: Strings = {
     "Không thể đổi định dạng video khi đang chuẩn bị bản đồ.",
 
   inAppBrowserHint:
-    "Để chọn tệp và lưu MP4 ổn định, hãy mở trang này bằng trình duyệt từ menu. Nếu không có tùy chọn đó, hãy sao chép liên kết và dán vào Safari. Bạn sẽ cần chọn lại tệp Dòng thời gian trong Safari.",
+    "Để chọn tệp và lưu MP4 ổn định, hãy mở trang này bằng trình duyệt từ menu. Nếu không có tùy chọn đó, hãy sao chép liên kết và dán vào Safari. Sau đó chọn tệp Dòng thời gian trong Safari.",
   exportFileHintIos:
     "Chọn tệp JSON đã xuất từ ứng dụng Tệp bên dưới.",
   qualityLabel: "Chất lượng video",

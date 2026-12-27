@@ -693,4 +693,11 @@ describe('platform-neutral copy and export guide URLs', () => {
       expect(CATALOGS[locale].androidExportNote, locale).not.toMatch(/Samsung|Xiaomi|OPPO|vivo/i);
     }
   });
+
+  it('retains both wait-for-trips and backup-restore guidance on empty location errors and neutral Safari handoff copy', () => {
+    expect(CATALOGS.en.errorNoUsableLocations).toMatch(/wait for a few days/i);
+    expect(CATALOGS.en.errorNoUsableLocations).toMatch(/restore/i);
+    expect(CATALOGS.en.inAppBrowserHint).toMatch(/Then choose your Timeline file in Safari\./);
+    expect(CATALOGS.en.inAppBrowserHint).not.toMatch(/\bagain\b/i);
+  });
 });

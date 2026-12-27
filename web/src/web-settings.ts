@@ -105,6 +105,22 @@ export function importErrorRecoveryMode(step: number, errorCode: string | null):
   return null;
 }
 
+export interface ExportHelpRecoveryTarget {
+  readonly layout: PlatformLayout;
+  readonly ios: boolean;
+  readonly setHelpPlatform: (useIos: boolean) => void;
+  readonly openHelp: () => void;
+  readonly scrollToHelp: () => void;
+  readonly focusSummary: () => void;
+}
+
+export function revealExportHelpForRecovery(target: ExportHelpRecoveryTarget): void {
+  if (target.layout !== 'other') target.setHelpPlatform(target.ios);
+  target.openHelp();
+  target.scrollToHelp();
+  target.focusSummary();
+}
+
 export function isAndroidRescueErrorCode(code: string): boolean {
   return code === 'rangeTooLarge' || code === 'outputTooLarge';
 }

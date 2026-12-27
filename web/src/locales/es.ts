@@ -191,7 +191,7 @@ export const es: Strings = {
   errorLegacyFormat: 'Este es un formato antiguo de Google Takeout. Exporta los datos de Timeline desde tu teléfono.',
   errorRawSignalsOnly: 'Esta exportación contiene señales sin procesar, pero no viajes de Timeline reconstruidos.',
   errorUnsupportedFormat: 'El JSON de Timeline debe ser un array o contener semanticSegments.',
-  errorNoUsableLocations: 'No se encontró ningún historial de ubicaciones guardado en este archivo. Comprueba que la cronología esté activada en Google Maps. Si cambiaste de teléfono o reinstalaste Google Maps, es posible que debas restaurar tu copia de seguridad primero, luego exportar y volver a intentarlo.',
+  errorNoUsableLocations: 'No se encontró ningún historial de ubicaciones guardado en este archivo. Si la cronología estaba desactivada o acabas de activarla, espera unos días de viajes registrados antes de volver a exportarla. Si cambiaste de teléfono o reinstalaste Google Maps, es posible que debas restaurar tu copia de seguridad primero y luego volver a exportarla.',
   importRecoveryRestoreGuide: 'Restaurar cronología de Google Maps',
   importRecoveryExportGuide: 'Ver pasos de exportación',
   errorFileUnreadable: 'No se pudo leer el archivo seleccionado.',
@@ -216,7 +216,7 @@ export const es: Strings = {
   warnFormatLockedExporting: 'No se puede cambiar el formato de vídeo mientras se crea un vídeo.',
   warnFormatLockedPreparing: 'No se puede cambiar el formato de vídeo mientras se prepara el mapa.',
 
-  inAppBrowserHint: 'Para seleccionar archivos y guardar MP4 sin problemas, abre esta página en tu navegador desde el menú. Si esa opción no está disponible, copia el enlace y pégalo en Safari. Tendrás que volver a elegir tu archivo de cronología en Safari.',
+  inAppBrowserHint: 'Para seleccionar archivos y guardar MP4 sin problemas, abre esta página en tu navegador desde el menú. Si esa opción no está disponible, copia el enlace y pégalo en Safari. Después, elige tu archivo de cronología en Safari.',
   exportFileHintIos: 'Elige abajo el archivo JSON guardado en la app Archivos.',
   qualityLabel: 'Calidad del vídeo',
   qualityLight: '480p · 15 fps (ligera)',

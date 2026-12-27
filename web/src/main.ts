@@ -25,6 +25,7 @@ import {
   shouldAutoFallbackToImageMap,
   inAppBannerHintKey,
   importErrorRecoveryMode,
+  revealExportHelpForRecovery,
   readAndroidHandoffDismissed,
   writeAndroidHandoffDismissed,
   showAndroidErrorRescue,
@@ -925,10 +926,14 @@ el('android-error-rescue-play').addEventListener('click', () => {
   trackEvent('export_android_cta', { cta: 'error_rescue_play', ...deviceContext });
 });
 el('import-recovery-export').addEventListener('click', () => {
-  setHelpPlatform(ios);
-  helpOpenTracker.setOpen(helpPanel, true);
-  helpPanel.scrollIntoView({ block: 'start' });
-  helpPanel.querySelector('summary')?.focus({ preventScroll: true });
+  revealExportHelpForRecovery({
+    layout,
+    ios,
+    setHelpPlatform,
+    openHelp: () => helpOpenTracker.setOpen(helpPanel, true),
+    scrollToHelp: () => helpPanel.scrollIntoView({ block: 'start' }),
+    focusSummary: () => helpPanel.querySelector('summary')?.focus({ preventScroll: true }),
+  });
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && step === 2 && busy) stop('visibility_hidden'); });
 window.addEventListener('languagechange', localize);
