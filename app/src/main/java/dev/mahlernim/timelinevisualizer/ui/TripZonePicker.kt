@@ -18,6 +18,18 @@ private val TRIP_ZONE_ALIASES: Map<String, Set<String>> = mapOf(
     "bali" to setOf("Asia/Makassar"),
     "indonesia" to setOf("Asia/Jakarta", "Asia/Pontianak", "Asia/Makassar", "Asia/Jayapura"),
     "malaysia" to setOf("Asia/Kuala_Lumpur", "Asia/Kuching"),
+    "ist" to setOf("Asia/Kolkata"),
+    "india" to setOf("Asia/Kolkata"),
+    "bengaluru" to setOf("Asia/Kolkata"),
+    "bangalore" to setOf("Asia/Kolkata"),
+    "mumbai" to setOf("Asia/Kolkata"),
+    "delhi" to setOf("Asia/Kolkata"),
+    "new delhi" to setOf("Asia/Kolkata"),
+    "chennai" to setOf("Asia/Kolkata"),
+    "hyderabad" to setOf("Asia/Kolkata"),
+    "kochi" to setOf("Asia/Kolkata"),
+    "pune" to setOf("Asia/Kolkata"),
+    "calcutta" to setOf("Asia/Kolkata"),
 )
 
 internal fun filterTripZones(zones: List<String>, query: String): List<String> {
@@ -25,15 +37,20 @@ internal fun filterTripZones(zones: List<String>, query: String): List<String> {
     if (trimmed.isEmpty()) return zones
     val ianaTerm = trimmed.replace(' ', '_')
     val lower = trimmed.lowercase(Locale.ROOT)
-    val aliasMatches = TRIP_ZONE_ALIASES[lower]
-        ?: if (lower.length >= 2) {
+    val exactAliasMatches = TRIP_ZONE_ALIASES[lower].orEmpty()
+    val aliasMatches = exactAliasMatches.ifEmpty {
+        if (lower.length >= 2) {
             TRIP_ZONE_ALIASES.entries
                 .filter { (alias, _) -> alias.startsWith(lower) }
                 .flatMapTo(mutableSetOf()) { (_, zoneIds) -> zoneIds }
         } else {
             emptySet()
         }
-    return zones.filter { it.contains(ianaTerm, ignoreCase = true) || it in aliasMatches }
+    }
+    val matches = zones.filter { it.contains(ianaTerm, ignoreCase = true) || it in aliasMatches }
+    if (exactAliasMatches.isEmpty()) return matches
+    val (prioritized, rest) = matches.partition { it in exactAliasMatches }
+    return prioritized + rest
 }
 
 internal fun Activity.showTripZonePicker(current: ZoneId, onSelected: (ZoneId) -> Unit) {
