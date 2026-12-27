@@ -9,9 +9,10 @@ contributors. Mediabunny is licensed under the Mozilla Public License 2.0.
 Timeline Visualizer does not modify Mediabunny source files. Vite includes the
 needed Mediabunny modules in the generated browser JavaScript bundle.
 
-MapLibre GL JS 5.24.0 is licensed under BSD-3-Clause. Its license and bundled
-third-party notices are included in `public/third-party-notices.txt`.
+MapLibre GL JS 6.23.1 is licensed under BSD-3-Clause. Its license and bundled
+third-party notices (including `bidi-js` 1.1.0 and `zustand` 5.1.1 under MIT)
+are included in `public/third-party-notices.txt`.
 
-- Source code: https://github.com/maplibre/maplibre-gl-js/tree/v5.24.0
+- Source code: https://github.com/maplibre/maplibre-gl-js/tree/v6.23.1
 - CARTO Positron basemap and linked CARTO logo: https://carto.com/brand/
 - Map data: https://www.openstreetmap.org/copyright

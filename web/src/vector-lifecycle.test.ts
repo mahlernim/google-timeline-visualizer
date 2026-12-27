@@ -2,8 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Viewport } from './types';
 import { VectorMapError } from './errors';
 
-const state = vi.hoisted(() => ({ maps: [] as any[], failInitialize: false }));
+const state = vi.hoisted(() => ({ maps: [] as any[], failInitialize: false, setWorkerUrl: vi.fn() }));
 vi.mock('maplibre-gl', () => ({
+  setWorkerUrl: state.setWorkerUrl,
   Map: class {
     handlers = new Map<string, Set<() => void>>();
     remove = vi.fn();
@@ -41,6 +42,11 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); vi.useRealTimers(); });
 
 describe('vector rendering lifecycle', () => {
+  it('registers the bundled MapLibre worker URL on module load', () => {
+    expect(state.setWorkerUrl).toHaveBeenCalledOnce();
+    expect(typeof state.setWorkerUrl.mock.calls[0][0]).toBe('string');
+    expect(state.setWorkerUrl.mock.calls[0][0].length).toBeGreaterThan(0);
+  });
   it('loads no map until draw and starts at the actual route', async () => {
     const renderer = new VectorMap(size, 'test');
     expect(state.maps).toHaveLength(0);
