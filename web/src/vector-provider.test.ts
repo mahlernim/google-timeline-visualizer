@@ -26,21 +26,21 @@ afterEach(() => {
 });
 
 describe('vector provider canary rollout', () => {
-  it('defaults to 10% canary rollout for ordinary visitors', () => {
-    expect(PROTOMAPS_ROLLOUT_PERCENT).toBe(10);
+  it('defaults to 50% canary rollout for ordinary visitors', () => {
+    expect(PROTOMAPS_ROLLOUT_PERCENT).toBe(50);
     const protomapsStorage = createMemoryStorage();
-    expect(resolveVectorAssignment({ search: '', storage: protomapsStorage, random: () => 0.09 })).toEqual({
+    expect(resolveVectorAssignment({ search: '', storage: protomapsStorage, random: () => 0.49 })).toEqual({
       provider: 'protomaps',
       assignment: 'protomaps',
     });
-    expect(protomapsStorage.data[VECTOR_PROVIDER_BUCKET_KEY]).toBe('9');
+    expect(protomapsStorage.data[VECTOR_PROVIDER_BUCKET_KEY]).toBe('49');
 
     const cartoStorage = createMemoryStorage();
-    expect(resolveVectorAssignment({ search: '', storage: cartoStorage, random: () => 0.1 })).toEqual({
+    expect(resolveVectorAssignment({ search: '', storage: cartoStorage, random: () => 0.5 })).toEqual({
       provider: 'carto',
       assignment: 'carto',
     });
-    expect(cartoStorage.data[VECTOR_PROVIDER_BUCKET_KEY]).toBe('10');
+    expect(cartoStorage.data[VECTOR_PROVIDER_BUCKET_KEY]).toBe('50');
 
     const darkLaunchStorage = createMemoryStorage();
     expect(resolveVectorProvider({ search: '', rolloutPercent: 0, storage: darkLaunchStorage, random: () => 0 })).toBe('carto');
