@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { authenticatedCartoUrl, vectorCamera } from './vector/vector-map';
+import { authenticatedCartoUrl, buildProtomapsStyle, vectorCamera } from './vector/vector-map';
 import { expandedViewport, reusableBackground, cropRectangle } from './vector/background-cache';
 
 describe('vector projection and credential scope', () => {
@@ -34,5 +34,51 @@ describe('vector background reuse boundaries', () => {
     expect(reusableBackground(cached, {...view,minX:1,maxX:1.2})).toBe(false);
     expect(reusableBackground(cached, {...view,minX:.91,maxX:1.09})).toBe(false);
     expect(reusableBackground(cached, {...view,minX:.89,maxX:1.11})).toBe(false);
+  });
+});
+
+describe('Protomaps Positron-like style', () => {
+  it('omits highway shields and one-way arrows, uses bright land/minor roads, and formats single-line labels', () => {
+    const style = buildProtomapsStyle();
+    const layerIds = new Set(style.layers.map((layer) => layer.id));
+
+    expect(layerIds.has('roads_shields')).toBe(false);
+    expect(layerIds.has('roads_oneway')).toBe(false);
+    expect(layerIds.has('water_label_ocean')).toBe(false);
+
+    const background = style.layers.find((layer) => layer.id === 'background');
+    const earth = style.layers.find((layer) => layer.id === 'earth');
+    expect((background as { paint?: Record<string, unknown> })?.paint?.['background-color']).toBe('#fafaf8');
+    expect((earth as { paint?: Record<string, unknown> })?.paint?.['fill-color']).toBe('#fafaf8');
+
+    const locality = style.layers.find((layer) => layer.id === 'places_locality');
+    expect((locality as { layout?: Record<string, unknown> })?.layout?.['text-field']).toEqual([
+      'coalesce',
+      ['get', 'name:en'],
+      ['get', 'name'],
+    ]);
+
+    const region = style.layers.find((layer) => layer.id === 'places_region');
+    expect((region as { layout?: Record<string, unknown> })?.layout?.['text-field']).toEqual([
+      'step',
+      ['zoom'],
+      ['coalesce', ['get', 'ref:en'], ['get', 'ref']],
+      6,
+      ['coalesce', ['get', 'name:en'], ['get', 'name']],
+    ]);
+
+    const address = style.layers.find((layer) => layer.id === 'address_label');
+    expect((address as { layout?: Record<string, unknown> })?.layout?.['text-field']).toEqual([
+      'get',
+      'addr_housenumber',
+    ]);
+
+    for (const layer of style.layers) {
+      if (layer.type !== 'symbol') continue;
+      const textField = (layer as { layout?: Record<string, unknown> }).layout?.['text-field'];
+      if (textField) {
+        expect(JSON.stringify(textField)).not.toContain('\\n');
+      }
+    }
   });
 });

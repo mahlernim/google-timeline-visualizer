@@ -93,7 +93,7 @@ export const zhTW: Strings = {
   frameRateValue: '{fps} fps',
   frameRateHelp: '影格率越高，畫面越流暢，但建立時間更長，檔案也會更大。',
   privacyNoticeTitle: '載入地圖之前',
-  privacyNoticeBody: '您的時間軸檔案絕不會上傳。CARTO 會收到所選行程中地圖區域的圖塊座標，以及您的 IP 位址等一般網路資訊。這可能會將您時間軸中的地點揭露給 CARTO。',
+  privacyNoticeBody: '您的時間軸檔案絕不會上傳。所選行程中地圖區域的圖塊座標，以及您的 IP 位址等一般網路資訊會傳送到 CARTO 及/或我們託管於 Cloudflare 的 Protomaps 地圖伺服器。這可能會將您時間軸中的地點揭露給這些地圖服務提供者。',
   mapConsentLabel: '我了解，我要載入地圖',
   osmContributors: '© OpenStreetMap 貢獻者',
   privacyPolicyLink: '閱讀網頁版隱私權政策',
@@ -117,7 +117,7 @@ export const zhTW: Strings = {
   downloadButton: '下載 MP4',
 
   footerNoAccount: '不需要帳號、定位權限，也不需要上傳時間軸。',
-  footerMapAttribution: '地圖資料 © OpenStreetMap 貢獻者與 © CARTO。',
+  footerMapAttribution: '地圖資料 © OpenStreetMap 貢獻者、© CARTO 與 © Protomaps。',
   footerThirdPartyNotices: '第三方授權聲明',
   openTestingLink: 'Android 應用程式 · 參加 Google Play 公開測試',
 
@@ -164,7 +164,7 @@ export const zhTW: Strings = {
   periodRange: '{start} – {end}',
 
   errorAccuracyLimit: '請輸入零或正數的精準度上限，或將此欄留白。',
-  errorMapConsent: '向 CARTO 請求地圖資源前，請先確認地圖隱私權聲明。',
+  errorMapConsent: '請求地圖資源前，請先確認地圖隱私權聲明。',
   errorMalformedJson: '這個檔案不是有效或完整的 JSON 檔案。請選擇匯出的 Timeline.json 或 location-history.json，而非 ZIP 壓縮檔或其他檔案類型。',
   errorEmptyFile: '這個檔案是空的。請等待時間軸匯出儲存完成，確認檔案已完整儲存在裝置上且不是 0 位元組，再重新選擇 Timeline.json 或 location-history.json。',
   errorTruncatedJson: '這個 JSON 檔案似乎不完整或遭到截斷。請等待時間軸匯出儲存完成，再選擇儲存在裝置上的完整 Timeline.json 或 location-history.json 檔案。',

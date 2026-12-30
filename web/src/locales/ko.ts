@@ -98,7 +98,7 @@ export const ko: Strings = {
   frameRateValue: '{fps} fps',
   frameRateHelp: '프레임 속도가 높을수록 더 부드럽지만 만드는 시간이 길어지고 파일도 커집니다.',
   privacyNoticeTitle: '지도를 불러오기 전에',
-  privacyNoticeBody: '타임라인 파일은 업로드되지 않습니다. CARTO에는 선택한 이동 경로의 지도 영역에 해당하는 타일 좌표가 IP 주소 같은 일반적인 네트워크 정보와 함께 전송됩니다. 이 정보로 타임라인에 포함된 장소가 CARTO에 알려질 수 있습니다.',
+  privacyNoticeBody: '타임라인 파일은 업로드되지 않습니다. 선택한 이동 경로의 지도 영역에 해당하는 타일 좌표와 IP 주소 같은 일반적인 네트워크 정보는 CARTO 및/또는 Cloudflare 기반 자체 호스팅 Protomaps 지도 서버로 전송됩니다. 이 정보로 타임라인에 포함된 장소가 해당 지도 제공자에 알려질 수 있습니다.',
   mapConsentLabel: '이해했으며 지도를 불러오겠습니다',
   osmContributors: '© OpenStreetMap 기여자',
   privacyPolicyLink: '웹 앱 개인정보 처리방침 읽기',
@@ -122,7 +122,7 @@ export const ko: Strings = {
   downloadButton: 'MP4 다운로드',
 
   footerNoAccount: '계정도, 위치 권한도, 타임라인 업로드도 필요하지 않습니다.',
-  footerMapAttribution: '지도 데이터 © OpenStreetMap 기여자 및 © CARTO.',
+  footerMapAttribution: '지도 데이터 © OpenStreetMap 기여자, © CARTO 및 © Protomaps.',
   footerThirdPartyNotices: '타사 고지 사항',
   openTestingLink: 'Android 앱 · Google Play 공개 테스트 참여',
 
@@ -169,7 +169,7 @@ export const ko: Strings = {
   periodRange: '{start} – {end}',
 
   errorAccuracyLimit: '0 이상의 정확도 한도를 입력하거나 비워 두세요.',
-  errorMapConsent: 'CARTO에 지도 리소스를 요청하기 전에 지도 개인정보 안내를 확인해 주세요.',
+  errorMapConsent: '지도 리소스를 요청하기 전에 지도 개인정보 안내를 확인해 주세요.',
   errorMalformedJson: '올바르거나 완전한 JSON 파일이 아닙니다. ZIP 압축 파일이나 다른 파일 대신 내보낸 Timeline.json 또는 location-history.json 파일을 선택해 주세요.',
   errorEmptyFile: '파일이 비어 있습니다. 타임라인 내보내기 저장이 완료될 때까지 기다린 뒤, 기기에 완전히 저장되었고 크기가 0바이트가 아닌지 확인하고 Timeline.json 또는 location-history.json을 다시 선택해 주세요.',
   errorTruncatedJson: 'JSON 파일이 끝까지 저장되지 않았거나 중간에 잘려 있습니다. 타임라인 내보내기 저장이 완료될 때까지 기다린 뒤, 기기에 저장된 완전한 Timeline.json 또는 location-history.json 파일을 선택해 주세요.',

@@ -1,10 +1,110 @@
-import { Map as LibreMap, setWorkerUrl } from 'maplibre-gl';
+import { Map as LibreMap, setWorkerUrl, type StyleSpecification } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+import { layers, WHITE, type Flavor } from '@protomaps/basemaps';
 import type { RenderSize, Viewport } from '../types';
 import { VectorMapError } from '../errors';
+import {
+  PROTOMAPS_GLYPHS_URL,
+  PROTOMAPS_SPRITE_URL,
+  PROTOMAPS_TILEJSON_URL,
+  type VectorMapProvider,
+} from '../vector-provider';
 import { OVERSCAN, expandedViewport, reusableBackground, cropRectangle } from './background-cache';
 
 setWorkerUrl(workerUrl);
+
+const POSITRON_LIKE_FLAVOR: Flavor = {
+  ...WHITE,
+  background: '#fafaf8',
+  earth: '#fafaf8',
+  water: '#d4dadc',
+  park_a: '#e7ede4',
+  park_b: '#e1e9dc',
+  wood_a: '#e7ede4',
+  wood_b: '#e1e9dc',
+  highway: '#ffffff',
+  major: '#ffffff',
+  minor_a: '#efefed',
+  minor_b: '#efefed',
+  other: '#efefed',
+  highway_casing_early: '#dcdcdc',
+  highway_casing_late: '#dcdcdc',
+  major_casing_early: '#e2e2e0',
+  major_casing_late: '#e2e2e0',
+  minor_casing: '#e8e8e6',
+  ocean_label: '#889aa4',
+  country_label: '#767b80',
+  state_label: '#969b9f',
+  city_label: '#4d5257',
+};
+
+const OMITTED_PROTOMAPS_LAYERS = new Set([
+  'roads_shields',
+  'roads_oneway',
+  'water_label_ocean',
+]);
+
+const SINGLE_LINE_LABEL_LAYERS = new Set([
+  'water_waterway_label',
+  'roads_labels_minor',
+  'earth_label_islands',
+  'water_label_lakes',
+  'roads_labels_major',
+  'places_subplace',
+  'places_locality',
+  'places_country',
+]);
+
+const SINGLE_LINE_NAME_FIELD = ['coalesce', ['get', 'name:en'], ['get', 'name']];
+const SINGLE_LINE_REGION_FIELD = [
+  'step',
+  ['zoom'],
+  ['coalesce', ['get', 'ref:en'], ['get', 'ref']],
+  6,
+  SINGLE_LINE_NAME_FIELD,
+];
+
+export function buildProtomapsStyle(): StyleSpecification {
+  const baseLayers = layers('protomaps', POSITRON_LIKE_FLAVOR, { lang: 'en' });
+  const polishedLayers = baseLayers
+    .filter((layer) => !OMITTED_PROTOMAPS_LAYERS.has(layer.id))
+    .map((layer) => {
+      if (layer.type !== 'symbol' || !layer.layout) return layer;
+      if (layer.id === 'places_region') {
+        return {
+          ...layer,
+          layout: {
+            ...layer.layout,
+            'text-field': SINGLE_LINE_REGION_FIELD,
+          },
+        };
+      }
+      if (SINGLE_LINE_LABEL_LAYERS.has(layer.id)) {
+        return {
+          ...layer,
+          layout: {
+            ...layer.layout,
+            'text-field': SINGLE_LINE_NAME_FIELD,
+          },
+        };
+      }
+      return layer;
+    });
+
+  return {
+    version: 8,
+    glyphs: PROTOMAPS_GLYPHS_URL,
+    sprite: PROTOMAPS_SPRITE_URL,
+    sources: {
+      protomaps: {
+        type: 'vector',
+        url: PROTOMAPS_TILEJSON_URL,
+        attribution: '© OpenStreetMap contributors © Protomaps',
+      },
+    },
+    layers: polishedLayers as StyleSpecification['layers'],
+  };
+}
 
 export function vectorCamera(view: Viewport, size: RenderSize) {
   const x = (view.minX + view.maxX) / 2;
@@ -32,7 +132,11 @@ export class VectorMap {
   private disposed = false;
   private cancelPending?: () => void;
 
-  constructor(private readonly size: RenderSize, private readonly key: string) {}
+  constructor(
+    private readonly size: RenderSize,
+    private readonly key: string,
+    private readonly provider: VectorMapProvider = 'carto',
+  ) {}
 
   private initialize(view: Viewport): LibreMap {
     const container = document.createElement('div');
@@ -41,16 +145,21 @@ export class VectorMap {
     Object.assign(container.style, { position: 'fixed', left: '-10000px', top: '0', width: `${this.size.width}px`, height: `${this.size.height}px` });
     document.body.append(container);
     try {
+      const style = this.provider === 'protomaps'
+        ? buildProtomapsStyle()
+        : authenticatedCartoUrl('https://basemaps.cartocdn.com/gl/positron-gl-style/style.json', this.key);
       const map = new LibreMap({
         container, interactive: false, attributionControl: false,
-        style: authenticatedCartoUrl('https://basemaps.cartocdn.com/gl/positron-gl-style/style.json', this.key),
+        style,
         ...vectorCamera(view, this.size), minZoom: -2, pixelRatio: 1,
         maxCanvasSize: [this.size.width, this.size.height],
         // Keep the app's exact Mercator viewport, including wide overviews.
         transformConstrain: (center, zoom) => ({ center, zoom }),
         fadeDuration: 0, renderWorldCopies: true,
         canvasContextAttributes: { preserveDrawingBuffer: true },
-        transformRequest: (url) => ({ url: authenticatedCartoUrl(url, this.key) }),
+        ...(this.provider === 'carto'
+          ? { transformRequest: (url: string) => ({ url: authenticatedCartoUrl(url, this.key) }) }
+          : {}),
       });
       this.map = map;
       // Never retain provider errors. Their text can include credential-bearing URLs.
@@ -116,11 +225,11 @@ export class ReusedVectorMap {
   private cached?: Viewport;
   private disposed = false;
 
-  constructor(size: RenderSize, key: string) {
+  constructor(size: RenderSize, key: string, provider: VectorMapProvider = 'carto') {
     const pixels = backgroundSize(size);
     this.background.width = pixels.width;
     this.background.height = pixels.height;
-    this.renderer = new VectorMap(pixels, key);
+    this.renderer = new VectorMap(pixels, key, provider);
   }
 
   async draw(canvas: HTMLCanvasElement, view: Viewport, signal?: AbortSignal) {

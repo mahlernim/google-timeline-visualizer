@@ -42,6 +42,7 @@ import { createOpfsLimitTracker } from './mp4-sink';
 import type { Mp4ExportResult } from './mp4-sink';
 import { frameAtElapsedSeconds } from './animation';
 import { isIosDevice, isChromiumEngine, isShareBlockedByChromiumLimit, platformLayout, isInAppBrowser, isStandaloneDisplay } from './device';
+import { activeMapProvider, resolveVectorAssignment } from './vector-provider';
 import {
   trackEvent, fileSizeBucket, classifyImportError, classifyPreviewError,
   createExportAnalyticsTracker, createHelpOpenTracker,
@@ -158,9 +159,17 @@ const inApp = isInAppBrowser(navigator.userAgent, standalone);
 const deviceContext = { platform_layout: layout, is_in_app_browser: inApp } as const;
 const helpPanel = el<HTMLDetailsElement>('export-help');
 const exportTracker = createExportAnalyticsTracker(trackEvent, deviceContext);
+const { provider: vectorProvider, assignment: mapAssignment } = resolveVectorAssignment();
 let helpPlatform: 'android' | 'ios' = 'android';
 function currentMapStyle(): MapStyleValue {
   return mapStyle.value === 'raster' ? 'raster' : 'vector';
+}
+function currentMapTelemetry(style: MapStyleValue = currentMapStyle()) {
+  return {
+    map_style: style,
+    map_provider: activeMapProvider(style, vectorProvider),
+    map_assignment: mapAssignment,
+  };
 }
 function formatMeta(format: { aspectRatio: VideoAspectRatio; shortEdge: number; frameRate: number }, durationSeconds: number): ExportFormatMeta {
   return {
@@ -666,7 +675,7 @@ async function runPreview(): Promise<void> {
   let activeStyle = currentMapStyle();
   let retriedWithRaster = false;
   const previewAspect = aspect.value as VideoAspectRatio;
-  trackEvent('preview_start', { map_style: activeStyle, aspect_ratio: previewAspect, ...deviceContext });
+  trackEvent('preview_start', { ...currentMapTelemetry(activeStyle), aspect_ratio: previewAspect, ...deviceContext });
   await job('working', async (signal, current) => {
     renderer = await import('./renderer');
     signal.throwIfAborted();
@@ -679,7 +688,7 @@ async function runPreview(): Promise<void> {
     canvas.hidden = false;
     while (true) {
       try {
-        prepared = await renderer.prepareJourney(points, size, currentCamera(), currentDuration(), signal, undefined, activeStyle);
+        prepared = await renderer.prepareJourney(points, size, currentCamera(), currentDuration(), signal, undefined, activeStyle, vectorProvider);
         const text = overlay();
         const frames = QUICK_PREVIEW_SECONDS * 15;
         for (let frame = 0; frame <= frames; frame += 1) {
@@ -693,14 +702,14 @@ async function runPreview(): Promise<void> {
         }
         renderer.releaseJourney(prepared);
         prepared = null;
-        trackEvent('preview_complete', { map_style: activeStyle, aspect_ratio: previewAspect, ...deviceContext });
+        trackEvent('preview_complete', { ...currentMapTelemetry(activeStyle), aspect_ratio: previewAspect, ...deviceContext });
         statusText = () => i18n.t('progressPreviewComplete');
         return;
       } catch (error) {
         renderer.releaseJourney(prepared);
         prepared = null;
         if (current() && shouldAutoFallbackToImageMap(error instanceof VectorMapError, activeStyle, retriedWithRaster, signal.aborted)) {
-          trackEvent('preview_error', { map_style: activeStyle, error_code: classifyPreviewError(error), ...deviceContext });
+          trackEvent('preview_error', { ...currentMapTelemetry(activeStyle), error_code: classifyPreviewError(error), ...deviceContext });
           retriedWithRaster = true;
           activeStyle = 'raster';
           mapStyle.value = 'raster';
@@ -708,14 +717,14 @@ async function runPreview(): Promise<void> {
           progress.value = 0;
           statusText = () => f('vectorAutoFallback');
           renderStatus();
-          trackEvent('preview_start', { map_style: activeStyle, aspect_ratio: previewAspect, ...deviceContext });
+          trackEvent('preview_start', { ...currentMapTelemetry(activeStyle), aspect_ratio: previewAspect, ...deviceContext });
           continue;
         }
         throw error;
       }
     }
   }, (error) => {
-    trackEvent('preview_error', { map_style: activeStyle, error_code: classifyPreviewError(error), ...deviceContext });
+    trackEvent('preview_error', { ...currentMapTelemetry(activeStyle), error_code: classifyPreviewError(error), ...deviceContext });
   });
 }
 async function runExport(): Promise<void> {
@@ -726,7 +735,7 @@ async function runExport(): Promise<void> {
   let retriedWithRaster = false;
   releaseResult();
   releasePreview();
-  exportTracker.start({ ...formatMeta(supportedExport.format, durationSeconds), map_style: activeStyle });
+  exportTracker.start({ ...formatMeta(supportedExport.format, durationSeconds), ...currentMapTelemetry(activeStyle) });
   await job('working', async (signal, current) => {
     renderer = await import('./renderer');
     signal.throwIfAborted();
@@ -745,7 +754,7 @@ async function runExport(): Promise<void> {
       try {
         await wakeLock.acquire();
         signal.throwIfAborted();
-        journey = await renderer.prepareJourney(points, format, currentCamera(), durationSeconds, signal, undefined, activeStyle);
+        journey = await renderer.prepareJourney(points, format, currentCamera(), durationSeconds, signal, undefined, activeStyle, vectorProvider);
         exportResult = await videoEncoder.createJourneyMp4(exportCanvas, journey, {
           format,
           durationSeconds,
@@ -807,7 +816,7 @@ async function runExport(): Promise<void> {
         statusText = () => f('vectorAutoFallback');
         renderStatus();
         const nextExport = supportedExport ?? activeExport;
-        exportTracker.start({ ...formatMeta(nextExport.format, durationSeconds), map_style: activeStyle });
+        exportTracker.start({ ...formatMeta(nextExport.format, durationSeconds), ...currentMapTelemetry(activeStyle) });
         continue;
       }
       return;
@@ -832,7 +841,7 @@ mapStyle.addEventListener('change', () => {
   refresh();
 });
 consent.addEventListener('change', () => {
-  if (consent.checked) trackEvent('map_consent_accept', { map_style: currentMapStyle(), ...deviceContext });
+  if (consent.checked) trackEvent('map_consent_accept', { ...currentMapTelemetry(), ...deviceContext });
 });
 cancel.addEventListener('click', () => stop('cancel_button'));
 back.addEventListener('click', () => showStep(Math.max(0, step - 1), 'back'));

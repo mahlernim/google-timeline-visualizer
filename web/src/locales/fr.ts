@@ -101,7 +101,7 @@ export const fr: Strings = {
   frameRateValue: '{fps} ips',
   frameRateHelp: 'Une fréquence élevée est plus fluide, mais demande plus de temps et produit un fichier plus volumineux.',
   privacyNoticeTitle: 'Avant de charger la carte',
-  privacyNoticeBody: 'Votre fichier Timeline n’est jamais envoyé sur un serveur. CARTO reçoit les coordonnées des tuiles des zones cartographiques du voyage sélectionné, ainsi que des informations réseau normales telles que votre adresse IP. Cela peut révéler des lieux de votre Timeline à CARTO.',
+  privacyNoticeBody: 'Votre fichier Timeline n’est jamais envoyé sur un serveur. Les coordonnées des tuiles des zones cartographiques du voyage sélectionné, ainsi que des informations réseau normales telles que votre adresse IP, sont envoyées à CARTO et/ou à notre serveur de cartes Protomaps hébergé sur Cloudflare. Cela peut révéler des lieux de votre Timeline à ces fournisseurs de cartes.',
   mapConsentLabel: 'J’ai compris et je veux charger la carte',
   osmContributors: '© contributeurs OpenStreetMap',
   privacyPolicyLink: 'Lire la politique de confidentialité de l’app web',
@@ -125,7 +125,7 @@ export const fr: Strings = {
   downloadButton: 'Télécharger le MP4',
 
   footerNoAccount: 'Aucun compte, aucune autorisation de localisation ni aucun envoi de votre Timeline n’est nécessaire.',
-  footerMapAttribution: 'Données cartographiques © les contributeurs OpenStreetMap et © CARTO.',
+  footerMapAttribution: 'Données cartographiques © les contributeurs OpenStreetMap, © CARTO et © Protomaps.',
   footerThirdPartyNotices: 'Mentions légales des tiers',
   openTestingLink: 'Appli Android · Rejoindre le test ouvert sur Google Play',
 
@@ -184,7 +184,7 @@ export const fr: Strings = {
   periodRange: '{start} – {end}',
 
   errorAccuracyLimit: 'Saisissez zéro ou un nombre positif, ou laissez ce champ vide.',
-  errorMapConsent: 'Confirmez l’avis de confidentialité de la carte avant de demander des ressources cartographiques à CARTO.',
+  errorMapConsent: 'Confirmez l’avis de confidentialité de la carte avant de demander des ressources cartographiques.',
   errorMalformedJson: 'Ce fichier ne contient pas de JSON valide ou complet. Choisissez le fichier Timeline.json ou location-history.json exporté plutôt qu’une archive ZIP ou un autre type de fichier.',
   errorEmptyFile: 'Ce fichier est vide. Attendez la fin de l’enregistrement de l’exportation Timeline, vérifiez qu’il est entièrement enregistré sur cet appareil et ne fait pas 0 octet, puis sélectionnez de nouveau Timeline.json ou location-history.json.',
   errorTruncatedJson: 'Ce fichier JSON semble incomplet ou tronqué. Attendez la fin de l’enregistrement de l’exportation Timeline, puis choisissez le fichier local complet Timeline.json ou location-history.json.',

@@ -242,12 +242,15 @@ describe('web funnel analytics', () => {
       return true;
     }, { platform_layout: 'android', is_in_app_browser: false });
 
-    tracker.start({ ...LOWER_META, map_style: 'vector' });
+    tracker.start({ ...LOWER_META, map_style: 'vector', map_provider: 'protomaps', map_assignment: 'protomaps' });
     tracker.fail(new VectorMapError());
-    tracker.start({ ...LOWER_META, map_style: 'raster' });
+    tracker.start({ ...LOWER_META, map_style: 'raster', map_provider: 'carto', map_assignment: 'protomaps' });
     tracker.stop('cancel_button');
 
     expect(events.map((e) => e.event)).toEqual(['export_start', 'export_error', 'export_start', 'export_cancel']);
+    expect(events[3].params.map_style).toBe('raster');
+    expect(events[3].params.map_provider).toBe('carto');
+    expect(events[3].params.map_assignment).toBe('protomaps');
     for (const entry of events) {
       expect(entry.params.platform_layout).toBe('android');
       expect(entry.params.is_in_app_browser).toBe(false);
@@ -313,7 +316,9 @@ describe('web funnel analytics', () => {
 
   it('documents workflow events accurately in docs/privacy-web.md', () => {
     const privacy = readFileSync(new URL('../../docs/privacy-web.md', import.meta.url), 'utf8').replace(/\s+/g, ' ');
-    expect(privacy).toContain('**Effective date:** December 25, 2026');
+    expect(privacy).toContain('**Effective date:** December 30, 2026');
+    expect(privacy).toContain('tiles.ahn-lab.org');
+    expect(privacy).toContain('invocation logs and traces are disabled');
     expect(privacy).toContain('switches to CARTO image map tiles once automatically and displays a notice');
     expect(privacy).toContain('Origin Private File System');
     expect(privacy).toContain('attempts to delete idle files when the page closes');

@@ -2,7 +2,7 @@
 
 [English](privacy-web.md) · [Bahasa Indonesia](privacy-web.id.md)
 
-**Tarikh kuat kuasa:** 25 Disember 2026
+**Tarikh kuat kuasa:** 30 Disember 2026
 
 **Pembangun:** MahlerLab
 
@@ -30,6 +30,8 @@ Aplikasi web tidak menghantar JSON Garis Masa, senarai laluan lengkap, tajuk, bi
 
 Di bawah Terma Peta Asas CARTO semasa, CARTO memproses maklumat permintaan bagi pihak pembangun, memotong alamat IP apabila permintaan tiba dan menyimpan log permintaan yang terhasil di Amerika Syarikat selama 30 hari. CARTO juga boleh memproses maklumat ini di bawah notis privasi dan perjanjian pemprosesan datanya.
 
+Semasa pelancaran berperingkat atau pengujian peta vektor OpenStreetMap/Protomaps yang dihoskan sendiri, petak peta vektor dan aset peta statik (fon dan sprite) juga boleh diminta daripada titik akhir Cloudflare Workers dan R2 milik pembangun (`tiles.ahn-lab.org` dan `map-assets.ahn-lab.org`). Seperti CARTO, permintaan tersebut hanya mengandungi koordinat petak serta metadata rangkaian standard seperti alamat IP dan ejen pengguna, bukan fail Garis Masa, senarai laluan, tajuk atau video yang dijana. Log pemanggilan (invocation logs) dan surih (traces) Worker dimatikan pada `tiles.ahn-lab.org` supaya URL permintaan yang mengandungi koordinat petak tidak disimpan dalam log kebolehcerapan Cloudflare Workers, dan diagnostik ralat tidak menyertakan koordinat petak `x` atau `y`. Penghalaan pinggir dan perlindungan keselamatan standard Cloudflare masih terpakai di bawah Dasar Privasi Cloudflare.
+
 ## Status iklan dan persetujuan
 
 Halaman pendaratan web dan aplikasi web memaparkan iklan manual Google AdSense dalam slot iklan yang dilabelkan dengan jelas. Iklan automatik tidak didayakan.
@@ -46,7 +48,7 @@ Data Garis Masa yang dipilih kekal dalam halaman pelayar semasa. Dalam pelayar y
 
 Pekerja perkhidmatan (service worker) boleh mencache fail aplikasi statik supaya antara muka dapat dimuatkan dengan stabil. Ia tidak mencache JSON Garis Masa yang dipilih atau MP4 yang dijana. Menutup atau memuat semula halaman akan mengosongkan data Garis Masa yang aktif. Tetapan laman pelayar boleh digunakan untuk membuang fail aplikasi yang dicache dan storan setempat sementara.
 
-Pemapar menyimpan sumber peta dan imej latar belakang yang boleh digunakan semula dalam memori halaman semasa menyediakan atau memaparkan perjalanan, kemudian melepaskannya apabila kerja selesai atau dibatalkan. Pekerja perkhidmatan aplikasi tidak menyimpan sumber CARTO. Pelayar boleh mencache respons rangkaian mengikut pengepala HTTP penyedia.
+Pemapar menyimpan sumber peta dan imej latar belakang yang boleh digunakan semula dalam memori halaman semasa menyediakan atau memaparkan perjalanan, kemudian melepaskannya apabila kerja selesai atau dibatalkan. Pekerja perkhidmatan aplikasi tidak menyimpan sumber peta CARTO atau Protomaps. Pelayar boleh mencache respons rangkaian mengikut pengepala HTTP penyedia.
 
 ## Pihak ketiga
 

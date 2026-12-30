@@ -1,6 +1,7 @@
 import type { PlatformLayout } from './device';
 import { AppError, EncoderError, TileLoadError, VectorMapError } from './errors';
 import { ImportError } from './import-types';
+import type { MapAssignment, VectorMapProvider } from './vector-provider';
 import type { VideoAspectRatio } from './video-format';
 
 export type FileSizeBucket = '<1mb' | '1-10mb' | '10-50mb' | '50-200mb' | '200mb+';
@@ -84,6 +85,8 @@ export interface ExportFormatMeta {
 
 export interface ExportAttemptMeta extends ExportFormatMeta {
   map_style: MapStyleValue;
+  map_provider?: VectorMapProvider;
+  map_assignment?: MapAssignment;
 }
 
 export interface DeviceContext {
@@ -98,15 +101,20 @@ export interface AnalyticsEventMap {
   export_help_open: { help_platform: 'android' | 'ios' } & DeviceContext;
   timeline_import_success: { has_semantic: boolean; has_raw: boolean; file_size_bucket: FileSizeBucket } & DeviceContext;
   timeline_import_error: { error_code: ImportErrorCode; step: 0 | 1; file_size_bucket?: FileSizeBucket } & DeviceContext;
-  map_consent_accept: { map_style: MapStyleValue } & DeviceContext;
-  preview_start: { map_style: MapStyleValue; aspect_ratio: VideoAspectRatio } & DeviceContext;
-  preview_complete: { map_style: MapStyleValue; aspect_ratio: VideoAspectRatio } & DeviceContext;
-  preview_error: { map_style: MapStyleValue; error_code: PreviewErrorCode } & DeviceContext;
+  map_consent_accept: { map_style: MapStyleValue; map_provider?: VectorMapProvider; map_assignment?: MapAssignment } & DeviceContext;
+  preview_start: { map_style: MapStyleValue; map_provider?: VectorMapProvider; map_assignment?: MapAssignment; aspect_ratio: VideoAspectRatio } & DeviceContext;
+  preview_complete: { map_style: MapStyleValue; map_provider?: VectorMapProvider; map_assignment?: MapAssignment; aspect_ratio: VideoAspectRatio } & DeviceContext;
+  preview_error: { map_style: MapStyleValue; map_provider?: VectorMapProvider; map_assignment?: MapAssignment; error_code: PreviewErrorCode } & DeviceContext;
   export_blocked: ExportFormatMeta & { block_reason: ExportBlockReason } & DeviceContext;
   export_start: ExportAttemptMeta & DeviceContext;
   export_complete: ExportAttemptMeta & { output_size_bucket: OutputSizeBucket } & DeviceContext;
   export_error: ExportAttemptMeta & { error_code: ExportErrorCode } & DeviceContext;
-  export_cancel: ExportFormatMeta & { cancel_reason: ExportCancelReason } & DeviceContext;
+  export_cancel: ExportFormatMeta & {
+    cancel_reason: ExportCancelReason;
+    map_style?: MapStyleValue;
+    map_provider?: VectorMapProvider;
+    map_assignment?: MapAssignment;
+  } & DeviceContext;
   export_share: { outcome: ShareOutcome } & DeviceContext;
   export_download: DeviceContext;
   export_android_cta: { cta: 'play_store' | 'apk_download' | 'dismiss' | 'error_rescue_play' } & DeviceContext;
@@ -128,15 +136,15 @@ const ALLOWED_KEYS: { [K in AnalyticsEventName]: ReadonlyArray<keyof AnalyticsEv
   export_help_open: ['help_platform', 'platform_layout', 'is_in_app_browser'],
   timeline_import_success: ['has_semantic', 'has_raw', 'file_size_bucket', 'platform_layout', 'is_in_app_browser'],
   timeline_import_error: ['error_code', 'step', 'file_size_bucket', 'platform_layout', 'is_in_app_browser'],
-  map_consent_accept: ['map_style', 'platform_layout', 'is_in_app_browser'],
-  preview_start: ['map_style', 'aspect_ratio', 'platform_layout', 'is_in_app_browser'],
-  preview_complete: ['map_style', 'aspect_ratio', 'platform_layout', 'is_in_app_browser'],
-  preview_error: ['map_style', 'error_code', 'platform_layout', 'is_in_app_browser'],
+  map_consent_accept: ['map_style', 'map_provider', 'map_assignment', 'platform_layout', 'is_in_app_browser'],
+  preview_start: ['map_style', 'map_provider', 'map_assignment', 'aspect_ratio', 'platform_layout', 'is_in_app_browser'],
+  preview_complete: ['map_style', 'map_provider', 'map_assignment', 'aspect_ratio', 'platform_layout', 'is_in_app_browser'],
+  preview_error: ['map_style', 'map_provider', 'map_assignment', 'error_code', 'platform_layout', 'is_in_app_browser'],
   export_blocked: ['block_reason', 'aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'platform_layout', 'is_in_app_browser'],
-  export_start: ['aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'map_style', 'platform_layout', 'is_in_app_browser'],
-  export_complete: ['aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'map_style', 'output_size_bucket', 'platform_layout', 'is_in_app_browser'],
-  export_error: ['error_code', 'aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'map_style', 'platform_layout', 'is_in_app_browser'],
-  export_cancel: ['cancel_reason', 'aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'platform_layout', 'is_in_app_browser'],
+  export_start: ['aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'map_style', 'map_provider', 'map_assignment', 'platform_layout', 'is_in_app_browser'],
+  export_complete: ['aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'map_style', 'map_provider', 'map_assignment', 'output_size_bucket', 'platform_layout', 'is_in_app_browser'],
+  export_error: ['error_code', 'aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'map_style', 'map_provider', 'map_assignment', 'platform_layout', 'is_in_app_browser'],
+  export_cancel: ['cancel_reason', 'aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'map_style', 'map_provider', 'map_assignment', 'platform_layout', 'is_in_app_browser'],
   export_share: ['outcome', 'platform_layout', 'is_in_app_browser'],
   export_download: ['platform_layout', 'is_in_app_browser'],
   export_android_cta: ['cta', 'platform_layout', 'is_in_app_browser'],
@@ -330,6 +338,9 @@ export function createExportAnalyticsTracker(
           resolution: current.resolution,
           frame_rate: current.frame_rate,
           duration_seconds: current.duration_seconds,
+          map_style: current.map_style,
+          ...(current.map_provider ? { map_provider: current.map_provider } : {}),
+          ...(current.map_assignment ? { map_assignment: current.map_assignment } : {}),
           ...device,
         });
       }

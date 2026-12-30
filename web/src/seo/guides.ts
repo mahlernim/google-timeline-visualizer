@@ -508,7 +508,7 @@ const EXPORT_GUIDES: Readonly<Record<ExportGuideLocale, ExportGuideContent>> = {
       },
       {
         question: 'Is my exported Timeline.json file uploaded to any server?',
-        answer: 'No. Timeline Visualizer reads the JSON file and renders your MP4 video entirely on your device. Only map tile coordinates for the viewed region are requested from CARTO / OpenStreetMap.',
+        answer: 'No. Timeline Visualizer reads the JSON file and renders your MP4 video entirely on your device. Only map tile coordinates for the viewed region are requested from CARTO / Protomaps / OpenStreetMap.',
       },
       {
         question: 'Is creating a video free with no watermark?',
@@ -568,7 +568,7 @@ const EXPORT_GUIDES: Readonly<Record<ExportGuideLocale, ExportGuideContent>> = {
       },
       {
         question: 'Apakah file Timeline.json saya diunggah ke server?',
-        answer: 'Tidak. Pembacaan JSON dan pembuatan video MP4 dilakukan lokal di perangkat Anda. Hanya koordinat petak peta untuk area yang ditampilkan yang diminta ke CARTO / OpenStreetMap.',
+        answer: 'Tidak. Pembacaan JSON dan pembuatan video MP4 dilakukan lokal di perangkat Anda. Hanya koordinat petak peta untuk area yang ditampilkan yang diminta ke CARTO / Protomaps / OpenStreetMap.',
       },
       {
         question: 'Apakah benar gratis dan tanpa watermark?',
@@ -628,7 +628,7 @@ const EXPORT_GUIDES: Readonly<Record<ExportGuideLocale, ExportGuideContent>> = {
       },
       {
         question: 'Adakah fail Timeline.json saya dimuat naik ke pelayan?',
-        answer: 'Tidak. Pembacaan JSON dan pemaparan video MP4 berlaku sepenuhnya pada peranti anda. Hanya koordinat jubin peta bagi kawasan dilihat diminta daripada CARTO / OpenStreetMap.',
+        answer: 'Tidak. Pembacaan JSON dan pemaparan video MP4 berlaku sepenuhnya pada peranti anda. Hanya koordinat jubin peta bagi kawasan dilihat diminta daripada CARTO / Protomaps / OpenStreetMap.',
       },
       {
         question: 'Adakah ia benar-benar percuma dan tanpa watermark?',
@@ -688,7 +688,7 @@ const EXPORT_GUIDES: Readonly<Record<ExportGuideLocale, ExportGuideContent>> = {
       },
       {
         question: '내보낸 Timeline.json 파일이 서버로 업로드되나요?',
-        answer: '아니요. JSON 분석과 MP4 렌더링은 모두 기기 내부에서만 처리됩니다. 지도 타일 표시를 위한 구역 좌표만 CARTO / OpenStreetMap에 요청됩니다.',
+        answer: '아니요. JSON 분석과 MP4 렌더링은 모두 기기 내부에서만 처리됩니다. 지도 타일 표시를 위한 구역 좌표만 CARTO / Protomaps / OpenStreetMap에 요청됩니다.',
       },
       {
         question: '정말 무료이며 워터마크가 없나요?',

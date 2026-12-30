@@ -20,6 +20,7 @@ import type {
 } from './types';
 import { AppError, TileLoadError, VectorMapError } from './errors';
 import { overlayCard, overlayScale } from './overlay';
+import type { VectorMapProvider } from './vector-provider';
 
 const TILE_TEMPLATE = 'https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png';
 const CARTO_BASEMAP_API_KEY = import.meta.env.VITE_CARTO_BASEMAP_API_KEY?.trim() ?? '';
@@ -48,6 +49,16 @@ export interface OverlayText {
  * way to correct it afterwards, so renderer.test.ts pins both names against that class of loss.
  */
 export const MAP_ATTRIBUTION = '© OpenStreetMap contributors © CARTO';
+export const PROTOMAPS_MAP_ATTRIBUTION = '© OpenStreetMap contributors © Protomaps';
+
+export function mapAttributionFor(
+  basemap: 'raster' | 'vector',
+  vectorProvider: VectorMapProvider = 'carto',
+): string {
+  return basemap === 'vector' && vectorProvider === 'protomaps'
+    ? PROTOMAPS_MAP_ATTRIBUTION
+    : MAP_ATTRIBUTION;
+}
 
 const UNICODE_LETTER = /\p{Letter}/u;
 const RTL_SCRIPT_LETTER = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u;
@@ -200,6 +211,7 @@ export async function prepareJourney(
   signal?: AbortSignal,
   _onProgress?: (completed: number, total: number) => void,
   basemap: 'raster' | 'vector' = 'raster',
+  vectorProvider: VectorMapProvider = 'carto',
 ): Promise<PreparedJourney> {
   if (points.length < 2) {
     throw new AppError('errorTooFewPoints', 'Select a period containing at least two location points.');
@@ -225,11 +237,13 @@ export async function prepareJourney(
     try {
       const { ReusedVectorMap } = await import('./vector/vector-map');
       signal?.throwIfAborted();
-      vectorBackground = new ReusedVectorMap(size, CARTO_BASEMAP_API_KEY);
-      cartoLogo = new Image();
-      cartoLogo.src = import.meta.env.BASE_URL + 'carto-logo.svg';
-      await cartoLogo.decode();
-      signal?.throwIfAborted();
+      vectorBackground = new ReusedVectorMap(size, CARTO_BASEMAP_API_KEY, vectorProvider);
+      if (vectorProvider === 'carto') {
+        cartoLogo = new Image();
+        cartoLogo.src = import.meta.env.BASE_URL + 'carto-logo.svg';
+        await cartoLogo.decode();
+        signal?.throwIfAborted();
+      }
     } catch {
       vectorBackground?.dispose();
       signal?.throwIfAborted();
@@ -304,6 +318,7 @@ export async function prepareJourney(
   return {
     ...journey,
     vectorBackground, cartoLogo, dispose,
+    mapAttribution: mapAttributionFor(basemap, vectorProvider),
     durationSeconds,
     overviewRouteSegments: overviewSegments,
     size,
@@ -511,7 +526,7 @@ export function drawFrame(
   context.fillStyle = 'rgba(36, 25, 29, 0.78)';
   context.font = `${13 * scale}px -apple-system, BlinkMacSystemFont, sans-serif`;
   context.fillText(
-    MAP_ATTRIBUTION,
+    journey.mapAttribution ?? MAP_ATTRIBUTION,
     size.width - 12 * scale,
     size.height - 12 * scale,
   );

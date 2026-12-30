@@ -79,7 +79,7 @@ export const ms: Strings = {
   frameRateValue: '{fps} fps',
   frameRateHelp: 'Kadar bingkai yang lebih tinggi kelihatan lebih lancar tetapi mengambil masa lebih lama dan menghasilkan fail lebih besar.',
   privacyNoticeTitle: 'Sebelum memuatkan peta',
-  privacyNoticeBody: 'Fail Garis Masa anda tidak pernah dimuat naik. CARTO menerima koordinat petak peta untuk kawasan peta dalam perjalanan yang dipilih, bersama maklumat rangkaian biasa seperti alamat IP anda. Ini mungkin mendedahkan tempat dalam Garis Masa anda kepada CARTO.',
+  privacyNoticeBody: 'Fail Garis Masa anda tidak pernah dimuat naik. Koordinat petak peta untuk kawasan peta dalam perjalanan yang dipilih, bersama maklumat rangkaian biasa seperti alamat IP anda, dihantar kepada CARTO dan/atau pelayan peta Protomaps yang dihoskan pada Cloudflare milik pembangun. Ini mungkin mendedahkan tempat dalam Garis Masa anda kepada penyedia peta tersebut.',
   osmContributors: '© penyumbang OpenStreetMap',
   mapConsentLabel: 'Saya faham dan mahu memuatkan peta',
   privacyPolicyLink: 'Baca dasar privasi aplikasi web',
@@ -103,7 +103,7 @@ export const ms: Strings = {
   downloadButton: 'Muat turun MP4',
 
   footerNoAccount: 'Tiada akaun, kebenaran lokasi, atau muat naik Garis Masa diperlukan.',
-  footerMapAttribution: 'Data peta © penyumbang OpenStreetMap dan © CARTO.',
+  footerMapAttribution: 'Data peta © penyumbang OpenStreetMap, © CARTO dan © Protomaps.',
   footerThirdPartyNotices: 'Notis pihak ketiga',
   openTestingLink: 'Aplikasi Android · Sertai ujian terbuka Google Play',
 
@@ -138,7 +138,7 @@ export const ms: Strings = {
   periodRange: '{start} – {end}',
 
   errorAccuracyLimit: 'Masukkan had ketepatan sifar atau positif, atau biarkan kosong.',
-  errorMapConsent: 'Sahkan notis privasi peta sebelum meminta sumber peta daripada CARTO.',
+  errorMapConsent: 'Sahkan notis privasi peta sebelum meminta sumber peta.',
   errorMalformedJson: 'Ini bukan fail JSON yang sah atau lengkap. Pilih fail Timeline.json atau location-history.json yang dieksport dan bukannya arkib ZIP atau jenis fail lain.',
   errorEmptyFile: 'Fail ini kosong. Tunggu sehingga eksport Garis Masa selesai disimpan, pastikan fail disimpan sepenuhnya pada peranti ini dan bukan 0 bait, kemudian pilih semula Timeline.json atau location-history.json.',
   errorTruncatedJson: 'Fail JSON ini kelihatan tidak lengkap atau terputus. Tunggu sehingga eksport Garis Masa selesai disimpan, kemudian pilih fail tempatan Timeline.json atau location-history.json yang lengkap.',

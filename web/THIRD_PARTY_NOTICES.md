@@ -14,5 +14,6 @@ third-party notices (including `bidi-js` 1.1.0 and `zustand` 5.1.1 under MIT)
 are included in `public/third-party-notices.txt`.
 
 - Source code: https://github.com/maplibre/maplibre-gl-js/tree/v6.23.1
+- `@protomaps/basemaps` 5.7.2 (BSD-3-Clause): https://github.com/protomaps/basemaps
 - CARTO Positron basemap and linked CARTO logo: https://carto.com/brand/
 - Map data: https://www.openstreetmap.org/copyright

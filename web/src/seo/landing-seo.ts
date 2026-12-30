@@ -93,7 +93,7 @@ export const LANDING_SEO: Readonly<Record<LocaleTag, LandingSeoContent>> = {
       },
       {
         question: 'Is my Timeline.json location data uploaded to a server?',
-        answer: 'No. Parsing and video rendering run entirely locally on your device. Only map tile coordinates for the viewed region are requested from the map provider (CARTO / OpenStreetMap).',
+        answer: 'No. Parsing and video rendering run entirely locally on your device. Only map tile coordinates for the viewed region are requested from the map provider (CARTO / Protomaps / OpenStreetMap).',
       },
       {
         question: 'How do I export Timeline.json on Android and iPhone?',
@@ -149,7 +149,7 @@ export const LANDING_SEO: Readonly<Record<LocaleTag, LandingSeoContent>> = {
       },
       {
         question: 'Timeline.json 위치 기록이 서버로 업로드되나요?',
-        answer: '아니요. 파일 분석과 영상 렌더링은 모두 기기 내부에서만 처리됩니다. 지도 타일 표시를 위해 필요한 지도 구역 좌표만 지도 제공업체(CARTO / OpenStreetMap)에 요청됩니다.',
+        answer: '아니요. 파일 분석과 영상 렌더링은 모두 기기 내부에서만 처리됩니다. 지도 타일 표시를 위해 필요한 지도 구역 좌표만 지도 제공업체(CARTO / Protomaps / OpenStreetMap)에 요청됩니다.',
       },
       {
         question: 'Android와 iPhone에서 Timeline.json은 어떻게 내보내나요?',
@@ -205,7 +205,7 @@ export const LANDING_SEO: Readonly<Record<LocaleTag, LandingSeoContent>> = {
       },
       {
         question: 'Timeline.json の位置情報はサーバーに送信されますか？',
-        answer: 'いいえ。解析と動画作成はすべて端末内で行われます。表示する地図範囲のタイル座標のみ地図プロバイダー（CARTO / OpenStreetMap）にリクエストされます。',
+        answer: 'いいえ。解析と動画作成はすべて端末内で行われます。表示する地図範囲のタイル座標のみ地図プロバイダー（CARTO / Protomaps / OpenStreetMap）にリクエストされます。',
       },
       {
         question: 'Android と iPhone で Timeline.json を書き出す方法は？',
@@ -261,7 +261,7 @@ export const LANDING_SEO: Readonly<Record<LocaleTag, LandingSeoContent>> = {
       },
       {
         question: '我的 Timeline.json 位置数据会上传到服务器吗？',
-        answer: '不会。文件解析和视频渲染全部在本地设备完成，仅会向地图服务商（CARTO / OpenStreetMap）请求所查看区域的地图瓦片坐标。',
+        answer: '不会。文件解析和视频渲染全部在本地设备完成，仅会向地图服务商（CARTO / Protomaps / OpenStreetMap）请求所查看区域的地图瓦片坐标。',
       },
       {
         question: '如何在 Android 和 iPhone 上导出 Timeline.json？',
@@ -317,7 +317,7 @@ export const LANDING_SEO: Readonly<Record<LocaleTag, LandingSeoContent>> = {
       },
       {
         question: '我的 Timeline.json 位置資料會上傳到伺服器嗎？',
-        answer: '不會。檔案解析與影片算繪全部在裝置本地完成，只會向地圖供應商（CARTO / OpenStreetMap）要求檢視區域的地圖圖磚座標。',
+        answer: '不會。檔案解析與影片算繪全部在裝置本地完成，只會向地圖供應商（CARTO / Protomaps / OpenStreetMap）要求檢視區域的地圖圖磚座標。',
       },
       {
         question: '如何在 Android 和 iPhone 上匯出 Timeline.json？',
@@ -373,7 +373,7 @@ export const LANDING_SEO: Readonly<Record<LocaleTag, LandingSeoContent>> = {
       },
       {
         question: '¿Se sube mi archivo Timeline.json a un servidor?',
-        answer: 'No. El análisis y la creación del vídeo ocurren localmente en tu dispositivo. Solo se solicitan las teselas del mapa visible al proveedor (CARTO / OpenStreetMap).',
+        answer: 'No. El análisis y la creación del vídeo ocurren localmente en tu dispositivo. Solo se solicitan las teselas del mapa visible al proveedor (CARTO / Protomaps / OpenStreetMap).',
       },
       {
         question: '¿Cómo exporto Timeline.json en Android y iPhone?',
@@ -429,7 +429,7 @@ export const LANDING_SEO: Readonly<Record<LocaleTag, LandingSeoContent>> = {
       },
       {
         question: 'Mon fichier Timeline.json est-il envoyé vers un serveur ?',
-        answer: 'Non. L’analyse et le rendu vidéo s’effectuent localement sur votre appareil. Seules les tuiles de carte nécessaires à l’affichage sont demandées à CARTO / OpenStreetMap.',
+        answer: 'Non. L’analyse et le rendu vidéo s’effectuent localement sur votre appareil. Seules les tuiles de carte nécessaires à l’affichage sont demandées à CARTO / Protomaps / OpenStreetMap.',
       },
       {
         question: 'Comment exporter Timeline.json sur Android et iPhone ?',
@@ -485,7 +485,7 @@ export const LANDING_SEO: Readonly<Record<LocaleTag, LandingSeoContent>> = {
       },
       {
         question: 'Wird meine Timeline.json auf einen Server hochgeladen?',
-        answer: 'Nein. Analyse und Video-Rendering laufen vollständig lokal auf deinem Gerät. Nur die benötigten Kartenkacheln werden bei CARTO / OpenStreetMap abgerufen.',
+        answer: 'Nein. Analyse und Video-Rendering laufen vollständig lokal auf deinem Gerät. Nur die benötigten Kartenkacheln werden bei CARTO / Protomaps / OpenStreetMap abgerufen.',
       },
       {
         question: 'Wie exportiere ich Timeline.json unter Android und iPhone?',
@@ -541,7 +541,7 @@ export const LANDING_SEO: Readonly<Record<LocaleTag, LandingSeoContent>> = {
       },
       {
         question: 'Meu arquivo Timeline.json é enviado para algum servidor?',
-        answer: 'Não. A leitura e a renderização do vídeo acontecem localmente no seu dispositivo. Apenas os blocos do mapa exibido são solicitados ao provedor (CARTO / OpenStreetMap).',
+        answer: 'Não. A leitura e a renderização do vídeo acontecem localmente no seu dispositivo. Apenas os blocos do mapa exibido são solicitados ao provedor (CARTO / Protomaps / OpenStreetMap).',
       },
       {
         question: 'Como exportar o Timeline.json no Android e no iPhone?',
@@ -597,7 +597,7 @@ export const LANDING_SEO: Readonly<Record<LocaleTag, LandingSeoContent>> = {
       },
       {
         question: 'Apakah file lokasi Timeline.json saya diunggah ke server?',
-        answer: 'Tidak. Pembacaan data dan pembuatan video sepenuhnya berjalan lokal di perangkat Anda. Hanya koordinat petak peta untuk area yang ditampilkan yang diminta ke penyedia peta (CARTO / OpenStreetMap).',
+        answer: 'Tidak. Pembacaan data dan pembuatan video sepenuhnya berjalan lokal di perangkat Anda. Hanya koordinat petak peta untuk area yang ditampilkan yang diminta ke penyedia peta (CARTO / Protomaps / OpenStreetMap).',
       },
       {
         question: 'Bagaimana cara ekspor Timeline.json di Android dan iPhone?',
@@ -653,7 +653,7 @@ export const LANDING_SEO: Readonly<Record<LocaleTag, LandingSeoContent>> = {
       },
       {
         question: 'Tệp vị trí Timeline.json có bị tải lên máy chủ không?',
-        answer: 'Không. Toàn bộ việc đọc dữ liệu và kết xuất video diễn ra trên thiết bị của bạn. Chỉ tọa độ ô bản đồ cần hiển thị mới được gửi tới nhà cung cấp bản đồ (CARTO / OpenStreetMap).',
+        answer: 'Không. Toàn bộ việc đọc dữ liệu và kết xuất video diễn ra trên thiết bị của bạn. Chỉ tọa độ ô bản đồ cần hiển thị mới được gửi tới nhà cung cấp bản đồ (CARTO / Protomaps / OpenStreetMap).',
       },
       {
         question: 'Làm sao để xuất Timeline.json trên Android và iPhone?',
@@ -709,7 +709,7 @@ export const LANDING_SEO: Readonly<Record<LocaleTag, LandingSeoContent>> = {
       },
       {
         question: 'Adakah fail lokasi Timeline.json saya dimuat naik ke pelayan?',
-        answer: 'Tidak. Pemprosesan dan pemaparan video dijalankan sepenuhnya pada peranti anda. Hanya koordinat jubin peta kawasan yang dilihat diminta daripada pembekal peta (CARTO / OpenStreetMap).',
+        answer: 'Tidak. Pemprosesan dan pemaparan video dijalankan sepenuhnya pada peranti anda. Hanya koordinat jubin peta kawasan yang dilihat diminta daripada pembekal peta (CARTO / Protomaps / OpenStreetMap).',
       },
       {
         question: 'Bagaimana cara eksport Timeline.json pada Android dan iPhone?',

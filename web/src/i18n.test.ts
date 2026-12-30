@@ -436,7 +436,13 @@ describe('catalog completeness', () => {
     expect(en.progressCancelling.endsWith('…')).toBe(true);
     expect(en.fileStatusLoadingSample.endsWith('…')).toBe(true);
     expect(en.fileStatusReading.endsWith('…')).toBe(true);
-    expect(en.footerMapAttribution).toBe('Map data © OpenStreetMap contributors and © CARTO.');
+    expect(en.footerMapAttribution).toBe('Map data © OpenStreetMap contributors, © CARTO, and © Protomaps.');
+    for (const locale of LOCALES) {
+      expect(CATALOGS[locale].privacyNoticeBody, locale).toContain('CARTO');
+      expect(CATALOGS[locale].privacyNoticeBody, locale).toContain('Protomaps');
+      expect(CATALOGS[locale].footerMapAttribution, locale).toContain('CARTO');
+      expect(CATALOGS[locale].footerMapAttribution, locale).toContain('Protomaps');
+    }
   });
 
   it('uses iOS-specific error and limit guidance without directing iOS visitors to Android', () => {
