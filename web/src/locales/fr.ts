@@ -101,7 +101,7 @@ export const fr: Strings = {
   frameRateValue: '{fps} ips',
   frameRateHelp: 'Une fréquence élevée est plus fluide, mais demande plus de temps et produit un fichier plus volumineux.',
   privacyNoticeTitle: 'Avant de charger la carte',
-  privacyNoticeBody: 'Votre fichier Timeline n’est jamais envoyé sur un serveur. Les coordonnées des tuiles des zones cartographiques du voyage sélectionné, ainsi que des informations réseau normales telles que votre adresse IP, sont envoyées à CARTO ou à notre serveur de cartes Protomaps hébergé sur Cloudflare. Cela peut révéler des lieux de votre Timeline à ces fournisseurs de cartes.',
+  privacyNoticeBody: 'Votre fichier Timeline n’est jamais envoyé sur un serveur. Les coordonnées des tuiles des zones cartographiques du voyage sélectionné, ainsi que des informations réseau normales telles que votre adresse IP, sont envoyées à CARTO et/ou à notre serveur de cartes Protomaps hébergé sur Cloudflare. Cela peut révéler des lieux de votre Timeline à ces fournisseurs de cartes.',
   mapConsentLabel: 'J’ai compris et je veux charger la carte',
   osmContributors: '© contributeurs OpenStreetMap',
   privacyPolicyLink: 'Lire la politique de confidentialité de l’app web',

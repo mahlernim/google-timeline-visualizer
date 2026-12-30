@@ -91,7 +91,7 @@ export const vi: Strings = {
     "Tốc độ khung hình cao hơn mượt hơn nhưng mất nhiều thời gian hơn và tạo tệp lớn hơn.",
   privacyNoticeTitle: "Trước khi tải bản đồ",
   privacyNoticeBody:
-    "Tệp Dòng thời gian của bạn không bao giờ được tải lên. Tọa độ ô bản đồ của khu vực trong hành trình đã chọn, cùng thông tin mạng thông thường như địa chỉ IP, được gửi tới CARTO hoặc máy chủ bản đồ Protomaps lưu trữ trên Cloudflare của nhà phát triển. Điều này có thể tiết lộ các địa điểm trong Dòng thời gian của bạn cho các nhà cung cấp bản đồ đó.",
+    "Tệp Dòng thời gian của bạn không bao giờ được tải lên. Tọa độ ô bản đồ của khu vực trong hành trình đã chọn, cùng thông tin mạng thông thường như địa chỉ IP, được gửi tới CARTO và/hoặc máy chủ bản đồ Protomaps lưu trữ trên Cloudflare của nhà phát triển. Điều này có thể tiết lộ các địa điểm trong Dòng thời gian của bạn cho các nhà cung cấp bản đồ đó.",
   mapConsentLabel: "Tôi hiểu và muốn tải bản đồ",
   osmContributors: "© các cộng tác viên OpenStreetMap",
   privacyPolicyLink: "Đọc chính sách quyền riêng tư của ứng dụng web",

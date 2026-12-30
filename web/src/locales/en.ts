@@ -98,7 +98,7 @@ export const en: Strings = {
   frameRateValue: '{fps} fps',
   frameRateHelp: 'Higher frame rates look smoother but take longer and create larger files.',
   privacyNoticeTitle: 'Before loading the map',
-  privacyNoticeBody: 'Your Timeline file is never uploaded. Map tile coordinates for areas in the selected journey, along with normal network information such as your IP address, are sent to CARTO or our Cloudflare-hosted Protomaps map server. This may reveal places in your Timeline to those map providers.',
+  privacyNoticeBody: 'Your Timeline file is never uploaded. Map tile coordinates for areas in the selected journey, along with normal network information such as your IP address, are sent to CARTO and/or our Cloudflare-hosted Protomaps map server. This may reveal places in your Timeline to those map providers.',
   mapConsentLabel: 'I understand and want to load the map',
   osmContributors: '© OpenStreetMap contributors',
   privacyPolicyLink: 'Read the web app privacy policy',

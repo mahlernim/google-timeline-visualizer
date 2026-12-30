@@ -101,7 +101,7 @@ export const ptBR: Strings = {
   frameRateValue: '{fps} fps',
   frameRateHelp: 'Taxas maiores ficam mais suaves, mas levam mais tempo e geram arquivos maiores.',
   privacyNoticeTitle: 'Antes de carregar o mapa',
-  privacyNoticeBody: 'Seu arquivo Timeline nunca é enviado. As coordenadas dos blocos das áreas do mapa na jornada selecionada, juntamente com informações normais de rede como seu endereço IP, são enviadas para CARTO ou para nosso servidor de mapas Protomaps hospedado na Cloudflare. Isso pode revelar locais do seu Timeline a esses provedores de mapa.',
+  privacyNoticeBody: 'Seu arquivo Timeline nunca é enviado. As coordenadas dos blocos das áreas do mapa na jornada selecionada, juntamente com informações normais de rede como seu endereço IP, são enviadas para CARTO e/ou para nosso servidor de mapas Protomaps hospedado na Cloudflare. Isso pode revelar locais do seu Timeline a esses provedores de mapa.',
   mapConsentLabel: 'Entendi e quero carregar o mapa',
   osmContributors: '© colaboradores do OpenStreetMap',
   privacyPolicyLink: 'Leia a política de privacidade do app web',

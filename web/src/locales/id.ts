@@ -76,7 +76,7 @@ export const id: Strings = {
   frameRateValue: '{fps} fps',
   frameRateHelp: 'Laju frame yang lebih tinggi terlihat lebih mulus, tetapi memerlukan waktu lebih lama dan menghasilkan file lebih besar.',
   privacyNoticeTitle: 'Sebelum memuat peta',
-  privacyNoticeBody: 'File Linimasa Anda tidak pernah diunggah. Koordinat petak peta untuk area peta dalam perjalanan yang dipilih, beserta informasi jaringan biasa seperti alamat IP Anda, dikirim ke CARTO atau server peta Protomaps yang di-host di Cloudflare milik pengembang. Hal ini dapat mengungkapkan tempat dalam Linimasa Anda kepada penyedia peta tersebut.',
+  privacyNoticeBody: 'File Linimasa Anda tidak pernah diunggah. Koordinat petak peta untuk area peta dalam perjalanan yang dipilih, beserta informasi jaringan biasa seperti alamat IP Anda, dikirim ke CARTO dan/atau server peta Protomaps yang di-host di Cloudflare milik pengembang. Hal ini dapat mengungkapkan tempat dalam Linimasa Anda kepada penyedia peta tersebut.',
   osmContributors: '© kontributor OpenStreetMap',
   mapConsentLabel: 'Saya memahami dan ingin memuat peta',
   privacyPolicyLink: 'Baca kebijakan privasi aplikasi web',

@@ -96,7 +96,7 @@ export const ja: Strings = {
   frameRateValue: '{fps} fps',
   frameRateHelp: 'フレームレートが高いほど滑らかになりますが、作成時間とファイルサイズが増えます。',
   privacyNoticeTitle: '地図を読み込む前に',
-  privacyNoticeBody: 'タイムライン ファイルはアップロードされません。選択した移動経路に含まれる地域の地図タイル座標と、IPアドレスなど通常のネットワーク情報がCARTOまたはCloudflare上の自社ホストProtomaps地図サーバーへ送信されます。これにより、タイムライン内の場所がこれらの地図提供元に伝わる場合があります。',
+  privacyNoticeBody: 'タイムライン ファイルはアップロードされません。選択した移動経路に含まれる地域の地図タイル座標と、IPアドレスなど通常のネットワーク情報がCARTOおよび／または開発者がCloudflare上で運用するProtomaps地図サーバーへ送信されます。これにより、タイムライン内の場所がこれらの地図提供元に伝わる場合があります。',
   mapConsentLabel: '内容を理解したうえで地図を読み込む',
   osmContributors: '© OpenStreetMap 貢献者',
   privacyPolicyLink: 'ウェブアプリのプライバシーポリシーを読む',

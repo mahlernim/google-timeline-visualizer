@@ -98,7 +98,7 @@ export const zhCN: Strings = {
   frameRateValue: '{fps} fps',
   frameRateHelp: '帧率越高，画面越流畅，但创建时间更长，文件也更大。',
   privacyNoticeTitle: '加载地图之前',
-  privacyNoticeBody: '您的 Timeline 文件绝不会上传。所选旅程中地图区域的图块坐标以及 IP 地址等常规网络信息会发送到 CARTO 或我们托管在 Cloudflare 上的 Protomaps 地图服务器。这可能会向这些地图服务提供方透露您 Timeline 中的地点。',
+  privacyNoticeBody: '您的 Timeline 文件绝不会上传。所选旅程中地图区域的图块坐标以及 IP 地址等常规网络信息会发送到 CARTO 和/或我们托管在 Cloudflare 上的 Protomaps 地图服务器。这可能会向这些地图服务提供方透露您 Timeline 中的地点。',
   mapConsentLabel: '我已了解，希望加载地图',
   osmContributors: '© OpenStreetMap 贡献者',
   privacyPolicyLink: '阅读网页版隐私政策',

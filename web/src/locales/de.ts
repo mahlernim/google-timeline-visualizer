@@ -98,7 +98,7 @@ export const de: Strings = {
   frameRateValue: '{fps} fps',
   frameRateHelp: 'Höhere Bildraten wirken flüssiger, benötigen aber mehr Zeit und erzeugen größere Dateien.',
   privacyNoticeTitle: 'Vor dem Laden der Karte',
-  privacyNoticeBody: 'Ihre Timeline-Datei wird niemals hochgeladen. Die Kachelkoordinaten der Kartenbereiche in der ausgewählten Reise sowie normale Netzwerkinformationen wie Ihre IP-Adresse werden an CARTO oder unseren über Cloudflare gehosteten Protomaps-Kartenserver gesendet. Dadurch können Orte in Ihrer Timeline gegenüber diesen Kartenanbietern offengelegt werden.',
+  privacyNoticeBody: 'Ihre Timeline-Datei wird niemals hochgeladen. Die Kachelkoordinaten der Kartenbereiche in der ausgewählten Reise sowie normale Netzwerkinformationen wie Ihre IP-Adresse werden an CARTO und/oder unseren über Cloudflare gehosteten Protomaps-Kartenserver gesendet. Dadurch können Orte in Ihrer Timeline gegenüber diesen Kartenanbietern offengelegt werden.',
   mapConsentLabel: 'Ich habe verstanden und möchte die Karte laden',
   osmContributors: '© OpenStreetMap-Mitwirkende',
   privacyPolicyLink: 'Datenschutzrichtlinie der Web-App lesen',

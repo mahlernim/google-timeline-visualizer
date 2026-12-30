@@ -93,7 +93,7 @@ export const zhTW: Strings = {
   frameRateValue: '{fps} fps',
   frameRateHelp: '影格率越高，畫面越流暢，但建立時間更長，檔案也會更大。',
   privacyNoticeTitle: '載入地圖之前',
-  privacyNoticeBody: '您的時間軸檔案絕不會上傳。所選行程中地圖區域的圖塊座標，以及您的 IP 位址等一般網路資訊會傳送到 CARTO 或我們託管於 Cloudflare 的 Protomaps 地圖伺服器。這可能會將您時間軸中的地點揭露給這些地圖服務提供者。',
+  privacyNoticeBody: '您的時間軸檔案絕不會上傳。所選行程中地圖區域的圖塊座標，以及您的 IP 位址等一般網路資訊會傳送到 CARTO 及/或我們託管於 Cloudflare 的 Protomaps 地圖伺服器。這可能會將您時間軸中的地點揭露給這些地圖服務提供者。',
   mapConsentLabel: '我了解，我要載入地圖',
   osmContributors: '© OpenStreetMap 貢獻者',
   privacyPolicyLink: '閱讀網頁版隱私權政策',

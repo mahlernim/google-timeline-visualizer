@@ -98,7 +98,7 @@ export const ko: Strings = {
   frameRateValue: '{fps} fps',
   frameRateHelp: '프레임 속도가 높을수록 더 부드럽지만 만드는 시간이 길어지고 파일도 커집니다.',
   privacyNoticeTitle: '지도를 불러오기 전에',
-  privacyNoticeBody: '타임라인 파일은 업로드되지 않습니다. 선택한 이동 경로의 지도 영역에 해당하는 타일 좌표와 IP 주소 같은 일반적인 네트워크 정보는 CARTO 또는 Cloudflare 기반 자체 호스팅 Protomaps 지도 서버로 전송됩니다. 이 정보로 타임라인에 포함된 장소가 해당 지도 제공자에 알려질 수 있습니다.',
+  privacyNoticeBody: '타임라인 파일은 업로드되지 않습니다. 선택한 이동 경로의 지도 영역에 해당하는 타일 좌표와 IP 주소 같은 일반적인 네트워크 정보는 CARTO 및/또는 Cloudflare 기반 자체 호스팅 Protomaps 지도 서버로 전송됩니다. 이 정보로 타임라인에 포함된 장소가 해당 지도 제공자에 알려질 수 있습니다.',
   mapConsentLabel: '이해했으며 지도를 불러오겠습니다',
   osmContributors: '© OpenStreetMap 기여자',
   privacyPolicyLink: '웹 앱 개인정보 처리방침 읽기',

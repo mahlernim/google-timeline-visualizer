@@ -79,7 +79,7 @@ export const ms: Strings = {
   frameRateValue: '{fps} fps',
   frameRateHelp: 'Kadar bingkai yang lebih tinggi kelihatan lebih lancar tetapi mengambil masa lebih lama dan menghasilkan fail lebih besar.',
   privacyNoticeTitle: 'Sebelum memuatkan peta',
-  privacyNoticeBody: 'Fail Garis Masa anda tidak pernah dimuat naik. Koordinat petak peta untuk kawasan peta dalam perjalanan yang dipilih, bersama maklumat rangkaian biasa seperti alamat IP anda, dihantar kepada CARTO atau pelayan peta Protomaps yang dihoskan pada Cloudflare milik pembangun. Ini mungkin mendedahkan tempat dalam Garis Masa anda kepada penyedia peta tersebut.',
+  privacyNoticeBody: 'Fail Garis Masa anda tidak pernah dimuat naik. Koordinat petak peta untuk kawasan peta dalam perjalanan yang dipilih, bersama maklumat rangkaian biasa seperti alamat IP anda, dihantar kepada CARTO dan/atau pelayan peta Protomaps yang dihoskan pada Cloudflare milik pembangun. Ini mungkin mendedahkan tempat dalam Garis Masa anda kepada penyedia peta tersebut.',
   osmContributors: '© penyumbang OpenStreetMap',
   mapConsentLabel: 'Saya faham dan mahu memuatkan peta',
   privacyPolicyLink: 'Baca dasar privasi aplikasi web',
