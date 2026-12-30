@@ -9,7 +9,7 @@ importers:
   .:
     dependencies:
       '@protomaps/basemaps':
-        specifier: ^5.7.2
+        specifier: 5.7.2
         version: 5.7.2
       '@streamparser/json':
         specifier: 0.0.26

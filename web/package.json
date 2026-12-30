@@ -14,7 +14,7 @@
     "typecheck": "tsc -b --pretty false"
   },
   "dependencies": {
-    "@protomaps/basemaps": "^5.7.2",
+    "@protomaps/basemaps": "5.7.2",
     "@streamparser/json": "0.0.26",
     "maplibre-gl": "6.23.1",
     "mediabunny": "1.55.1"

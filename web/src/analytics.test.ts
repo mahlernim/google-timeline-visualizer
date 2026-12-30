@@ -242,12 +242,15 @@ describe('web funnel analytics', () => {
       return true;
     }, { platform_layout: 'android', is_in_app_browser: false });
 
-    tracker.start({ ...LOWER_META, map_style: 'vector' });
+    tracker.start({ ...LOWER_META, map_style: 'vector', map_provider: 'protomaps', map_assignment: 'protomaps' });
     tracker.fail(new VectorMapError());
-    tracker.start({ ...LOWER_META, map_style: 'raster' });
+    tracker.start({ ...LOWER_META, map_style: 'raster', map_provider: 'carto', map_assignment: 'protomaps' });
     tracker.stop('cancel_button');
 
     expect(events.map((e) => e.event)).toEqual(['export_start', 'export_error', 'export_start', 'export_cancel']);
+    expect(events[3].params.map_style).toBe('raster');
+    expect(events[3].params.map_provider).toBe('carto');
+    expect(events[3].params.map_assignment).toBe('protomaps');
     for (const entry of events) {
       expect(entry.params.platform_layout).toBe('android');
       expect(entry.params.is_in_app_browser).toBe(false);

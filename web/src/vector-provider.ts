@@ -1,4 +1,10 @@
 export type VectorMapProvider = 'carto' | 'protomaps';
+export type MapAssignment = VectorMapProvider | 'override';
+
+export interface VectorAssignmentResult {
+  readonly provider: VectorMapProvider;
+  readonly assignment: MapAssignment;
+}
 
 /**
  * Percentage of vector-map sessions assigned to the self-hosted Protomaps R2/Worker backend.
@@ -81,18 +87,23 @@ export function resetMemoryVectorProviderBucket(): void {
   memoryBucket = null;
 }
 
-export function resolveVectorProvider(options: ResolveVectorProviderOptions = {}): VectorMapProvider {
+export function resolveVectorAssignment(options: ResolveVectorProviderOptions = {}): VectorAssignmentResult {
   const search = options.search ?? (typeof window !== 'undefined' ? window.location.search : '');
   const override = parseBasemapOverride(search);
-  if (override !== null) return override;
+  if (override !== null) return { provider: override, assignment: 'override' };
 
   const rolloutPercent = options.rolloutPercent ?? PROTOMAPS_ROLLOUT_PERCENT;
-  if (rolloutPercent <= 0) return 'carto';
-  if (rolloutPercent >= 100) return 'protomaps';
+  if (rolloutPercent <= 0) return { provider: 'carto', assignment: 'carto' };
+  if (rolloutPercent >= 100) return { provider: 'protomaps', assignment: 'protomaps' };
 
   const storage = options.storage !== undefined ? options.storage : defaultStorage();
   const random = options.random ?? Math.random;
-  return stickyBucket(storage, random) < rolloutPercent ? 'protomaps' : 'carto';
+  const provider: VectorMapProvider = stickyBucket(storage, random) < rolloutPercent ? 'protomaps' : 'carto';
+  return { provider, assignment: provider };
+}
+
+export function resolveVectorProvider(options: ResolveVectorProviderOptions = {}): VectorMapProvider {
+  return resolveVectorAssignment(options).provider;
 }
 
 export function activeMapProvider(

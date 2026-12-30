@@ -4,6 +4,7 @@ import {
   parseBasemapOverride,
   PROTOMAPS_ROLLOUT_PERCENT,
   resetMemoryVectorProviderBucket,
+  resolveVectorAssignment,
   resolveVectorProvider,
   VECTOR_PROVIDER_BUCKET_KEY,
   type VectorProviderStorage,
@@ -38,6 +39,14 @@ describe('vector provider canary rollout', () => {
     expect(parseBasemapOverride('?basemap=other')).toBeNull();
     expect(resolveVectorProvider({ search: '?basemap=protomaps', rolloutPercent: 0 })).toBe('protomaps');
     expect(resolveVectorProvider({ search: '?basemap=carto', rolloutPercent: 100 })).toBe('carto');
+    expect(resolveVectorAssignment({ search: '?basemap=protomaps', rolloutPercent: 0 })).toEqual({
+      provider: 'protomaps',
+      assignment: 'override',
+    });
+    expect(resolveVectorAssignment({ search: '', rolloutPercent: 0 })).toEqual({
+      provider: 'carto',
+      assignment: 'carto',
+    });
   });
 
   it('persists a sticky 0-99 bucket in storage during partial rollouts', () => {
