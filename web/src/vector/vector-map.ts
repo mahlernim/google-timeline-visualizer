@@ -38,12 +38,15 @@ const POSITRON_LIKE_FLAVOR: Flavor = {
   city_label: '#4d5257',
 };
 
-const OMITTED_PROTOMAPS_LAYERS = new Set(['roads_shields', 'roads_oneway']);
+const OMITTED_PROTOMAPS_LAYERS = new Set([
+  'roads_shields',
+  'roads_oneway',
+  'water_label_ocean',
+]);
 
 const SINGLE_LINE_LABEL_LAYERS = new Set([
   'water_waterway_label',
   'roads_labels_minor',
-  'water_label_ocean',
   'earth_label_islands',
   'water_label_lakes',
   'roads_labels_major',

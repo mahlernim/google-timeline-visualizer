@@ -44,6 +44,7 @@ describe('Protomaps Positron-like style', () => {
 
     expect(layerIds.has('roads_shields')).toBe(false);
     expect(layerIds.has('roads_oneway')).toBe(false);
+    expect(layerIds.has('water_label_ocean')).toBe(false);
 
     const background = style.layers.find((layer) => layer.id === 'background');
     const earth = style.layers.find((layer) => layer.id === 'earth');
