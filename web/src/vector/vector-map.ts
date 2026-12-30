@@ -15,8 +15,8 @@ setWorkerUrl(workerUrl);
 
 const POSITRON_LIKE_FLAVOR: Flavor = {
   ...WHITE,
-  background: '#f2f3f0',
-  earth: '#f2f3f0',
+  background: '#fafaf8',
+  earth: '#fafaf8',
   water: '#d4dadc',
   park_a: '#e7ede4',
   park_b: '#e1e9dc',
@@ -24,8 +24,9 @@ const POSITRON_LIKE_FLAVOR: Flavor = {
   wood_b: '#e1e9dc',
   highway: '#ffffff',
   major: '#ffffff',
-  minor_a: '#f8f8f7',
-  minor_b: '#ffffff',
+  minor_a: '#efefed',
+  minor_b: '#efefed',
+  other: '#efefed',
   highway_casing_early: '#dcdcdc',
   highway_casing_late: '#dcdcdc',
   major_casing_early: '#e2e2e0',
@@ -37,7 +38,56 @@ const POSITRON_LIKE_FLAVOR: Flavor = {
   city_label: '#4d5257',
 };
 
+const OMITTED_PROTOMAPS_LAYERS = new Set(['roads_shields', 'roads_oneway']);
+
+const SINGLE_LINE_LABEL_LAYERS = new Set([
+  'water_waterway_label',
+  'roads_labels_minor',
+  'water_label_ocean',
+  'earth_label_islands',
+  'water_label_lakes',
+  'roads_labels_major',
+  'places_subplace',
+  'places_locality',
+  'places_country',
+]);
+
+const SINGLE_LINE_NAME_FIELD = ['coalesce', ['get', 'name:en'], ['get', 'name']];
+const SINGLE_LINE_REGION_FIELD = [
+  'step',
+  ['zoom'],
+  ['coalesce', ['get', 'ref:en'], ['get', 'ref']],
+  6,
+  SINGLE_LINE_NAME_FIELD,
+];
+
 export function buildProtomapsStyle(): StyleSpecification {
+  const baseLayers = layers('protomaps', POSITRON_LIKE_FLAVOR, { lang: 'en' });
+  const polishedLayers = baseLayers
+    .filter((layer) => !OMITTED_PROTOMAPS_LAYERS.has(layer.id))
+    .map((layer) => {
+      if (layer.type !== 'symbol' || !layer.layout) return layer;
+      if (layer.id === 'places_region') {
+        return {
+          ...layer,
+          layout: {
+            ...layer.layout,
+            'text-field': SINGLE_LINE_REGION_FIELD,
+          },
+        };
+      }
+      if (SINGLE_LINE_LABEL_LAYERS.has(layer.id)) {
+        return {
+          ...layer,
+          layout: {
+            ...layer.layout,
+            'text-field': SINGLE_LINE_NAME_FIELD,
+          },
+        };
+      }
+      return layer;
+    });
+
   return {
     version: 8,
     glyphs: PROTOMAPS_GLYPHS_URL,
@@ -49,7 +99,7 @@ export function buildProtomapsStyle(): StyleSpecification {
         attribution: '© OpenStreetMap contributors © Protomaps',
       },
     },
-    layers: layers('protomaps', POSITRON_LIKE_FLAVOR, { lang: 'en' }),
+    layers: polishedLayers as StyleSpecification['layers'],
   };
 }
 
