@@ -17,6 +17,21 @@ export function pmtilesPath(name: string, template?: string): string {
   return `${name}.pmtiles`;
 }
 
+export function isValidTileCoordinate(z: number, x: number, y: number): boolean {
+  if (!Number.isInteger(z) || !Number.isInteger(x) || !Number.isInteger(y)) {
+    return false;
+  }
+  if (z < 0 || z > 30 || x < 0 || y < 0) {
+    return false;
+  }
+  const limit = 2 ** z;
+  return x < limit && y < limit;
+}
+
+export function canonicalCacheUrl(url: URL): string {
+  return `${url.origin}${url.pathname}`;
+}
+
 export function parseTilePath(pathname: string): ParsedTilePath {
   const tileMatch = pathname.match(TILE_PATTERN);
   if (tileMatch?.groups) {

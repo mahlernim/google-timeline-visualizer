@@ -25,15 +25,17 @@
     "PUBLIC_HOSTNAME": "tiles.ahn-lab.org",
     "ENFORCE_ORIGIN": "true"
   },
+  // Keep request URLs (which contain tile coordinates) out of persisted logs and traces.
+  // Explicit console.error calls still emit structured error diagnostics without x/y coordinates.
   "observability": {
     "enabled": true,
     "logs": {
       "enabled": true,
+      "invocation_logs": false,
       "head_sampling_rate": 0.1
     },
     "traces": {
-      "enabled": true,
-      "head_sampling_rate": 0.05
+      "enabled": false
     }
   }
 }

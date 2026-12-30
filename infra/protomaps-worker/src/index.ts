@@ -9,8 +9,10 @@ import {
   tileTypeExt,
 } from "pmtiles";
 import {
+  canonicalCacheUrl,
   checkOriginAndReferer,
   isArchiveAllowed,
+  isValidTileCoordinate,
   parseTilePath,
   pmtilesPath,
 } from "./path";
@@ -159,8 +161,16 @@ export default {
       return new Response("Not Found", { status: 404 });
     }
 
+    if (parsed.tile && !isValidTileCoordinate(...parsed.tile)) {
+      const notFoundHeaders = withCorsHeaders(
+        new Headers({ "Cache-Control": "public, max-age=60" }),
+        originCheck.corsOrigin,
+      );
+      return new Response(null, { status: 404, headers: notFoundHeaders });
+    }
+
     const cache = caches.default;
-    const cacheKey = new Request(url.toString(), { method: "GET" });
+    const cacheKey = new Request(canonicalCacheUrl(url), { method: "GET" });
     const cached = await cache.match(cacheKey);
     if (cached) {
       const respHeaders = withCorsHeaders(cached.headers, originCheck.corsOrigin);
@@ -253,7 +263,7 @@ export default {
         JSON.stringify({
           event: "tile_serve_error",
           archive: parsed.name,
-          tile: parsed.tile ?? null,
+          zoom: parsed.tile ? parsed.tile[0] : null,
           message: error instanceof Error ? error.message : String(error),
         }),
       );
