@@ -53,6 +53,7 @@ export interface PreparedJourney {
   dispose?: () => void;
   vectorBackground?: { draw(canvas: HTMLCanvasElement, view: Viewport, signal?: AbortSignal): Promise<void>; dispose(): void };
   cartoLogo?: HTMLImageElement;
+  mapAttribution?: string;
   points: GeoPoint[];
   worldPoints: WorldPoint[];
   overviewRouteSegments: WorldPoint[][];

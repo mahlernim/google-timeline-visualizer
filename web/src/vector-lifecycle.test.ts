@@ -118,6 +118,18 @@ describe('vector rendering lifecycle', () => {
     await expect(pending).rejects.toBeInstanceOf(VectorMapError);
     expect(drawImage).not.toHaveBeenCalled();
   });
+  it('configures Protomaps style without forwarding CARTO credentials when selected', async () => {
+    const renderer = new VectorMap(size, 'carto-secret', 'protomaps');
+    const pending = renderer.draw(output, view);
+    const map = state.maps[0];
+    expect(typeof map.options.style).toBe('object');
+    expect(map.options.style.sources.protomaps.url).toBe('https://tiles.ahn-lab.org/planet-z13.json');
+    expect(map.options.style.glyphs).toBe('https://map-assets.ahn-lab.org/fonts/{fontstack}/{range}.pbf');
+    expect(map.options.transformRequest).toBeUndefined();
+    map.emit('idle');
+    await pending;
+    renderer.dispose();
+  });
   it('bounds high-resolution backgrounds while retaining their aspect ratio', () => {
     expect(backgroundSize(size)).toEqual({ width: 720, height: 720 });
     for (const size of [{ width: 7680, height: 4320 }, { width: 4320, height: 7680 }, { width: 4320, height: 4320 }]) {

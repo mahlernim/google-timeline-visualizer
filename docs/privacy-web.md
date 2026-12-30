@@ -61,6 +61,14 @@ developer's behalf, truncates IP addresses when requests arrive, and stores the
 resulting request logs in the United States for 30 days. CARTO may also process
 this information under its privacy notice and data-processing agreement.
 
+During phased rollout or testing of self-hosted OpenStreetMap/Protomaps vector
+maps, vector map tiles and static map assets (fonts and sprites) may instead be
+requested from the developer's Cloudflare Workers and R2 endpoints
+(`tiles.ahn-lab.org` and `map-assets.ahn-lab.org`). As with CARTO, those
+requests include only tile coordinates and standard network metadata such as the
+IP address and user agent, never your Timeline file, route list, titles, or
+generated video.
+
 ## Advertising status and consent
 
 The web landing page and web app display manual Google AdSense advertisements in
