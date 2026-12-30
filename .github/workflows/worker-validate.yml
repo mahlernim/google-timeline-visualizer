@@ -1,0 +1,39 @@
+name: Validate Protomaps Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "infra/protomaps-worker/**"
+      - ".github/workflows/worker-validate.yml"
+  pull_request:
+    paths:
+      - "infra/protomaps-worker/**"
+      - ".github/workflows/worker-validate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/protomaps-worker
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.19.0
+          run_install: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "^24.22.1"
+          check-latest: true
+          cache: pnpm
+          cache-dependency-path: infra/protomaps-worker/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm deploy:dry-run
