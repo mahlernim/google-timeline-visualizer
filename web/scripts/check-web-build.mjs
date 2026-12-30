@@ -86,4 +86,17 @@ const vectorCode = vectorChunks.map((file) => readFileSync(resolve(root, 'assets
 if (!maplibreWorkers.some((workerFile) => vectorCode.includes(workerFile))) {
   throw new Error('vector-map chunk does not reference any emitted MapLibre worker asset: ' + maplibreWorkers.join(', '));
 }
+for (const cssRel of ['src/workflow.css', 'src/style.css', 'src/landing.css']) {
+  const cssPath = resolve(import.meta.dirname, '..', cssRel);
+  const stripped = readFileSync(cssPath, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  let depth = 0;
+  for (const ch of stripped) {
+    if (ch === '{') depth += 1;
+    else if (ch === '}') {
+      depth -= 1;
+      if (depth < 0) throw new Error('Unmatched closing brace in ' + cssRel);
+    }
+  }
+  if (depth !== 0) throw new Error('Unbalanced braces (depth ' + depth + ') in ' + cssRel);
+}
 console.log('Landing JS ' + compressedBytes + ' gzip bytes, demo ' + demo.length + ' bytes, ' + (localizedDirs.length + 1) + ' landing locales, ' + guidePaths.length + ' guide pages, ' + allExpectedPaths.length + '-URL sitemap, and MapLibre worker (' + maplibreWorkers.join(', ') + ') verified.');
