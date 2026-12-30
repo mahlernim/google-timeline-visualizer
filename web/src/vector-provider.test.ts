@@ -26,11 +26,25 @@ afterEach(() => {
 });
 
 describe('vector provider canary rollout', () => {
-  it('defaults to 0% dark launch for ordinary visitors', () => {
-    expect(PROTOMAPS_ROLLOUT_PERCENT).toBe(0);
-    const storage = createMemoryStorage();
-    expect(resolveVectorProvider({ search: '', storage, random: () => 0 })).toBe('carto');
-    expect(storage.data).toEqual({});
+  it('defaults to 10% canary rollout for ordinary visitors', () => {
+    expect(PROTOMAPS_ROLLOUT_PERCENT).toBe(10);
+    const protomapsStorage = createMemoryStorage();
+    expect(resolveVectorAssignment({ search: '', storage: protomapsStorage, random: () => 0.09 })).toEqual({
+      provider: 'protomaps',
+      assignment: 'protomaps',
+    });
+    expect(protomapsStorage.data[VECTOR_PROVIDER_BUCKET_KEY]).toBe('9');
+
+    const cartoStorage = createMemoryStorage();
+    expect(resolveVectorAssignment({ search: '', storage: cartoStorage, random: () => 0.1 })).toEqual({
+      provider: 'carto',
+      assignment: 'carto',
+    });
+    expect(cartoStorage.data[VECTOR_PROVIDER_BUCKET_KEY]).toBe('10');
+
+    const darkLaunchStorage = createMemoryStorage();
+    expect(resolveVectorProvider({ search: '', rolloutPercent: 0, storage: darkLaunchStorage, random: () => 0 })).toBe('carto');
+    expect(darkLaunchStorage.data).toEqual({});
   });
 
   it('honors explicit basemap query overrides regardless of rollout percent', () => {

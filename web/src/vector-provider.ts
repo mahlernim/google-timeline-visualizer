@@ -8,9 +8,9 @@ export interface VectorAssignmentResult {
 
 /**
  * Percentage of vector-map sessions assigned to the self-hosted Protomaps R2/Worker backend.
- * Keep at 0 for dark-launch testing via `?basemap=protomaps`, then raise gradually (10 -> 50 -> 100).
+ * Raise gradually (0 -> 10 -> 50 -> 100) or revert to 0 for an instant rollback.
  */
-export const PROTOMAPS_ROLLOUT_PERCENT = 0;
+export const PROTOMAPS_ROLLOUT_PERCENT = 10;
 
 export const VECTOR_PROVIDER_BUCKET_KEY = 'timeline-visualizer.vector-provider-bucket';
 
