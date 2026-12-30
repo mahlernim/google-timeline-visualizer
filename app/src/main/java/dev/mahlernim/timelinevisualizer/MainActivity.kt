@@ -2764,6 +2764,8 @@ class MainActivity : AppCompatActivity() {
         configureYearDropdowns(years)
         selectedStartYear = years.first()
         selectedEndYear = years.first()
+        selectedStartMonth = 1
+        selectedEndMonth = 12
         exactDateRangeEnabled = false
         rawSignalsEnabled = startInRawMode
         rawOnlyImport = startInRawMode
@@ -2775,6 +2777,8 @@ class MainActivity : AppCompatActivity() {
         updateExactDateControls()
         updateRawSignalsControls()
         updateYearDropdowns()
+        editor.startMonthDropdown.setText(monthNames[selectedStartMonth - 1], false)
+        editor.endMonthDropdown.setText(monthNames[selectedEndMonth - 1], false)
         applySelectedJourney(initialJourney, ignoredCount)
         updateResolvedTitle()
     }
@@ -3055,10 +3059,9 @@ class MainActivity : AppCompatActivity() {
         val points = renderRawSignalsTimeline?.points ?: return null
         if (points.isEmpty()) return null
         val zone = tripZone
-        return TimelinePeriod(
-            YearMonth.from(points.first().instant.atZone(zone)),
-            YearMonth.from(points.last().instant.atZone(zone)),
-        )
+        val first = YearMonth.from(points.first().instant.atZone(zone))
+        val last = YearMonth.from(points.last().instant.atZone(zone))
+        return RecapPeriodRules.monthlyTimelinePeriod(minOf(first, last), maxOf(first, last))
     }
 
     private fun showExactDatePicker() {
@@ -3207,13 +3210,23 @@ class MainActivity : AppCompatActivity() {
 
     private fun currentPeriod(): TimelinePeriod? {
         val startYear = selectedStartYear ?: return null
-        val endYear = selectedEndYear ?: return null
         if (activeProjectKind == TripKind.YEARLY_RECAP) {
+            val endYear = if (endPeriodEnabled) selectedEndYear ?: startYear else startYear
             return RecapPeriodRules.yearlyTimelinePeriod(startYear, endYear)
         }
-        return TimelinePeriod(
-            start = YearMonth.of(startYear, selectedStartMonth),
-            endInclusive = YearMonth.of(endYear, selectedEndMonth),
+        val start = YearMonth.of(startYear, selectedStartMonth.coerceIn(1, 12))
+        if (activeProjectKind == TripKind.MONTHLY_RECAP) {
+            val end = if (endPeriodEnabled) {
+                YearMonth.of(selectedEndYear ?: startYear, selectedEndMonth.coerceIn(1, 12))
+            } else {
+                start
+            }
+            return RecapPeriodRules.monthlyTimelinePeriod(start, end)
+        }
+        val endYear = selectedEndYear ?: return null
+        return RecapPeriodRules.monthlyTimelinePeriod(
+            start = start,
+            end = YearMonth.of(endYear, selectedEndMonth.coerceIn(1, 12)),
         )
     }
 
@@ -5457,9 +5470,9 @@ class MainActivity : AppCompatActivity() {
             return RecapPeriodRules.yearly(start, end)
         }
         if (activeProjectKind == TripKind.MONTHLY_RECAP) {
-            val start = YearMonth.of(selectedStartYear ?: return null, selectedStartMonth)
+            val start = YearMonth.of(selectedStartYear ?: return null, selectedStartMonth.coerceIn(1, 12))
             val end = if (endPeriodEnabled) {
-                YearMonth.of(selectedEndYear ?: start.year, selectedEndMonth)
+                YearMonth.of(selectedEndYear ?: start.year, selectedEndMonth.coerceIn(1, 12))
             } else {
                 start
             }
@@ -5468,7 +5481,7 @@ class MainActivity : AppCompatActivity() {
         if (exactDateRangeEnabled) {
             val start = selectedStartDate ?: return null
             val end = selectedEndDate ?: return null
-            return start to end
+            return start to end.coerceAtLeast(start)
         }
         val period = currentPeriod() ?: return null
         return period.start.atDay(1) to period.endInclusive.atEndOfMonth()

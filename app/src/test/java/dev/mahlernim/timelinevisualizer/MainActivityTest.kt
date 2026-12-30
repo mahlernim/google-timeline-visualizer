@@ -49,6 +49,7 @@ import dev.mahlernim.timelinevisualizer.export.PendingVideoExportRequestStore
 import dev.mahlernim.timelinevisualizer.journal.JournalOnboardingStore
 import dev.mahlernim.timelinevisualizer.model.GeoPoint
 import dev.mahlernim.timelinevisualizer.model.Journey
+import dev.mahlernim.timelinevisualizer.model.Timeline
 import dev.mahlernim.timelinevisualizer.model.TimelinePeriod
 import dev.mahlernim.timelinevisualizer.model.VideoDuration
 import dev.mahlernim.timelinevisualizer.render.VideoQuality
@@ -86,6 +87,7 @@ import org.robolectric.annotation.Config
 import java.io.File
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 import dev.mahlernim.timelinevisualizer.trips.TripKind
 import dev.mahlernim.timelinevisualizer.trips.TripSuggestion
 import dev.mahlernim.timelinevisualizer.trips.SuggestionConfidence
@@ -2469,6 +2471,69 @@ class MainActivityTest {
         }
         return current
     }
+
+    @Test
+    fun currentPeriodAndProjectDatesClampInvertedMonthRange() {
+        val activity = launchActivity()
+        setPrivateField(activity, "activeProjectKind", TripKind.TRIP)
+        setPrivateField(activity, "exactDateRangeEnabled", false)
+        setPrivateField(activity, "selectedStartYear", 2026)
+        setPrivateField(activity, "selectedEndYear", 2026)
+        setPrivateField(activity, "selectedStartMonth", 12)
+        setPrivateField(activity, "selectedEndMonth", 1)
+
+        val currentPeriodMethod = MainActivity::class.java.getDeclaredMethod("currentPeriod").apply { isAccessible = true }
+        val currentProjectDatesMethod = MainActivity::class.java.getDeclaredMethod("currentProjectDates").apply { isAccessible = true }
+
+        val period = currentPeriodMethod.invoke(activity) as TimelinePeriod
+        assertEquals(TimelinePeriod(YearMonth.of(2026, 12), YearMonth.of(2026, 12)), period)
+        assertEquals(
+            LocalDate.of(2026, 12, 1) to LocalDate.of(2026, 12, 31),
+            currentProjectDatesMethod.invoke(activity),
+        )
+
+        setPrivateField(activity, "activeProjectKind", TripKind.MONTHLY_RECAP)
+        setPrivateField(activity, "endPeriodEnabled", false)
+        setPrivateField(activity, "selectedStartMonth", 8)
+        setPrivateField(activity, "selectedEndMonth", 3)
+        assertEquals(
+            TimelinePeriod(YearMonth.of(2026, 8), YearMonth.of(2026, 8)),
+            currentPeriodMethod.invoke(activity),
+        )
+    }
+
+    @Test
+    fun configureYearsResetsStaleCrossYearMonths() {
+        val activity = launchActivity()
+        val points = listOf(
+            GeoPoint(Instant.parse("2026-01-01T00:00:00Z"), 37.5, 127.0),
+            GeoPoint(Instant.parse("2026-06-01T00:00:00Z"), 37.6, 127.1),
+        )
+        val timeline = Timeline(points)
+        val journey = Journey.from(points, TimelinePeriod.sameYear(2026))
+        setPrivateField(activity, "selectedStartYear", 2025)
+        setPrivateField(activity, "selectedEndYear", 2026)
+        setPrivateField(activity, "selectedStartMonth", 12)
+        setPrivateField(activity, "selectedEndMonth", 1)
+
+        val configureYearsMethod = MainActivity::class.java.getDeclaredMethod(
+            "configureYears",
+            Timeline::class.java,
+            Journey::class.java,
+            Int::class.javaPrimitiveType,
+            Boolean::class.javaPrimitiveType,
+            List::class.java,
+        ).apply { isAccessible = true }
+        configureYearsMethod.invoke(activity, timeline, journey, 0, false, listOf(2026))
+
+        assertEquals(1, getPrivateField(activity, "selectedStartMonth"))
+        assertEquals(12, getPrivateField(activity, "selectedEndMonth"))
+        val currentPeriodMethod = MainActivity::class.java.getDeclaredMethod("currentPeriod").apply { isAccessible = true }
+        assertEquals(TimelinePeriod.sameYear(2026), currentPeriodMethod.invoke(activity))
+    }
+
+    private fun getPrivateField(activity: MainActivity, name: String): Any? =
+        MainActivity::class.java.getDeclaredField(name).apply { isAccessible = true }.get(activity)
 
     private fun setPrivateField(activity: MainActivity, name: String, value: Any?) {
         MainActivity::class.java.getDeclaredField(name).apply { isAccessible = true }.set(activity, value)

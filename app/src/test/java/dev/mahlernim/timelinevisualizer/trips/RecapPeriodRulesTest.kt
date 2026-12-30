@@ -39,6 +39,21 @@ class RecapPeriodRulesTest {
     }
 
     @Test
+    fun monthlyTimelinePeriodDefaultsNullEndAndMovesInvalidEndForward() {
+        val multiMonth = RecapPeriodRules.monthlyTimelinePeriod(YearMonth.of(2025, 11), YearMonth.of(2026, 2))
+        assertEquals(YearMonth.of(2025, 11), multiMonth.start)
+        assertEquals(YearMonth.of(2026, 2), multiMonth.endInclusive)
+
+        val singleMonth = RecapPeriodRules.monthlyTimelinePeriod(YearMonth.of(2026, 5))
+        assertEquals(YearMonth.of(2026, 5), singleMonth.start)
+        assertEquals(YearMonth.of(2026, 5), singleMonth.endInclusive)
+
+        val inverted = RecapPeriodRules.monthlyTimelinePeriod(YearMonth.of(2026, 12), YearMonth.of(2026, 1))
+        assertEquals(YearMonth.of(2026, 12), inverted.start)
+        assertEquals(YearMonth.of(2026, 12), inverted.endInclusive)
+    }
+
+    @Test
     fun customDefaultUsesCurrentYearOnlyWhenCovered() {
         assertEquals(
             LocalDate.parse("2026-01-01") to LocalDate.parse("2026-08-23"),
