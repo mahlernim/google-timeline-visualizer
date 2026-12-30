@@ -23,6 +23,14 @@ object RecapPeriodRules {
         return start.atDay(1) to normalizedEnd.atEndOfMonth()
     }
 
+    fun monthlyTimelinePeriod(start: YearMonth, end: YearMonth? = null): TimelinePeriod {
+        val normalizedEnd = (end ?: start).coerceAtLeast(start)
+        return TimelinePeriod(
+            start = start,
+            endInclusive = normalizedEnd,
+        )
+    }
+
     fun customDefault(
         availableStart: LocalDate,
         availableEnd: LocalDate,
