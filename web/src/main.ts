@@ -17,6 +17,7 @@ import {
   DEFAULT_RAW_ACCURACY,
   validateWebSettings,
   defaultSimpleQuality,
+  readDefaultQualityEnvironment,
   resolveSimpleQuality,
   isSimpleQualityPreset,
   formatSimpleModeSummary,
@@ -963,7 +964,7 @@ window.addEventListener('pageshow', (event) => {
   if (event.persisted) {
     step = 0;
     form.reset();
-    simpleQuality.value = defaultSimpleQuality(ios);
+    simpleQuality.value = defaultSimpleQuality(readDefaultQualityEnvironment(layout, inApp));
     unitSelect.value = unitPreference;
     advanced.checked = false;
     usedImageMapFallback = false;
@@ -976,7 +977,7 @@ window.addEventListener('pageshow', (event) => {
 });
 // Browsers may restore form values, including 4K settings. A fresh session starts with its platform default.
 form.reset();
-simpleQuality.value = defaultSimpleQuality(ios);
+simpleQuality.value = defaultSimpleQuality(readDefaultQualityEnvironment(layout, inApp));
 advanced.checked = false;
 language.value = languagePreference;
 unitSelect.value = unitPreference;

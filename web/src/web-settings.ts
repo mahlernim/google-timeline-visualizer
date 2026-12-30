@@ -23,8 +23,57 @@ export function isSimpleQualityPreset(value: string): value is SimpleQualityPres
   return value === '480' || value === '720' || value === '1080';
 }
 
-export function defaultSimpleQuality(ios: boolean): SimpleQualityPreset {
-  return ios ? '720' : '480';
+export interface DefaultQualityEnvironment {
+  readonly layout: PlatformLayout;
+  readonly inAppBrowser?: boolean;
+  readonly deviceMemoryGb?: number;
+  readonly hardwareConcurrency?: number;
+  readonly saveData?: boolean;
+}
+
+function positiveFinite(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined;
+}
+
+export function readDefaultQualityEnvironment(
+  layout: PlatformLayout,
+  inAppBrowser: boolean,
+): DefaultQualityEnvironment {
+  if (typeof navigator === 'undefined') {
+    return { layout, inAppBrowser };
+  }
+  const nav = navigator as Navigator & {
+    deviceMemory?: unknown;
+    connection?: { saveData?: unknown };
+  };
+  return {
+    layout,
+    inAppBrowser,
+    deviceMemoryGb: positiveFinite(nav.deviceMemory),
+    hardwareConcurrency: positiveFinite(nav.hardwareConcurrency),
+    saveData: nav.connection?.saveData === true,
+  };
+}
+
+export function defaultSimpleQuality(env: DefaultQualityEnvironment): SimpleQualityPreset {
+  const memoryGb = positiveFinite(env.deviceMemoryGb);
+  const cores = positiveFinite(env.hardwareConcurrency);
+  if (env.layout === 'other') {
+    if (env.saveData === true || (memoryGb !== undefined && memoryGb <= 4) || (cores !== undefined && cores <= 2)) {
+      return '720';
+    }
+    return '1080';
+  }
+  if (env.inAppBrowser === true || env.saveData === true) {
+    return '480';
+  }
+  if (env.layout === 'ios') {
+    return '720';
+  }
+  if (memoryGb !== undefined && memoryGb >= 8 && cores !== undefined && cores >= 6) {
+    return '720';
+  }
+  return '480';
 }
 
 export function resolveSimpleQuality(value: string): SimpleQualityConfig {

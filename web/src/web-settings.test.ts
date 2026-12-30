@@ -33,9 +33,30 @@ describe('web preset validation', () => {
     expect(validateWebSettings(NaN, 15, 15)).toBe(false);
   });
 
-  it('defaults iOS to 720p at 30 fps and non-iOS to 480p at 15 fps', () => {
-    expect(defaultSimpleQuality(true)).toBe('720');
-    expect(defaultSimpleQuality(false)).toBe('480');
+  it('selects default simple quality from device layout, capabilities, and save-data hints', () => {
+    // Desktop / other
+    expect(defaultSimpleQuality({ layout: 'other', deviceMemoryGb: 8, hardwareConcurrency: 8 })).toBe('1080');
+    expect(defaultSimpleQuality({ layout: 'other', hardwareConcurrency: 8 })).toBe('1080');
+    expect(defaultSimpleQuality({ layout: 'other', deviceMemoryGb: 4, hardwareConcurrency: 8 })).toBe('720');
+    expect(defaultSimpleQuality({ layout: 'other', deviceMemoryGb: 8, hardwareConcurrency: 2 })).toBe('720');
+    expect(defaultSimpleQuality({ layout: 'other', deviceMemoryGb: 8, hardwareConcurrency: 8, saveData: true })).toBe('720');
+
+    // iOS
+    expect(defaultSimpleQuality({ layout: 'ios' })).toBe('720');
+    expect(defaultSimpleQuality({ layout: 'ios', inAppBrowser: true })).toBe('480');
+    expect(defaultSimpleQuality({ layout: 'ios', saveData: true })).toBe('480');
+
+    // Android
+    expect(defaultSimpleQuality({ layout: 'android', deviceMemoryGb: 8, hardwareConcurrency: 8 })).toBe('720');
+    expect(defaultSimpleQuality({ layout: 'android', deviceMemoryGb: 8, hardwareConcurrency: 6 })).toBe('720');
+    expect(defaultSimpleQuality({ layout: 'android', deviceMemoryGb: 4, hardwareConcurrency: 8 })).toBe('480');
+    expect(defaultSimpleQuality({ layout: 'android', hardwareConcurrency: 8 })).toBe('480');
+    expect(defaultSimpleQuality({ layout: 'android', deviceMemoryGb: 8, hardwareConcurrency: 8, inAppBrowser: true })).toBe('480');
+    expect(defaultSimpleQuality({ layout: 'android', deviceMemoryGb: 8, hardwareConcurrency: 8, saveData: true })).toBe('480');
+
+    // Non-finite or zero values fall back safely
+    expect(defaultSimpleQuality({ layout: 'other', deviceMemoryGb: Number.NaN, hardwareConcurrency: 0 })).toBe('1080');
+    expect(defaultSimpleQuality({ layout: 'android', deviceMemoryGb: Number.NaN, hardwareConcurrency: 0 })).toBe('480');
 
     expect(resolveSimpleQuality('480')).toEqual({ preset: '480', resolution: 480, frameRate: 15 });
     expect(resolveSimpleQuality('720')).toEqual({ preset: '720', resolution: 720, frameRate: 30 });
