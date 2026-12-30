@@ -98,7 +98,7 @@ export const en: Strings = {
   frameRateValue: '{fps} fps',
   frameRateHelp: 'Higher frame rates look smoother but take longer and create larger files.',
   privacyNoticeTitle: 'Before loading the map',
-  privacyNoticeBody: 'Your Timeline file is never uploaded. CARTO receives the tile coordinates for map areas in the selected journey, along with normal network information such as your IP address. This may reveal places in your Timeline to CARTO.',
+  privacyNoticeBody: 'Your Timeline file is never uploaded. Map tile coordinates for areas in the selected journey, along with normal network information such as your IP address, are sent to CARTO or our Cloudflare-hosted Protomaps map server. This may reveal places in your Timeline to those map providers.',
   mapConsentLabel: 'I understand and want to load the map',
   osmContributors: '© OpenStreetMap contributors',
   privacyPolicyLink: 'Read the web app privacy policy',
@@ -122,7 +122,7 @@ export const en: Strings = {
   downloadButton: 'Download MP4',
 
   footerNoAccount: 'No account, location permission, or Timeline upload is required.',
-  footerMapAttribution: 'Map data © OpenStreetMap contributors and © CARTO.',
+  footerMapAttribution: 'Map data © OpenStreetMap contributors, © CARTO, and © Protomaps.',
   footerThirdPartyNotices: 'Third-party notices',
   openTestingLink: 'Android app · Join Google Play open testing',
 
@@ -175,7 +175,7 @@ export const en: Strings = {
   periodRange: '{start} – {end}',
 
   errorAccuracyLimit: 'Enter a non-negative accuracy limit, or leave it blank.',
-  errorMapConsent: 'Confirm the map privacy notice before requesting map resources from CARTO.',
+  errorMapConsent: 'Confirm the map privacy notice before requesting map resources.',
   errorMalformedJson: 'This is not a valid or complete JSON file. Choose the exported Timeline.json or location-history.json file instead of a ZIP archive or another file type.',
   errorEmptyFile: 'This file is empty. Wait for the Timeline export to finish saving, make sure the file is fully saved on this device and is not 0 bytes, then choose Timeline.json or location-history.json again.',
   errorTruncatedJson: 'This JSON file appears incomplete or cut off. Wait for the Timeline export to finish saving, then choose the complete local Timeline.json or location-history.json file.',

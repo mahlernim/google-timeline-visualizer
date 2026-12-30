@@ -98,7 +98,7 @@ export const de: Strings = {
   frameRateValue: '{fps} fps',
   frameRateHelp: 'Höhere Bildraten wirken flüssiger, benötigen aber mehr Zeit und erzeugen größere Dateien.',
   privacyNoticeTitle: 'Vor dem Laden der Karte',
-  privacyNoticeBody: 'Ihre Timeline-Datei wird niemals hochgeladen. CARTO erhält die Kachelkoordinaten der Kartenbereiche in der ausgewählten Reise zusammen mit normalen Netzwerkinformationen wie Ihrer IP-Adresse. Dadurch können Orte in Ihrer Timeline gegenüber CARTO offengelegt werden.',
+  privacyNoticeBody: 'Ihre Timeline-Datei wird niemals hochgeladen. Die Kachelkoordinaten der Kartenbereiche in der ausgewählten Reise sowie normale Netzwerkinformationen wie Ihre IP-Adresse werden an CARTO oder unseren über Cloudflare gehosteten Protomaps-Kartenserver gesendet. Dadurch können Orte in Ihrer Timeline gegenüber diesen Kartenanbietern offengelegt werden.',
   mapConsentLabel: 'Ich habe verstanden und möchte die Karte laden',
   osmContributors: '© OpenStreetMap-Mitwirkende',
   privacyPolicyLink: 'Datenschutzrichtlinie der Web-App lesen',
@@ -122,7 +122,7 @@ export const de: Strings = {
   downloadButton: 'MP4 herunterladen',
 
   footerNoAccount: 'Kein Konto, keine Standortberechtigung und kein Timeline-Upload erforderlich.',
-  footerMapAttribution: 'Kartendaten © OpenStreetMap-Mitwirkende und © CARTO.',
+  footerMapAttribution: 'Kartendaten © OpenStreetMap-Mitwirkende, © CARTO und © Protomaps.',
   footerThirdPartyNotices: 'Hinweise zu Drittanbietern',
   openTestingLink: 'Android-App · Am offenen Google Play-Test teilnehmen',
 
@@ -175,7 +175,7 @@ export const de: Strings = {
   periodRange: '{start} – {end}',
 
   errorAccuracyLimit: 'Null oder eine positive Zahl eingeben oder das Feld leer lassen.',
-  errorMapConsent: 'Bestätigen Sie den Datenschutzhinweis zur Karte, bevor Kartenressourcen von CARTO angefordert werden.',
+  errorMapConsent: 'Bestätigen Sie den Datenschutzhinweis zur Karte, bevor Kartenressourcen angefordert werden.',
   errorMalformedJson: 'Diese Datei enthält kein gültiges oder vollständiges JSON. Wähle die exportierte Datei Timeline.json oder location-history.json statt eines ZIP-Archivs oder eines anderen Dateityps.',
   errorEmptyFile: 'Diese Datei ist leer. Warte, bis der Export vollständig gespeichert wurde, prüfe, ob die Datei komplett auf diesem Gerät liegt und nicht 0 Byte groß ist, und wähle Timeline.json oder location-history.json erneut aus.',
   errorTruncatedJson: 'Diese JSON-Datei scheint unvollständig oder abgeschnitten zu sein. Warte, bis der Timeline-Export vollständig gespeichert wurde, und wähle dann die vollständige lokale Datei Timeline.json oder location-history.json.',

@@ -91,7 +91,7 @@ export const vi: Strings = {
     "Tốc độ khung hình cao hơn mượt hơn nhưng mất nhiều thời gian hơn và tạo tệp lớn hơn.",
   privacyNoticeTitle: "Trước khi tải bản đồ",
   privacyNoticeBody:
-    "Tệp Dòng thời gian của bạn không bao giờ được tải lên. CARTO nhận tọa độ ô bản đồ của khu vực trong hành trình đã chọn, cùng thông tin mạng thông thường như địa chỉ IP. Điều này có thể tiết lộ các địa điểm trong Dòng thời gian của bạn cho CARTO.",
+    "Tệp Dòng thời gian của bạn không bao giờ được tải lên. Tọa độ ô bản đồ của khu vực trong hành trình đã chọn, cùng thông tin mạng thông thường như địa chỉ IP, được gửi tới CARTO hoặc máy chủ bản đồ Protomaps lưu trữ trên Cloudflare của nhà phát triển. Điều này có thể tiết lộ các địa điểm trong Dòng thời gian của bạn cho các nhà cung cấp bản đồ đó.",
   mapConsentLabel: "Tôi hiểu và muốn tải bản đồ",
   osmContributors: "© các cộng tác viên OpenStreetMap",
   privacyPolicyLink: "Đọc chính sách quyền riêng tư của ứng dụng web",
@@ -115,7 +115,7 @@ export const vi: Strings = {
   footerNoAccount:
     "Không cần tài khoản ứng dụng, quyền vị trí hay tải Dòng thời gian lên.",
   footerMapAttribution:
-    "Dữ liệu bản đồ © các cộng tác viên OpenStreetMap và © CARTO.",
+    "Dữ liệu bản đồ © các cộng tác viên OpenStreetMap, © CARTO và © Protomaps.",
   footerThirdPartyNotices: "Thông báo của bên thứ ba",
   openTestingLink: "Ứng dụng Android · Tham gia thử nghiệm mở trên Google Play",
   rawOnlyDialogTitle: "Chỉ tìm thấy dữ liệu vị trí thô",
@@ -156,7 +156,7 @@ export const vi: Strings = {
   periodRange: "{start} – {end}",
   errorAccuracyLimit: "Nhập giới hạn độ chính xác không âm hoặc để trống.",
   errorMapConsent:
-    "Hãy xác nhận thông báo quyền riêng tư của bản đồ trước khi yêu cầu tài nguyên bản đồ từ CARTO.",
+    "Hãy xác nhận thông báo quyền riêng tư của bản đồ trước khi yêu cầu tài nguyên bản đồ.",
   errorMalformedJson:
     "Đây không phải tệp JSON hợp lệ hoặc đầy đủ. Hãy chọn tệp Timeline.json hoặc location-history.json đã xuất thay vì tệp ZIP hoặc loại tệp khác.",
   errorEmptyFile:

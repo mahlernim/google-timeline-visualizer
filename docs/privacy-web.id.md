@@ -2,7 +2,7 @@
 
 [English](privacy-web.md) · [Bahasa Melayu](privacy-web.ms.md)
 
-**Tanggal berlaku:** 25 Desember 2026
+**Tanggal berlaku:** 30 Desember 2026
 
 **Pengembang:** MahlerLab
 
@@ -30,6 +30,8 @@ Aplikasi web tidak mengirim JSON Linimasa, daftar rute lengkap, judul, frame vid
 
 Berdasarkan Ketentuan Peta Dasar CARTO saat ini, CARTO memproses informasi permintaan atas nama pengembang, memotong alamat IP saat permintaan masuk, dan menyimpan log permintaan yang dihasilkan di Amerika Serikat selama 30 hari. CARTO juga dapat memproses informasi ini berdasarkan pemberitahuan privasi dan perjanjian pemrosesan datanya.
 
+Selama peluncuran bertahap atau pengujian peta vektor OpenStreetMap/Protomaps yang di-host sendiri, petak peta vektor serta aset peta statis (font dan sprite) juga dapat diminta dari endpoint Cloudflare Workers dan R2 milik pengembang (`tiles.ahn-lab.org` dan `map-assets.ahn-lab.org`). Seperti halnya CARTO, permintaan tersebut hanya berisi koordinat petak dan metadata jaringan standar seperti alamat IP serta agen pengguna, bukan file Linimasa, daftar rute, judul, atau video yang dihasilkan. Log pemanggilan (invocation logs) dan trace Worker dinonaktifkan pada `tiles.ahn-lab.org` sehingga URL permintaan yang memuat koordinat petak tidak disimpan di log observabilitas Cloudflare Workers, dan diagnostik kesalahan tidak mencatat koordinat petak `x` maupun `y`. Perutean edge dan perlindungan keamanan standar Cloudflare tetap berlaku sesuai Kebijakan Privasi Cloudflare.
+
 ## Status iklan dan persetujuan
 
 Halaman arahan web dan aplikasi web menampilkan iklan manual Google AdSense pada slot iklan yang diberi label jelas. Iklan otomatis tidak diaktifkan.
@@ -46,7 +48,7 @@ Data Linimasa yang dipilih tetap berada di halaman browser saat ini. Di browser 
 
 Service worker dapat meng-cache file aplikasi statis agar antarmuka dapat dimuat dengan andal. Service worker tidak meng-cache JSON Linimasa yang dipilih atau MP4 yang dihasilkan. Menutup atau memuat ulang halaman akan menghapus data Linimasa yang aktif. Setelan situs browser dapat digunakan untuk menghapus file aplikasi yang di-cache dan penyimpanan lokal sementara.
 
-Perender menyimpan sumber daya peta dan gambar latar belakang yang dapat digunakan kembali di memori halaman saat menyiapkan atau merender perjalanan, lalu melepaskannya saat pekerjaan selesai atau dibatalkan. Service worker aplikasi tidak menyimpan sumber daya CARTO. Browser dapat meng-cache respons jaringan sesuai header HTTP penyedia.
+Perender menyimpan sumber daya peta dan gambar latar belakang yang dapat digunakan kembali di memori halaman saat menyiapkan atau merender perjalanan, lalu melepaskannya saat pekerjaan selesai atau dibatalkan. Service worker aplikasi tidak menyimpan sumber daya peta CARTO atau Protomaps. Browser dapat meng-cache respons jaringan sesuai header HTTP penyedia.
 
 ## Pihak ketiga
 

@@ -98,7 +98,7 @@ export const zhCN: Strings = {
   frameRateValue: '{fps} fps',
   frameRateHelp: '帧率越高，画面越流畅，但创建时间更长，文件也更大。',
   privacyNoticeTitle: '加载地图之前',
-  privacyNoticeBody: '您的 Timeline 文件绝不会上传。CARTO 会收到所选旅程中地图区域的图块坐标，以及 IP 地址等常规网络信息。这可能会向 CARTO 透露您 Timeline 中的地点。',
+  privacyNoticeBody: '您的 Timeline 文件绝不会上传。所选旅程中地图区域的图块坐标以及 IP 地址等常规网络信息会发送到 CARTO 或我们托管在 Cloudflare 上的 Protomaps 地图服务器。这可能会向这些地图服务提供方透露您 Timeline 中的地点。',
   mapConsentLabel: '我已了解，希望加载地图',
   osmContributors: '© OpenStreetMap 贡献者',
   privacyPolicyLink: '阅读网页版隐私政策',
@@ -122,7 +122,7 @@ export const zhCN: Strings = {
   downloadButton: '下载 MP4',
 
   footerNoAccount: '无需账号或位置权限，也不会上传 Timeline。',
-  footerMapAttribution: '地图数据 © OpenStreetMap 贡献者与 © CARTO。',
+  footerMapAttribution: '地图数据 © OpenStreetMap 贡献者、© CARTO 与 © Protomaps。',
   footerThirdPartyNotices: '第三方声明',
   openTestingLink: 'Android 应用 · 加入 Google Play 公开测试',
 
@@ -169,7 +169,7 @@ export const zhCN: Strings = {
   periodRange: '{start} – {end}',
 
   errorAccuracyLimit: '请输入非负的精度上限，或者留空。',
-  errorMapConsent: '在向 CARTO 请求地图资源之前，请先确认地图隐私声明。',
+  errorMapConsent: '在请求地图资源之前，请先确认地图隐私声明。',
   errorMalformedJson: '此文件不是有效或完整的 JSON 文件。请选择导出的 Timeline.json 或 location-history.json，而不是 ZIP 压缩包或其他文件类型。',
   errorEmptyFile: '此文件为空。请等待时间轴导出保存完成，确认文件已完整保存在设备上且不是 0 字节，然后重新选择 Timeline.json 或 location-history.json。',
   errorTruncatedJson: '此 JSON 文件似乎不完整或被截断。请等待 Timeline 导出保存完成，然后选择保存在本地的完整 Timeline.json 或 location-history.json 文件。',

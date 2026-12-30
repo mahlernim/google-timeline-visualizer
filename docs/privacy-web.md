@@ -2,7 +2,7 @@
 
 [Bahasa Indonesia](privacy-web.id.md) · [Bahasa Melayu](privacy-web.ms.md)
 
-**Effective date:** December 25, 2026
+**Effective date:** December 30, 2026
 
 **Developer:** MahlerLab
 
@@ -67,7 +67,11 @@ requested from the developer's Cloudflare Workers and R2 endpoints
 (`tiles.ahn-lab.org` and `map-assets.ahn-lab.org`). As with CARTO, those
 requests include only tile coordinates and standard network metadata such as the
 IP address and user agent, never your Timeline file, route list, titles, or
-generated video.
+generated video. Worker invocation logs and traces are disabled on
+`tiles.ahn-lab.org` so request URLs containing tile coordinates are not stored
+in Cloudflare Workers observability logs, and error diagnostics omit tile `x`
+and `y` coordinates. Standard Cloudflare edge routing and security protections
+still apply under Cloudflare's Privacy Policy.
 
 ## Advertising status and consent
 
@@ -113,7 +117,7 @@ be used to remove cached application files and temporary local storage.
 
 The renderer keeps map resources and a reusable background image in page memory
 while preparing or rendering a journey, then releases them when the work finishes
-or is cancelled. The application service worker does not store CARTO resources.
+or is cancelled. The application service worker does not store CARTO or Protomaps map resources.
 The browser may cache network responses according to the provider's HTTP headers.
 
 ## Third parties
