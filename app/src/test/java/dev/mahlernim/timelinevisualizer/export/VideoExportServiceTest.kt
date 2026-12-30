@@ -93,6 +93,36 @@ class VideoExportServiceTest {
     }
 
     @Test
+    fun failureResultUsesItsOwnNotificationIdAndReplacesAStaleResult() {
+        VideoExportRequestStore(context).clear()
+        val service = controller.get()
+        notificationManager.notify(
+            VideoExportService.RESULT_NOTIFICATION_ID,
+            service.buildCompletedNotification(Uri.parse("content://example/video/old"), "Old video"),
+        )
+
+        controller.startCommand(0, 1)
+        assertEquals(VideoExportService.NOTIFICATION_ID, shadowOf(service).lastForegroundNotificationId)
+        assertTrue(
+            notificationManager.activeNotifications.none { it.id == VideoExportService.RESULT_NOTIFICATION_ID },
+        )
+
+        repeat(100) {
+            shadowOf(Looper.getMainLooper()).idle()
+            val result = notificationManager.activeNotifications
+                .firstOrNull { it.id == VideoExportService.RESULT_NOTIFICATION_ID }
+            if (result != null) {
+                assertEquals(Notification.CATEGORY_ERROR, result.notification.category)
+                VideoExportService.clearNotification(context)
+                assertTrue(notificationManager.activeNotifications.isEmpty())
+                return
+            }
+            Thread.sleep(10)
+        }
+        fail("Failure result was not posted")
+    }
+
+    @Test
     fun completedNotificationUsesExplicitAppActions() {
         val uri = Uri.parse("content://example/video/completed")
         val notification = controller.get().buildCompletedNotification(uri, "Completed video")
