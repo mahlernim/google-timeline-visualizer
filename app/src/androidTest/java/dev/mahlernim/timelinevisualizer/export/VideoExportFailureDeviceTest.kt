@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.ParcelFileDescriptor
 import androidx.test.core.app.ApplicationProvider
 import androidx.core.app.NotificationCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -38,9 +39,13 @@ class VideoExportFailureDeviceTest {
         requestStore.clear()
         VideoExportCoordinator.resetForTest()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(
-                "pm grant ${context.packageName} ${Manifest.permission.POST_NOTIFICATIONS}",
-            ).close()
+            // Read to the end so the grant has finished before anything is posted.
+            ParcelFileDescriptor.AutoCloseInputStream(
+                InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(
+                    "pm grant ${context.packageName} ${Manifest.permission.POST_NOTIFICATIONS}",
+                ),
+            ).use { it.readBytes() }
+            assertTrue("Notifications are disabled", notificationManager.areNotificationsEnabled())
         }
     }
 
@@ -96,11 +101,30 @@ class VideoExportFailureDeviceTest {
         assertNotEquals(originalOutput.toString(), requestStore.load()!!.outputUri)
     }
 
+    @Test
+    fun failureNotificationSurvivesForegroundNotificationRemoval() {
+        context.startActivity(
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+
+        // Without a saved request the export fails at once, which leaves the least time between
+        // removing the foreground notification and posting the result.
+        repeat(10) {
+            VideoExportService.clearNotification(context)
+            waitUntil { notificationManager.activeNotifications.none { it.id == VideoExportService.RESULT_NOTIFICATION_ID } }
+            stateStore.clear()
+            VideoExportService.start(context)
+            waitUntil { stateStore.load().status == VideoExportStatus.FAILED }
+            waitForResultNotification()
+        }
+    }
+
     private fun waitForResultNotification(): Notification {
         var notification: Notification? = null
         waitUntil {
             notification = notificationManager.activeNotifications
-                .firstOrNull { it.id == VideoExportService.NOTIFICATION_ID }
+                .firstOrNull { it.id == VideoExportService.RESULT_NOTIFICATION_ID }
                 ?.notification
             notification?.category == Notification.CATEGORY_ERROR
         }

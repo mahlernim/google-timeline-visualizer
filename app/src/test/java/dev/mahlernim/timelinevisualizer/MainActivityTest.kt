@@ -2341,7 +2341,7 @@ class MainActivityTest {
             ),
         )
         manager.notify(
-            VideoExportService.NOTIFICATION_ID,
+            VideoExportService.RESULT_NOTIFICATION_ID,
             Notification.Builder(context, testNotificationChannel)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
                 .setContentTitle("Completed video")
@@ -2351,7 +2351,7 @@ class MainActivityTest {
 
     private fun assertCompletionNotificationDismissed() {
         val active = context.getSystemService(NotificationManager::class.java).activeNotifications
-        assertTrue(active.none { it.id == VideoExportService.NOTIFICATION_ID })
+        assertTrue(active.none { it.id == VideoExportService.RESULT_NOTIFICATION_ID })
     }
 
     private fun assertCompactButtons() {

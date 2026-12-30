@@ -84,6 +84,7 @@ class VideoExportService : Service() {
     private fun startExport() {
         if (exportJob?.isActive == true) return
         startVideoForeground(buildStartingNotification())
+        notificationManager.cancel(RESULT_NOTIFICATION_ID)
         launchTrackedOperation {
             var request: VideoExportRequest? = null
             var startedAtMillis: Long? = null
@@ -186,7 +187,7 @@ class VideoExportService : Service() {
             )
             publish(completed)
             finishForeground()
-            notificationManager.notify(NOTIFICATION_ID, buildCompletedNotification(uri, request.title))
+            notificationManager.notify(RESULT_NOTIFICATION_ID, buildCompletedNotification(uri, request.title))
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Throwable) {
@@ -208,7 +209,7 @@ class VideoExportService : Service() {
             ),
         )
         finishForeground()
-        notificationManager.notify(NOTIFICATION_ID, buildCancelledNotification())
+        notificationManager.notify(RESULT_NOTIFICATION_ID, buildCancelledNotification())
     }
 
     private fun cancelExport() {
@@ -235,7 +236,7 @@ class VideoExportService : Service() {
             ),
         )
         finishForeground()
-        notificationManager.notify(NOTIFICATION_ID, buildFailedNotification(failure))
+        notificationManager.notify(RESULT_NOTIFICATION_ID, buildFailedNotification(failure))
     }
 
     private fun launchTrackedOperation(block: suspend () -> Unit) {
@@ -481,6 +482,10 @@ class VideoExportService : Service() {
         private const val CHANNEL_ID = "video_creation"
         private const val COMPLETION_CHANNEL_ID = "video_completion"
         internal const val NOTIFICATION_ID = 4102
+
+        // Android removes the foreground notification asynchronously after stopForeground, so a
+        // result posted under NOTIFICATION_ID can be cancelled by that removal.
+        internal const val RESULT_NOTIFICATION_ID = 4108
         private const val NOTIFICATION_UPDATE_INTERVAL_MS = 500L
         private const val OPEN_APP_REQUEST_CODE = 4103
         private const val CANCEL_REQUEST_CODE = 4104
@@ -515,7 +520,10 @@ class VideoExportService : Service() {
         }
 
         fun clearNotification(context: Context) {
-            context.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
+            context.getSystemService(NotificationManager::class.java)?.run {
+                cancel(NOTIFICATION_ID)
+                cancel(RESULT_NOTIFICATION_ID)
+            }
         }
     }
 }
