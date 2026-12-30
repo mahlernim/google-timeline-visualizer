@@ -37,7 +37,8 @@ private val TRIP_ZONE_ALIASES: Map<String, Set<String>> = mapOf(
     "sharjah" to setOf("Asia/Dubai"),
     "ajman" to setOf("Asia/Dubai"),
     "al ain" to setOf("Asia/Dubai"),
-    "ast" to setOf("Asia/Riyadh"),
+    // AST is both Arabia Standard Time and Atlantic Standard Time.
+    "ast" to setOf("Asia/Riyadh", "America/Halifax", "America/Puerto_Rico", "Atlantic/Bermuda"),
     "saudi" to setOf("Asia/Riyadh"),
     "saudi arabia" to setOf("Asia/Riyadh"),
     "ksa" to setOf("Asia/Riyadh"),

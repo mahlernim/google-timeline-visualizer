@@ -133,11 +133,14 @@ class TripZonePickerTest {
     @Test
     fun matchesGccSriLankaAndPakistanAliases() {
         val zones = listOf(
+            "America/Halifax",
+            "America/Puerto_Rico",
             "Asia/Colombo",
             "Asia/Dubai",
             "Asia/Karachi",
             "Asia/Kolkata",
             "Asia/Riyadh",
+            "Atlantic/Bermuda",
             "Europe/Astrakhan",
             "Pacific/Easter",
             "US/Eastern",
@@ -145,7 +148,7 @@ class TripZonePickerTest {
 
         val expectedFirst = mapOf(
             "Asia/Dubai" to listOf("GST", "UAE", "United Arab Emirates", "Abu Dhabi", "Sharjah", "Ajman", "Al Ain", "Dubai"),
-            "Asia/Riyadh" to listOf("AST", "Saudi", "Saudi Arabia", "KSA", "Jeddah", "Mecca", "Makkah", "Medina", "Madinah", "Dammam", "Khobar", "Al Khobar", "Riyadh"),
+            "Asia/Riyadh" to listOf("Saudi", "Saudi Arabia", "KSA", "Jeddah", "Mecca", "Makkah", "Medina", "Madinah", "Dammam", "Khobar", "Al Khobar", "Riyadh"),
             "Asia/Colombo" to listOf("SLST", "Sri Lanka", "Kandy", "Galle", "Negombo", "Colombo"),
             "Asia/Karachi" to listOf("PKT", "Pakistan", "Lahore", "Islamabad", "Rawalpindi", "Faisalabad", "Karachi"),
         )
@@ -159,10 +162,18 @@ class TripZonePickerTest {
         }
 
         val astResults = filterTripZones(zones, "AST")
-        assertEquals("Asia/Riyadh", astResults.first())
-        assertTrue(astResults.contains("Europe/Astrakhan"))
-        assertTrue(astResults.contains("Pacific/Easter"))
-        assertTrue(astResults.contains("US/Eastern"))
+        assertEquals(
+            listOf(
+                "America/Halifax",
+                "America/Puerto_Rico",
+                "Asia/Riyadh",
+                "Atlantic/Bermuda",
+                "Europe/Astrakhan",
+                "Pacific/Easter",
+                "US/Eastern",
+            ),
+            astResults,
+        )
 
         val sriPrefix = filterTripZones(zones, "sri")
         assertEquals(listOf("Asia/Colombo"), sriPrefix)
