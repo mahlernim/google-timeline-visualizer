@@ -1,0 +1,39 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "timeline-visualizer-tiles",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-30",
+  "compatibility_flags": ["nodejs_compat"],
+  // Disable uncached *.workers.dev so all traffic goes through tiles.ahn-lab.org edge cache + WAF.
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "tiles.ahn-lab.org",
+      "custom_domain": true
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "timeline-visualizer-tiles"
+    }
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://ahn-lab.org,http://localhost:5173,http://127.0.0.1:5173",
+    "ALLOWED_ARCHIVES": "planet-z13",
+    "CACHE_CONTROL": "public, max-age=2592000, immutable",
+    "PUBLIC_HOSTNAME": "tiles.ahn-lab.org",
+    "ENFORCE_ORIGIN": "true"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.05
+    }
+  }
+}
