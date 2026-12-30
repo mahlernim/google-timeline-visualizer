@@ -129,4 +129,56 @@ class TripZonePickerTest {
         assertTrue(indPrefix.contains("Australia/Lindeman"))
         assertEquals(indPrefix.size, indPrefix.toSet().size)
     }
+
+    @Test
+    fun matchesGccSriLankaAndPakistanAliases() {
+        val zones = listOf(
+            "America/Halifax",
+            "America/Puerto_Rico",
+            "Asia/Colombo",
+            "Asia/Dubai",
+            "Asia/Karachi",
+            "Asia/Kolkata",
+            "Asia/Riyadh",
+            "Atlantic/Bermuda",
+            "Europe/Astrakhan",
+            "Pacific/Easter",
+            "US/Eastern",
+        )
+
+        val expectedFirst = mapOf(
+            "Asia/Dubai" to listOf("GST", "UAE", "United Arab Emirates", "Abu Dhabi", "Sharjah", "Ajman", "Al Ain", "Dubai"),
+            "Asia/Riyadh" to listOf("Saudi", "Saudi Arabia", "KSA", "Jeddah", "Mecca", "Makkah", "Medina", "Madinah", "Dammam", "Khobar", "Al Khobar", "Riyadh"),
+            "Asia/Colombo" to listOf("SLST", "Sri Lanka", "Kandy", "Galle", "Negombo", "Colombo"),
+            "Asia/Karachi" to listOf("PKT", "Pakistan", "Lahore", "Islamabad", "Rawalpindi", "Faisalabad", "Karachi"),
+        )
+
+        for ((expectedZone, queries) in expectedFirst) {
+            for (query in queries) {
+                val result = filterTripZones(zones, query)
+                assertEquals("Expected $expectedZone first for $query", expectedZone, result.firstOrNull())
+                assertEquals("Expected no duplicates for $query", result.size, result.toSet().size)
+            }
+        }
+
+        val astResults = filterTripZones(zones, "AST")
+        assertEquals(
+            listOf(
+                "America/Halifax",
+                "America/Puerto_Rico",
+                "Asia/Riyadh",
+                "Atlantic/Bermuda",
+                "Europe/Astrakhan",
+                "Pacific/Easter",
+                "US/Eastern",
+            ),
+            astResults,
+        )
+
+        val sriPrefix = filterTripZones(zones, "sri")
+        assertEquals(listOf("Asia/Colombo"), sriPrefix)
+
+        val pakPrefix = filterTripZones(zones, "pak")
+        assertEquals(listOf("Asia/Karachi"), pakPrefix)
+    }
 }
