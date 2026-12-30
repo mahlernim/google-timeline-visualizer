@@ -1,5 +1,5 @@
 import type { PlatformLayout } from './device';
-import { AppError, EncoderError, TileLoadError, VectorMapError } from './errors';
+import { AppError, EncoderError, TileLoadError, VectorMapError, type VectorMapFailureReason } from './errors';
 import { ImportError } from './import-types';
 import type { MapAssignment, VectorMapProvider } from './vector-provider';
 import type { VideoAspectRatio } from './video-format';
@@ -104,11 +104,20 @@ export interface AnalyticsEventMap {
   map_consent_accept: { map_style: MapStyleValue; map_provider?: VectorMapProvider; map_assignment?: MapAssignment } & DeviceContext;
   preview_start: { map_style: MapStyleValue; map_provider?: VectorMapProvider; map_assignment?: MapAssignment; aspect_ratio: VideoAspectRatio } & DeviceContext;
   preview_complete: { map_style: MapStyleValue; map_provider?: VectorMapProvider; map_assignment?: MapAssignment; aspect_ratio: VideoAspectRatio } & DeviceContext;
-  preview_error: { map_style: MapStyleValue; map_provider?: VectorMapProvider; map_assignment?: MapAssignment; error_code: PreviewErrorCode } & DeviceContext;
+  preview_error: {
+    map_style: MapStyleValue;
+    map_provider?: VectorMapProvider;
+    map_assignment?: MapAssignment;
+    error_code: PreviewErrorCode;
+    vector_fail_reason?: VectorMapFailureReason;
+  } & DeviceContext;
   export_blocked: ExportFormatMeta & { block_reason: ExportBlockReason } & DeviceContext;
   export_start: ExportAttemptMeta & DeviceContext;
   export_complete: ExportAttemptMeta & { output_size_bucket: OutputSizeBucket } & DeviceContext;
-  export_error: ExportAttemptMeta & { error_code: ExportErrorCode } & DeviceContext;
+  export_error: ExportAttemptMeta & {
+    error_code: ExportErrorCode;
+    vector_fail_reason?: VectorMapFailureReason;
+  } & DeviceContext;
   export_cancel: ExportFormatMeta & {
     cancel_reason: ExportCancelReason;
     map_style?: MapStyleValue;
@@ -139,11 +148,11 @@ const ALLOWED_KEYS: { [K in AnalyticsEventName]: ReadonlyArray<keyof AnalyticsEv
   map_consent_accept: ['map_style', 'map_provider', 'map_assignment', 'platform_layout', 'is_in_app_browser'],
   preview_start: ['map_style', 'map_provider', 'map_assignment', 'aspect_ratio', 'platform_layout', 'is_in_app_browser'],
   preview_complete: ['map_style', 'map_provider', 'map_assignment', 'aspect_ratio', 'platform_layout', 'is_in_app_browser'],
-  preview_error: ['map_style', 'map_provider', 'map_assignment', 'error_code', 'platform_layout', 'is_in_app_browser'],
+  preview_error: ['map_style', 'map_provider', 'map_assignment', 'error_code', 'vector_fail_reason', 'platform_layout', 'is_in_app_browser'],
   export_blocked: ['block_reason', 'aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'platform_layout', 'is_in_app_browser'],
   export_start: ['aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'map_style', 'map_provider', 'map_assignment', 'platform_layout', 'is_in_app_browser'],
   export_complete: ['aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'map_style', 'map_provider', 'map_assignment', 'output_size_bucket', 'platform_layout', 'is_in_app_browser'],
-  export_error: ['error_code', 'aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'map_style', 'map_provider', 'map_assignment', 'platform_layout', 'is_in_app_browser'],
+  export_error: ['error_code', 'vector_fail_reason', 'aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'map_style', 'map_provider', 'map_assignment', 'platform_layout', 'is_in_app_browser'],
   export_cancel: ['cancel_reason', 'aspect_ratio', 'resolution', 'frame_rate', 'duration_seconds', 'map_style', 'map_provider', 'map_assignment', 'platform_layout', 'is_in_app_browser'],
   export_share: ['outcome', 'platform_layout', 'is_in_app_browser'],
   export_download: ['platform_layout', 'is_in_app_browser'],
@@ -201,6 +210,14 @@ const EXPORT_CANCEL_REASONS = new Set<ExportCancelReason>([
   'new_file',
 ]);
 
+const VECTOR_FAIL_REASONS = new Set<VectorMapFailureReason>([
+  'timeout',
+  'rateLimited',
+  'network',
+  'webgl',
+  'unknown',
+]);
+
 const MIB = 1024 * 1024;
 
 export function isAnalyticsHost(hostname: string): boolean {
@@ -250,6 +267,11 @@ export function classifyPreviewError(error: unknown): PreviewErrorCode {
     return error.code as PreviewErrorCode;
   }
   return 'unknown';
+}
+
+export function classifyVectorFailReason(error: unknown): VectorMapFailureReason | undefined {
+  if (!(error instanceof VectorMapError)) return undefined;
+  return VECTOR_FAIL_REASONS.has(error.reason) ? error.reason : 'unknown';
 }
 
 export function sanitizeEventParams<K extends AnalyticsEventName>(
@@ -325,7 +347,13 @@ export function createExportAnalyticsTracker(
       if (!active) return;
       const current = active;
       active = null;
-      emit('export_error', { ...current, error_code: classifyExportError(error), ...device });
+      const vectorFailReason = classifyVectorFailReason(error);
+      emit('export_error', {
+        ...current,
+        error_code: classifyExportError(error),
+        ...(vectorFailReason ? { vector_fail_reason: vectorFailReason } : {}),
+        ...device,
+      });
     },
     stop(reason) {
       if (!active) return;

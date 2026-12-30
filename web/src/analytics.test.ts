@@ -4,6 +4,7 @@ import {
   classifyExportError,
   classifyImportError,
   classifyPreviewError,
+  classifyVectorFailReason,
   createExportAnalyticsTracker,
   createHelpOpenTracker,
   fileSizeBucket,
@@ -142,7 +143,14 @@ describe('web funnel analytics', () => {
     expect(classifyExportError(new Error('errorVideoFailed'))).toBe('unknown');
     expect(classifyExportError(new Error('unexpected encoder stack trace'))).toBe('unknown');
 
-    expect(classifyPreviewError(new VectorMapError())).toBe('vectorFailed');
+    expect(classifyPreviewError(new VectorMapError('rateLimited'))).toBe('vectorFailed');
+    expect(classifyVectorFailReason(new VectorMapError('rateLimited'))).toBe('rateLimited');
+    expect(classifyVectorFailReason(new VectorMapError('timeout'))).toBe('timeout');
+    expect(classifyVectorFailReason(new VectorMapError('network'))).toBe('network');
+    expect(classifyVectorFailReason(new VectorMapError('webgl'))).toBe('webgl');
+    expect(classifyVectorFailReason(new VectorMapError())).toBe('unknown');
+    expect(classifyVectorFailReason(new VectorMapError('raw-url' as never))).toBe('unknown');
+    expect(classifyVectorFailReason(new TileLoadError('errorTileFetch'))).toBeUndefined();
     expect(classifyPreviewError(new TileLoadError('errorTileFetch'))).toBe('errorTileFetch');
     expect(classifyPreviewError(new TileLoadError('errorTileDecode'))).toBe('errorTileDecode');
     expect(classifyPreviewError(new TileLoadError('errorTileBudget'))).toBe('errorTileBudget');
@@ -243,11 +251,13 @@ describe('web funnel analytics', () => {
     }, { platform_layout: 'android', is_in_app_browser: false });
 
     tracker.start({ ...LOWER_META, map_style: 'vector', map_provider: 'protomaps', map_assignment: 'protomaps' });
-    tracker.fail(new VectorMapError());
+    tracker.fail(new VectorMapError('rateLimited'));
     tracker.start({ ...LOWER_META, map_style: 'raster', map_provider: 'carto', map_assignment: 'protomaps' });
     tracker.stop('cancel_button');
 
     expect(events.map((e) => e.event)).toEqual(['export_start', 'export_error', 'export_start', 'export_cancel']);
+    expect(events[1].params.error_code).toBe('vectorFailed');
+    expect(events[1].params.vector_fail_reason).toBe('rateLimited');
     expect(events[3].params.map_style).toBe('raster');
     expect(events[3].params.map_provider).toBe('carto');
     expect(events[3].params.map_assignment).toBe('protomaps');
@@ -319,6 +329,7 @@ describe('web funnel analytics', () => {
     expect(privacy).toContain('**Effective date:** December 30, 2026');
     expect(privacy).toContain('tiles.ahn-lab.org');
     expect(privacy).toContain('invocation logs and traces are disabled');
+    expect(privacy).toContain('timeline-visualizer.vector-provider-bucket');
     expect(privacy).toContain('switches to CARTO image map tiles once automatically and displays a notice');
     expect(privacy).toContain('Origin Private File System');
     expect(privacy).toContain('attempts to delete idle files when the page closes');

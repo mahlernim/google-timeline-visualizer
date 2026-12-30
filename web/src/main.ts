@@ -44,7 +44,7 @@ import { frameAtElapsedSeconds } from './animation';
 import { isIosDevice, isChromiumEngine, isShareBlockedByChromiumLimit, platformLayout, isInAppBrowser, isStandaloneDisplay } from './device';
 import { activeMapProvider, resolveVectorAssignment } from './vector-provider';
 import {
-  trackEvent, fileSizeBucket, classifyImportError, classifyPreviewError,
+  trackEvent, fileSizeBucket, classifyImportError, classifyPreviewError, classifyVectorFailReason,
   createExportAnalyticsTracker, createHelpOpenTracker,
 } from './analytics';
 import type { StopReason, ExportFormatMeta, MapStyleValue } from './analytics';
@@ -709,7 +709,13 @@ async function runPreview(): Promise<void> {
         renderer.releaseJourney(prepared);
         prepared = null;
         if (current() && shouldAutoFallbackToImageMap(error instanceof VectorMapError, activeStyle, retriedWithRaster, signal.aborted)) {
-          trackEvent('preview_error', { ...currentMapTelemetry(activeStyle), error_code: classifyPreviewError(error), ...deviceContext });
+          const vectorFailReason = classifyVectorFailReason(error);
+          trackEvent('preview_error', {
+            ...currentMapTelemetry(activeStyle),
+            error_code: classifyPreviewError(error),
+            ...(vectorFailReason ? { vector_fail_reason: vectorFailReason } : {}),
+            ...deviceContext,
+          });
           retriedWithRaster = true;
           activeStyle = 'raster';
           mapStyle.value = 'raster';
@@ -724,7 +730,13 @@ async function runPreview(): Promise<void> {
       }
     }
   }, (error) => {
-    trackEvent('preview_error', { ...currentMapTelemetry(activeStyle), error_code: classifyPreviewError(error), ...deviceContext });
+    const vectorFailReason = classifyVectorFailReason(error);
+    trackEvent('preview_error', {
+      ...currentMapTelemetry(activeStyle),
+      error_code: classifyPreviewError(error),
+      ...(vectorFailReason ? { vector_fail_reason: vectorFailReason } : {}),
+      ...deviceContext,
+    });
   });
 }
 async function runExport(): Promise<void> {

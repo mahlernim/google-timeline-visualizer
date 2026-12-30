@@ -244,10 +244,11 @@ export async function prepareJourney(
         await cartoLogo.decode();
         signal?.throwIfAborted();
       }
-    } catch {
+    } catch (error) {
       vectorBackground?.dispose();
       signal?.throwIfAborted();
-      throw new VectorMapError();
+      if (error instanceof VectorMapError) throw error;
+      throw new VectorMapError(error instanceof TypeError ? 'network' : 'unknown');
     }
   }
   let nextAllowedAt = 0;

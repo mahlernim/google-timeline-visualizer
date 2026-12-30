@@ -2,29 +2,30 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Viewport } from './types';
 import { VectorMapError } from './errors';
 
-const state = vi.hoisted(() => ({ maps: [] as any[], failInitialize: false, setWorkerUrl: vi.fn() }));
+const state = vi.hoisted(() => ({ maps: [] as any[], failInitialize: false as boolean | Error, setWorkerUrl: vi.fn() }));
 vi.mock('maplibre-gl', () => ({
   setWorkerUrl: state.setWorkerUrl,
   Map: class {
-    handlers = new Map<string, Set<() => void>>();
+    handlers = new Map<string, Set<(payload?: any) => void>>();
     remove = vi.fn();
     jumpTo = vi.fn();
     triggerRepaint = vi.fn();
     constructor(readonly options: any) {
+      if (state.failInitialize instanceof Error) throw state.failInitialize;
       if (state.failInitialize) throw new Error('provider URL with private key');
       state.maps.push(this);
     }
-    on(event: string, fn: () => void) {
+    on(event: string, fn: (payload?: any) => void) {
       if (!this.handlers.has(event)) this.handlers.set(event, new Set());
       this.handlers.get(event)!.add(fn);
     }
-    once(event: string, fn: () => void) { this.on(event, fn); }
-    off(event: string, fn: () => void) { this.handlers.get(event)?.delete(fn); }
-    emit(event: string) { for (const fn of [...this.handlers.get(event) ?? []]) fn(); }
+    once(event: string, fn: (payload?: any) => void) { this.on(event, fn); }
+    off(event: string, fn: (payload?: any) => void) { this.handlers.get(event)?.delete(fn); }
+    emit(event: string, payload?: any) { for (const fn of [...this.handlers.get(event) ?? []]) fn(payload); }
     getCanvas() { return {}; }
   },
 }));
-import { backgroundSize, ReusedVectorMap, VectorMap, vectorCamera } from './vector/vector-map';
+import { backgroundSize, classifyVectorMapEventError, ReusedVectorMap, VectorMap, vectorCamera } from './vector/vector-map';
 
 const view: Viewport = { minX: .9, maxX: 1.1, minY: .4, maxY: .6, zoom: 2 };
 const size = { width: 480, height: 480 };
@@ -84,12 +85,50 @@ describe('vector rendering lifecycle', () => {
   it('bounds a stalled load and removes the idle listener', async () => {
     vi.useFakeTimers();
     const renderer = new VectorMap(size, 'test');
-    const pending = expect(renderer.draw(output, view)).rejects.toBeInstanceOf(VectorMapError);
+    const pending = expect(renderer.draw(output, view)).rejects.toMatchObject({
+      name: 'VectorMapError',
+      reason: 'timeout',
+    });
     await vi.advanceTimersByTimeAsync(30_000);
     await pending;
     expect(state.maps[0].handlers.get('idle').size).toBe(0);
     expect(drawImage).not.toHaveBeenCalled();
     renderer.dispose();
+  });
+  it('classifies rate limit, network, webgl, and unknown failures without retaining raw text', async () => {
+    expect(classifyVectorMapEventError({ error: { status: 429, message: 'https://secret.example/?key=abc' } })).toBe('rateLimited');
+    expect(classifyVectorMapEventError({ error: { status: 503 } })).toBe('network');
+    expect(classifyVectorMapEventError({ error: new TypeError('Failed to fetch') })).toBe('network');
+    expect(classifyVectorMapEventError(new Error('Failed to initialize WebGL'))).toBe('webgl');
+    expect(classifyVectorMapEventError({ error: new Error('unexpected style token') })).toBe('unknown');
+
+    const rateLimited = new VectorMap(size, 'test');
+    const p429 = rateLimited.draw(output, view);
+    state.maps[0].emit('error', { error: { status: 429, message: 'secret-token' } });
+    await expect(p429).rejects.toMatchObject({
+      name: 'VectorMapError',
+      message: 'Vector map unavailable',
+      reason: 'rateLimited',
+    });
+    rateLimited.dispose();
+
+    const webglLost = new VectorMap(size, 'test');
+    const pGl = webglLost.draw(output, view);
+    state.maps[1].emit('webglcontextlost');
+    await expect(pGl).rejects.toMatchObject({
+      name: 'VectorMapError',
+      message: 'Vector map unavailable',
+      reason: 'webgl',
+    });
+    webglLost.dispose();
+
+    state.failInitialize = new Error('Failed to initialize WebGL with key=secret');
+    const initFail = new VectorMap(size, 'test');
+    await expect(initFail.draw(output, view)).rejects.toMatchObject({
+      name: 'VectorMapError',
+      message: 'Vector map unavailable',
+      reason: 'webgl',
+    });
   });
   it('sanitizes initialization errors and removes the offscreen element', async () => {
     state.failInitialize = true;
