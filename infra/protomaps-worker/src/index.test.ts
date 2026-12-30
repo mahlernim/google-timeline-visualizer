@@ -20,7 +20,7 @@ function createMockCache() {
 function createEnv(bucket: Partial<R2Bucket>): Env {
   return {
     BUCKET: bucket as R2Bucket,
-    ALLOWED_ORIGINS: "https://ahn-lab.org,http://localhost:5173,http://127.0.0.1:5173",
+    ALLOWED_ORIGINS: "https://ahn-lab.org",
     ALLOWED_ARCHIVES: "planet-z13",
     CACHE_CONTROL: "public, max-age=2592000, immutable",
     PUBLIC_HOSTNAME: "tiles.ahn-lab.org",
