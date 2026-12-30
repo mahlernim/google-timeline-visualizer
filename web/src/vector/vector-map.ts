@@ -2,7 +2,7 @@ import { Map as LibreMap, setWorkerUrl, type StyleSpecification } from 'maplibre
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { layers, WHITE, type Flavor } from '@protomaps/basemaps';
 import type { RenderSize, Viewport } from '../types';
-import { VectorMapError } from '../errors';
+import { VectorMapError, type VectorMapFailureReason } from '../errors';
 import {
   PROTOMAPS_GLYPHS_URL,
   PROTOMAPS_SPRITE_URL,
@@ -124,13 +124,48 @@ export function authenticatedCartoUrl(raw: string, key: string): string {
   return url.toString();
 }
 
+/**
+ * Maps a raw MapLibre/DOM error into a coarse, privacy-safe category.
+ * Never returns or retains URLs, credentials, or raw error messages.
+ */
+export function classifyVectorMapEventError(event: unknown): VectorMapFailureReason {
+  const candidate =
+    event && typeof event === 'object' && 'error' in event
+      ? (event as { error?: unknown }).error ?? event
+      : event;
+  if (candidate instanceof VectorMapError) return candidate.reason;
+  if (candidate && typeof candidate === 'object') {
+    const status = (candidate as { status?: unknown }).status;
+    if (status === 429) return 'rateLimited';
+    if (typeof status === 'number' && (status === 0 || status >= 400)) return 'network';
+  }
+  if (candidate instanceof TypeError) return 'network';
+
+  const name = candidate && typeof candidate === 'object' && typeof (candidate as { name?: unknown }).name === 'string'
+    ? (candidate as { name: string }).name
+    : '';
+  const message = candidate && typeof candidate === 'object' && typeof (candidate as { message?: unknown }).message === 'string'
+    ? (candidate as { message: string }).message
+    : typeof candidate === 'string'
+      ? candidate
+      : '';
+  const text = `${name} ${message}`;
+  if (/webgl|context/i.test(text)) return 'webgl';
+  if (/\b429\b|too many requests|rate limit/i.test(text)) return 'rateLimited';
+  if (/timeout|timed out/i.test(text)) return 'timeout';
+  if (/failed to fetch|networkerror|load failed|err_connection|err_internet|err_name_not_resolved|\bnetwork\b/i.test(text)) {
+    return 'network';
+  }
+  return 'unknown';
+}
+
 /** One renderer per journey. Initialize at the first requested view after consent. */
 export class VectorMap {
   private map?: LibreMap;
   private container?: HTMLDivElement;
-  private failure = false;
+  private failureReason: VectorMapFailureReason | null = null;
   private disposed = false;
-  private cancelPending?: () => void;
+  private cancelPending?: (reason: VectorMapFailureReason) => void;
 
   constructor(
     private readonly size: RenderSize,
@@ -163,19 +198,23 @@ export class VectorMap {
       });
       this.map = map;
       // Never retain provider errors. Their text can include credential-bearing URLs.
-      const fail = () => { this.failure = true; this.cancelPending?.(); };
-      map.on('error', fail);
-      map.on('webglcontextlost', fail);
+      const fail = (reason: VectorMapFailureReason) => {
+        this.failureReason ??= reason;
+        this.cancelPending?.(this.failureReason);
+      };
+      map.on('error', (event) => fail(classifyVectorMapEventError(event)));
+      map.on('webglcontextlost', () => fail('webgl'));
       return map;
-    } catch {
+    } catch (error) {
+      const reason = classifyVectorMapEventError(error);
       this.dispose();
-      throw new VectorMapError();
+      throw new VectorMapError(reason);
     }
   }
 
   async draw(canvas: HTMLCanvasElement, view: Viewport, signal?: AbortSignal): Promise<void> {
     signal?.throwIfAborted();
-    if (this.disposed || this.failure) throw new VectorMapError();
+    if (this.disposed || this.failureReason) throw new VectorMapError(this.failureReason ?? 'unknown');
     const map = this.map ?? this.initialize(view);
     await new Promise<void>((resolve, reject) => {
       const cleanup = () => {
@@ -187,26 +226,33 @@ export class VectorMap {
       const fail = (error: Error) => { cleanup(); reject(error); };
       const done = () => { cleanup(); resolve(); };
       const abort = () => fail(new DOMException('Cancelled', 'AbortError'));
-      const timeout = setTimeout(() => fail(new VectorMapError()), 30_000);
-      this.cancelPending = () => fail(new VectorMapError());
+      const timeout = setTimeout(() => {
+        this.failureReason ??= 'timeout';
+        fail(new VectorMapError('timeout'));
+      }, 30_000);
+      this.cancelPending = (reason) => fail(new VectorMapError(reason));
       map.once('idle', done);
       signal?.addEventListener('abort', abort, { once: true });
       try {
         map.jumpTo(vectorCamera(view, this.size));
         map.triggerRepaint();
-      } catch { fail(new VectorMapError()); }
+      } catch (error) {
+        const reason = classifyVectorMapEventError(error);
+        this.failureReason ??= reason;
+        fail(new VectorMapError(reason));
+      }
     });
     signal?.throwIfAborted();
-    if (this.disposed || this.failure) throw new VectorMapError();
+    if (this.disposed || this.failureReason) throw new VectorMapError(this.failureReason ?? 'unknown');
     const context = canvas.getContext('2d');
-    if (!context) throw new VectorMapError();
+    if (!context) throw new VectorMapError('unknown');
     context.drawImage(map.getCanvas(), 0, 0, canvas.width, canvas.height);
   }
 
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
-    this.cancelPending?.();
+    this.cancelPending?.(this.failureReason ?? 'unknown');
     try { this.map?.remove(); }
     finally { this.container?.remove(); this.map = undefined; this.container = undefined; }
   }

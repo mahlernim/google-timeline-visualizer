@@ -14,9 +14,11 @@ export class AppError extends Error {
   }
 }
 
+export type VectorMapFailureReason = 'timeout' | 'rateLimited' | 'network' | 'webgl' | 'unknown';
+
 /** Never include provider response text or credential-bearing URLs. */
 export class VectorMapError extends Error {
-  constructor() {
+  constructor(public readonly reason: VectorMapFailureReason = 'unknown') {
     super('Vector map unavailable');
     this.name = 'VectorMapError';
   }

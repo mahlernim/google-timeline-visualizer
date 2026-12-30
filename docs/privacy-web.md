@@ -112,8 +112,13 @@ until replaced or closed.
 
 The service worker may cache static application files so the interface can load
 reliably. It does not cache the selected Timeline JSON or generated MP4. Closing
-or reloading the page clears the active Timeline data. Browser site settings can
-be used to remove cached application files and temporary local storage.
+or reloading the page clears the active Timeline data. The web app also uses
+browser `localStorage` to remember lightweight interface preferences (such as
+selected language and distance unit) and a random 0-99 number
+(`timeline-visualizer.vector-provider-bucket`) used to keep staged map rollout
+assignments consistent across visits. Those stored values contain no Timeline
+data or personal details. Browser site settings can be used to remove cached
+application files and local storage.
 
 The renderer keeps map resources and a reusable background image in page memory
 while preparing or rendering a journey, then releases them when the work finishes
