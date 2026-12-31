@@ -20,7 +20,6 @@ import {
   readDefaultQualityEnvironment,
   selectSupportedSimpleQuality,
   resolveSimpleQuality,
-  isSimpleQualityPreset,
   formatSimpleModeSummary,
   selectNoEncoderKey,
   showVectorFallbackNotice,
@@ -33,6 +32,7 @@ import {
   showAndroidErrorRescue,
   showAndroidExportHandoff,
   syncAdvancedFieldsFromSimple,
+  syncSimpleQualityFromAdvanced,
 } from './web-settings';
 import { guideUrlForLocale } from './guide-urls';
 import { copyUrl, SHARE_URL } from './share-app';
@@ -150,6 +150,7 @@ const errorFeedback = el('error-feedback');
 const vectorFallbackNotice = el('vector-fallback-notice');
 let usedImageMapFallback = false;
 let simpleQualityUserSelected = false;
+let advancedResolutionUserSelected = false;
 const layout = platformLayout(navigator.userAgent, navigator.maxTouchPoints);
 const ios = isIosDevice(navigator.userAgent, navigator.maxTouchPoints);
 const chromiumEngine = isChromiumEngine(
@@ -549,6 +550,7 @@ function syncAdvancedFromSimple(wasAdvanced: boolean): void {
   resolution.value = nextValues.resolution;
   frameRate.value = nextValues.frameRate;
   duration.value = nextValues.duration;
+  if (!wasAdvanced) advancedResolutionUserSelected = false;
 }
 async function load(fileToRead: Blob, name: string): Promise<void> {
   stop('new_file');
@@ -911,13 +913,21 @@ advanced.addEventListener('change', () => {
     syncAdvancedFromSimple(false);
   } else {
     simpleDuration.value = duration.value;
-    if (isSimpleQualityPreset(resolution.value)) simpleQuality.value = resolution.value;
+    const returned = syncSimpleQualityFromAdvanced({
+      currentSimpleQuality: simpleQuality.value,
+      simpleQualityUserSelected,
+      advancedResolution: resolution.value,
+      advancedResolutionUserSelected,
+    });
+    simpleQuality.value = returned.simpleQuality;
+    simpleQualityUserSelected = returned.simpleQualityUserSelected;
     raw.checked = !scan?.hasSemantic && !!scan?.hasRaw;
   }
   populateDates();
   refresh();
 });
 simpleQuality.addEventListener('change', () => { simpleQualityUserSelected = true; });
+resolution.addEventListener('change', () => { advancedResolutionUserSelected = true; });
 raw.addEventListener('change', () => { populateDates(); refresh(); });
 exact.addEventListener('change', refresh);
 language.addEventListener('change', () => {
@@ -1001,6 +1011,7 @@ window.addEventListener('pageshow', (event) => {
     form.reset();
     simpleQuality.value = defaultSimpleQuality(readDefaultQualityEnvironment(layout, inApp));
     simpleQualityUserSelected = false;
+    advancedResolutionUserSelected = false;
     unitSelect.value = unitPreference;
     advanced.checked = false;
     usedImageMapFallback = false;
@@ -1015,6 +1026,7 @@ window.addEventListener('pageshow', (event) => {
 form.reset();
 simpleQuality.value = defaultSimpleQuality(readDefaultQualityEnvironment(layout, inApp));
 simpleQualityUserSelected = false;
+advancedResolutionUserSelected = false;
 advanced.checked = false;
 language.value = languagePreference;
 unitSelect.value = unitPreference;

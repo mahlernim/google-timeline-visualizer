@@ -291,6 +291,34 @@ export function syncAdvancedFieldsFromSimple(state: AdvancedSettingsSyncInput): 
   };
 }
 
+export interface SimpleQualityReturnSyncInput {
+  readonly currentSimpleQuality: string;
+  readonly simpleQualityUserSelected: boolean;
+  readonly advancedResolution: string;
+  readonly advancedResolutionUserSelected: boolean;
+}
+
+export interface SimpleQualityReturnSyncResult {
+  readonly simpleQuality: string;
+  readonly simpleQualityUserSelected: boolean;
+}
+
+export function syncSimpleQualityFromAdvanced(
+  state: SimpleQualityReturnSyncInput,
+): SimpleQualityReturnSyncResult {
+  if (!isSimpleQualityPreset(state.advancedResolution)) {
+    return {
+      simpleQuality: state.currentSimpleQuality,
+      simpleQualityUserSelected: state.simpleQualityUserSelected,
+    };
+  }
+  return {
+    simpleQuality: state.advancedResolution,
+    simpleQualityUserSelected:
+      state.simpleQualityUserSelected || state.advancedResolutionUserSelected,
+  };
+}
+
 export function validateWebSettings(resolution: number, fps: number, duration: number): boolean {
   return (WEB_RESOLUTIONS as readonly number[]).includes(resolution)
     && (WEB_FRAME_RATES as readonly number[]).includes(fps)

@@ -15,6 +15,7 @@ import {
   showAndroidErrorRescue,
   showAndroidExportHandoff,
   syncAdvancedFieldsFromSimple,
+  syncSimpleQualityFromAdvanced,
   validateWebSettings,
 } from './web-settings';
 import { buildVideoFormat, estimatedOutputBytes, fitFormatToOutputLimit, MAX_OUTPUT_BYTES } from './video-format';
@@ -179,6 +180,78 @@ describe('web preset validation', () => {
       codec: null,
       steppedDown: false,
       blockedByLimit: false,
+    });
+  });
+
+  it('carries manual Advanced resolution choices back to Simple mode without turning automatic defaults into explicit selections', async () => {
+    const manualAdvanced = syncSimpleQualityFromAdvanced({
+      currentSimpleQuality: '720',
+      simpleQualityUserSelected: false,
+      advancedResolution: '1080',
+      advancedResolutionUserSelected: true,
+    });
+    expect(manualAdvanced).toEqual({
+      simpleQuality: '1080',
+      simpleQualityUserSelected: true,
+    });
+    const manualResult = await selectSupportedSimpleQuality({
+      initialPreset: manualAdvanced.simpleQuality as '480' | '720' | '1080',
+      userSelected: manualAdvanced.simpleQualityUserSelected,
+      buildFormat: (preset) => ({ preset }),
+      fitsLimit: () => true,
+      probe: async (fmt) => (fmt.preset === '720' ? 'avc1.42001f' : null),
+    });
+    expect(manualResult).toEqual({
+      preset: '1080',
+      format: { preset: '1080' },
+      codec: null,
+      steppedDown: false,
+      blockedByLimit: false,
+    });
+
+    const untouchedRoundTrip = syncSimpleQualityFromAdvanced({
+      currentSimpleQuality: '720',
+      simpleQualityUserSelected: false,
+      advancedResolution: '720',
+      advancedResolutionUserSelected: false,
+    });
+    expect(untouchedRoundTrip).toEqual({
+      simpleQuality: '720',
+      simpleQualityUserSelected: false,
+    });
+    const fallbackResult = await selectSupportedSimpleQuality({
+      initialPreset: untouchedRoundTrip.simpleQuality as '480' | '720' | '1080',
+      userSelected: untouchedRoundTrip.simpleQualityUserSelected,
+      buildFormat: (preset) => ({ preset }),
+      fitsLimit: () => true,
+      probe: async (fmt) => (fmt.preset === '480' ? 'avc1.42001e' : null),
+    });
+    expect(fallbackResult).toEqual({
+      preset: '480',
+      format: { preset: '480' },
+      codec: 'avc1.42001e',
+      steppedDown: true,
+      blockedByLimit: false,
+    });
+
+    expect(syncSimpleQualityFromAdvanced({
+      currentSimpleQuality: '720',
+      simpleQualityUserSelected: false,
+      advancedResolution: '1920',
+      advancedResolutionUserSelected: true,
+    })).toEqual({
+      simpleQuality: '720',
+      simpleQualityUserSelected: false,
+    });
+
+    expect(syncSimpleQualityFromAdvanced({
+      currentSimpleQuality: '1080',
+      simpleQualityUserSelected: true,
+      advancedResolution: '1080',
+      advancedResolutionUserSelected: false,
+    })).toEqual({
+      simpleQuality: '1080',
+      simpleQualityUserSelected: true,
     });
   });
 
