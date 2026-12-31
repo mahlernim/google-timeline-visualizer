@@ -22,6 +22,8 @@ import {
   resolveSimpleQuality,
   formatSimpleModeSummary,
   selectNoEncoderKey,
+  resolveEffectiveMapStyle,
+  resetMapStyleForNewFile,
   showVectorFallbackNotice,
   shouldAutoFallbackToImageMap,
   inAppBannerHintKey,
@@ -167,7 +169,7 @@ const exportTracker = createExportAnalyticsTracker(trackEvent, deviceContext);
 const { provider: vectorProvider, assignment: mapAssignment } = resolveVectorAssignment();
 let helpPlatform: 'android' | 'ios' = 'android';
 function currentMapStyle(): MapStyleValue {
-  return mapStyle.value === 'raster' ? 'raster' : 'vector';
+  return resolveEffectiveMapStyle(mapStyle.value, advanced.checked, usedImageMapFallback);
 }
 function currentMapTelemetry(style: MapStyleValue = currentMapStyle()) {
   return {
@@ -575,6 +577,7 @@ function syncAdvancedFromSimple(wasAdvanced: boolean): void {
 async function load(fileToRead: Blob, name: string): Promise<void> {
   stop('new_file');
   releaseResult();
+  mapStyle.value = resetMapStyleForNewFile(mapStyle.value, usedImageMapFallback);
   usedImageMapFallback = false;
   scan = null;
   points = [];

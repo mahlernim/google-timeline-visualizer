@@ -3,7 +3,7 @@ export const flowId = {
     "mapVector": "Peta vektor",
     "mapRaster": "Peta gambar (mode kompatibilitas)",
     "mapStyleHelp": "Peta vektor disarankan. Jika tidak dapat dimuat, aplikasi akan beralih otomatis ke peta gambar mode kompatibilitas.",
-    "vectorFailed": "Peta vektor tidak dapat dimuat. Coba lagi, turunkan resolusi, atau pilih peta gambar di Pengaturan lanjutan.",
+    "vectorFailed": "Peta vektor tidak dapat dimuat. Coba lagi, turunkan resolusi, atau pilih peta gambar di Setelan lanjutan.",
   hideDates: "Sembunyikan tanggal",
   hideDatesSummary: "Sembunyikan tanggal dalam video. Jarak tetap terlihat.",
   heroTitle: 'Hidupkan perjalanan Anda.',

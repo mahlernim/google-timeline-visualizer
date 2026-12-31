@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  resolveEffectiveMapStyle,
+  resetMapStyleForNewFile,
   showVectorFallbackNotice,
   shouldAutoFallbackToImageMap,
   inAppBannerHintKey,
@@ -307,6 +309,18 @@ describe('web preset validation', () => {
       frameRate: '60',
       duration: '30',
     });
+  });
+
+  it('scopes manual image map selection to Advanced mode and resets automatic fallback on new file load', () => {
+    expect(resolveEffectiveMapStyle('vector', false, false)).toBe('vector');
+    expect(resolveEffectiveMapStyle('raster', true, false)).toBe('raster');
+    expect(resolveEffectiveMapStyle('raster', false, false)).toBe('vector');
+    expect(resolveEffectiveMapStyle('raster', false, true)).toBe('raster');
+    expect(resolveEffectiveMapStyle('vector', false, true)).toBe('raster');
+
+    expect(resetMapStyleForNewFile('raster', true)).toBe('vector');
+    expect(resetMapStyleForNewFile('raster', false)).toBe('raster');
+    expect(resetMapStyleForNewFile('vector', false)).toBe('vector');
   });
 
   it('shows the persistent fallback notice only after automatic fallback in image-map mode on preview or export', () => {
