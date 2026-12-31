@@ -31,6 +31,12 @@ export interface DefaultQualityEnvironment {
   readonly saveData?: boolean;
 }
 
+export interface QualityNavigatorLike {
+  readonly deviceMemory?: unknown;
+  readonly hardwareConcurrency?: unknown;
+  readonly connection?: { readonly saveData?: unknown };
+}
+
 function positiveFinite(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined;
 }
@@ -38,14 +44,13 @@ function positiveFinite(value: unknown): number | undefined {
 export function readDefaultQualityEnvironment(
   layout: PlatformLayout,
   inAppBrowser: boolean,
+  nav: QualityNavigatorLike | undefined = typeof navigator !== 'undefined'
+    ? (navigator as Navigator & QualityNavigatorLike)
+    : undefined,
 ): DefaultQualityEnvironment {
-  if (typeof navigator === 'undefined') {
+  if (!nav) {
     return { layout, inAppBrowser };
   }
-  const nav = navigator as Navigator & {
-    deviceMemory?: unknown;
-    connection?: { saveData?: unknown };
-  };
   return {
     layout,
     inAppBrowser,
@@ -60,9 +65,9 @@ export function defaultSimpleQuality(env: DefaultQualityEnvironment): SimpleQual
   const cores = positiveFinite(env.hardwareConcurrency);
   if (env.layout === 'other') {
     if (env.saveData === true || (memoryGb !== undefined && memoryGb <= 4) || (cores !== undefined && cores <= 2)) {
-      return '720';
+      return '480';
     }
-    return '1080';
+    return '720';
   }
   if (env.inAppBrowser === true || env.saveData === true) {
     return '480';
@@ -74,6 +79,79 @@ export function defaultSimpleQuality(env: DefaultQualityEnvironment): SimpleQual
     return '720';
   }
   return '480';
+}
+
+export function simpleQualityFallbackOrder(preset: SimpleQualityPreset): readonly SimpleQualityPreset[] {
+  if (preset === '1080') return ['1080', '720', '480'];
+  if (preset === '720') return ['720', '480'];
+  return ['480'];
+}
+
+export interface SelectSupportedSimpleQualityOptions<TFormat> {
+  readonly initialPreset: SimpleQualityPreset;
+  readonly userSelected: boolean;
+  readonly buildFormat: (preset: SimpleQualityPreset) => TFormat;
+  readonly fitsLimit: (format: TFormat) => boolean;
+  readonly probe: (format: TFormat) => Promise<string | null>;
+}
+
+export interface SelectedSimpleQualityResult<TFormat> {
+  readonly preset: SimpleQualityPreset;
+  readonly format: TFormat;
+  readonly codec: string | null;
+  readonly steppedDown: boolean;
+  readonly blockedByLimit: boolean;
+}
+
+export async function selectSupportedSimpleQuality<TFormat>(
+  options: SelectSupportedSimpleQualityOptions<TFormat>,
+): Promise<SelectedSimpleQualityResult<TFormat>> {
+  const candidates = options.userSelected
+    ? [options.initialPreset]
+    : simpleQualityFallbackOrder(options.initialPreset);
+  const initialFormat = options.buildFormat(options.initialPreset);
+  if (options.userSelected) {
+    if (!options.fitsLimit(initialFormat)) {
+      return {
+        preset: options.initialPreset,
+        format: initialFormat,
+        codec: null,
+        steppedDown: false,
+        blockedByLimit: true,
+      };
+    }
+    const codec = await options.probe(initialFormat);
+    return {
+      preset: options.initialPreset,
+      format: initialFormat,
+      codec,
+      steppedDown: false,
+      blockedByLimit: false,
+    };
+  }
+  let anyWithinLimit = false;
+  for (const preset of candidates) {
+    const format = preset === options.initialPreset ? initialFormat : options.buildFormat(preset);
+    if (!options.fitsLimit(format)) continue;
+    anyWithinLimit = true;
+    const codec = await options.probe(format);
+    if (codec !== null) {
+      return {
+        preset,
+        format,
+        codec,
+        steppedDown: preset !== options.initialPreset,
+        blockedByLimit: false,
+      };
+    }
+  }
+  return {
+    preset: options.initialPreset,
+    format: initialFormat,
+    codec: null,
+    steppedDown: false,
+    blockedByLimit: !anyWithinLimit,
+  };
 }
 
 export function resolveSimpleQuality(value: string): SimpleQualityConfig {
