@@ -51,6 +51,8 @@ for (const lang of ['en', 'id', 'ms', 'ko', 'ja']) {
   if (!statSync(svg).isFile()) throw new Error('Missing guide diagram ' + svg);
 }
 const sitemap = readFileSync(resolve(root, 'sitemap.xml'), 'utf8');
+const llmsTxt = resolve(root, 'llms.txt');
+if (!statSync(llmsTxt).isFile() || statSync(llmsTxt).size <= 0) throw new Error('Missing or empty llms.txt in dist/');
 const allExpectedPaths = ['', ...localizedDirs.map((d) => d + '/'), 'app/', ...guidePaths];
 for (const path of allExpectedPaths) {
   const expected = 'https://ahn-lab.org/google-timeline-visualizer/' + path;
@@ -99,4 +101,4 @@ for (const cssRel of ['src/workflow.css', 'src/style.css', 'src/landing.css']) {
   }
   if (depth !== 0) throw new Error('Unbalanced braces (depth ' + depth + ') in ' + cssRel);
 }
-console.log('Landing JS ' + compressedBytes + ' gzip bytes, demo ' + demo.length + ' bytes, ' + (localizedDirs.length + 1) + ' landing locales, ' + guidePaths.length + ' guide pages, ' + allExpectedPaths.length + '-URL sitemap, and MapLibre worker (' + maplibreWorkers.join(', ') + ') verified.');
+console.log('Landing JS ' + compressedBytes + ' gzip bytes, demo ' + demo.length + ' bytes, ' + (localizedDirs.length + 1) + ' landing locales, ' + guidePaths.length + ' guide pages, ' + allExpectedPaths.length + '-URL sitemap, llms.txt, and MapLibre worker (' + maplibreWorkers.join(', ') + ') verified.');
