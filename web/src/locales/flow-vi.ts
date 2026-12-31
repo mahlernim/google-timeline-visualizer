@@ -7,9 +7,10 @@ export const flowVi = {
     "vectorFailed": "Không tải được bản đồ vectơ. Hãy thử lại, giảm độ phân giải hoặc chọn bản đồ ảnh.",
   hideDates: "Ẩn ngày tháng",
   hideDatesSummary: "Ẩn ngày tháng trong video. Khoảng cách vẫn hiển thị.",
-  heroTitle: "Hành trình của bạn, sống động.",
+  heroEyebrow: "bởi MahlerLab · Miễn phí & Cục bộ",
+  heroTitle: "Timeline Visualizer Original",
   heroBody:
-    "Biến Dòng thời gian Google Maps thành hành trình để xem và chia sẻ. Dòng thời gian luôn ở trên thiết bị của bạn.",
+    "Chuyển Dòng thời gian Google Maps thành video hoạt họa miễn phí. Không tải lên, không watermark, không giới hạn dung lượng tệp.",
   demoLabel: "Một hành trình thật. Tạo bằng Timeline Visualizer.",
   playDemo: "Phát ví dụ",
   pauseDemo: "Tạm dừng ví dụ",

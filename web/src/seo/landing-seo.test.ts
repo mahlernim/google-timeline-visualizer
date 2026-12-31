@@ -43,7 +43,7 @@ describe('landing SEO and 12-locale static generation', () => {
       expect(seo.title.length, locale).toBeGreaterThan(20);
       expect(seo.description.length, locale).toBeGreaterThan(50);
       expect(seo.howToSteps, locale).toHaveLength(3);
-      expect(seo.faq, locale).toHaveLength(6);
+      expect(seo.faq, locale).toHaveLength(7);
       for (const step of seo.howToSteps) {
         expect(step.title.length).toBeGreaterThan(0);
         expect(step.body.length).toBeGreaterThan(0);
@@ -73,6 +73,8 @@ describe('landing SEO and 12-locale static generation', () => {
       expect(parsed['@graph']).toHaveLength(2);
       const appNode = parsed['@graph'].find((node) => node['@type'] === 'SoftwareApplication')!;
       const faqNode = parsed['@graph'].find((node) => node['@type'] === 'FAQPage')!;
+      expect(appNode.name).toBe('Timeline Visualizer Original');
+      expect(appNode.alternateName).toBe('Timeline Visualizer');
       expect(appNode.url).toBe(localeCanonicalUrl(locale));
       expect(appNode.inLanguage).toBe(locale);
       expect(appNode.isAccessibleForFree).toBe(true);
@@ -80,7 +82,7 @@ describe('landing SEO and 12-locale static generation', () => {
       expect(appNode.sameAs).toEqual([GITHUB_URL, PLAY_STORE_URL]);
 
       const mainEntity = faqNode.mainEntity as Array<{ name: string; acceptedAnswer: { text: string } }>;
-      expect(mainEntity).toHaveLength(6);
+      expect(mainEntity).toHaveLength(7);
       mainEntity.forEach((entry, idx) => {
         expect(entry.name).toBe(LANDING_SEO[locale].faq[idx].question);
         expect(entry.acceptedAnswer.text).toBe(LANDING_SEO[locale].faq[idx].answer);
@@ -108,6 +110,7 @@ describe('landing SEO and 12-locale static generation', () => {
       expect(html, locale).toContain(`href="${FEEDBACK_FORM_URL}"`);
       expect(html, locale).toContain(`href="${webPrivacyPolicyUrl(locale)}"`);
       expect(html, locale).toContain(`<button id="share-app" type="button">${SHARE_STRINGS[locale].button}</button>`);
+      expect(html, locale).toContain(`data-flow="heroEyebrow">${FLOW_STRINGS[locale].heroEyebrow.replaceAll('&', '&amp;')}`);
       expect(html, locale).toContain(`data-flow="heroTitle">${FLOW_STRINGS[locale].heroTitle.replaceAll('&', '&amp;')}`);
       expect(html, locale).toContain(`aria-label="${FLOW_STRINGS[locale].advertisement.replaceAll('&', '&amp;')}"`);
     }
@@ -143,5 +146,25 @@ describe('landing SEO and 12-locale static generation', () => {
     }
     expect(xml.match(/<loc>/g)).toHaveLength(22);
     expect(xml).toContain(`xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}"`);
+  });
+
+  it('removes the legacy tagline from landing and app HTML and keeps Original branding', () => {
+    expect(rawRootHtml).not.toContain('Your places, in motion.');
+    expect(rawAppHtml).not.toContain('Your places, in motion.');
+    expect(rawRootHtml).toContain('<title>Timeline Visualizer Original - Free Google Maps Timeline to Video</title>');
+    expect(rawRootHtml).toContain('data-flow="heroEyebrow"');
+    expect(rawRootHtml).toContain('data-flow="heroTitle">Timeline Visualizer Original</h1>');
+  });
+
+  it('ships an LLM-ready llms.txt with canonical URLs, 30 MB guidance, and limitations', () => {
+    const llms = readFileSync(new URL('../../public/llms.txt', import.meta.url), 'utf8');
+    expect(llms).toContain('# Timeline Visualizer Original');
+    expect(llms).toContain(SITE_URL);
+    expect(llms).toContain(APP_URL);
+    expect(llms).toContain(PLAY_STORE_URL);
+    expect(llms).toContain(GITHUB_URL);
+    expect(llms).toContain('30 MB');
+    expect(llms).toContain('Apple Maps');
+    expect(llms).toContain('In-app browsers');
   });
 });
