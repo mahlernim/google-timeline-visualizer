@@ -12,16 +12,21 @@ function parseYear(value: string): number | null {
   return Number.isInteger(year) && year >= 1970 && year <= 2100 ? year : null;
 }
 
+export interface DefaultVideoTitleOptions {
+  readonly hideDates?: boolean;
+}
+
 /**
  * Formats a localized default video title incorporating the selected year or year range.
- * Falls back to `baseTitle` when no valid date range is available.
+ * Falls back to `baseTitle` when no valid date range is available or when dates are hidden.
  */
 export function defaultVideoTitleForRange(
   locale: LocaleTag,
   baseTitle: string,
   range?: VideoTitleYearRange | null,
+  options?: DefaultVideoTitleOptions,
 ): string {
-  if (!range) return baseTitle;
+  if (!range || options?.hideDates) return baseTitle;
   const startYear = parseYear(range.startDate);
   const endYear = parseYear(range.endDate);
   if (startYear === null || endYear === null) return baseTitle;

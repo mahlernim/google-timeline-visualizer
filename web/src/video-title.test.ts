@@ -28,6 +28,20 @@ describe('smart default video title', () => {
     expect(defaultVideoTitleForRange('en', 'My Journey', { startDate: '1900-01-01', endDate: '2026-12-31' })).toBe('My Journey');
   });
 
+  it('omits the year when hideDates is enabled while preserving user-typed titles', () => {
+    const singleYear = { startDate: '2026-01-01', endDate: '2026-12-31' };
+    const multiYear = { startDate: '2024-03-01', endDate: '2026-12-31' };
+    for (const locale of LOCALES) {
+      const base = CATALOGS[locale].defaultVideoTitle;
+      expect(defaultVideoTitleForRange(locale, base, singleYear, { hideDates: true }), locale).toBe(base);
+      expect(defaultVideoTitleForRange(locale, base, multiYear, { hideDates: true }), locale).toBe(base);
+    }
+
+    const fallback = defaultVideoTitleForRange('en', 'My Journey', singleYear, { hideDates: true });
+    expect(fallback).toBe('My Journey');
+    expect(resolveVideoTitle('My 2026 Trip', fallback)).toBe('My 2026 Trip');
+  });
+
   it('preserves trimmed custom titles and falls back when input is empty', () => {
     expect(resolveVideoTitle('  Sangzin 2026  ', 'My 2026 Journey')).toBe('Sangzin 2026');
     expect(resolveVideoTitle('', 'My 2026 Journey')).toBe('My 2026 Journey');

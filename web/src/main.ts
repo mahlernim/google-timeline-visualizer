@@ -300,10 +300,15 @@ function currentDefaultVideoTitle(): string {
   const baseTitle = i18n.t('defaultVideoTitle');
   if (!scan) return baseTitle;
   const selected = range();
-  return defaultVideoTitleForRange(i18n.locale, baseTitle, {
-    startDate: selected.start,
-    endDate: selected.end,
-  });
+  return defaultVideoTitleForRange(
+    i18n.locale,
+    baseTitle,
+    {
+      startDate: selected.start,
+      endDate: selected.end,
+    },
+    { hideDates: hideDates.checked },
+  );
 }
 function resolvedVideoTitle(): string {
   return resolveVideoTitle(title.value, currentDefaultVideoTitle());
