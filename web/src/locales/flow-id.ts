@@ -1,9 +1,9 @@
 export const flowId = {
     "mapStyle": "Gaya peta",
     "mapVector": "Peta vektor",
-    "mapRaster": "Peta standar (kompatibilitas)",
-    "mapStyleHelp": "Peta vektor mungkin memerlukan waktu lebih lama untuk membuat video. Jika peta tidak dimuat, coba peta standar.",
-    "vectorFailed": "Peta vektor tidak dapat dimuat. Coba lagi, turunkan resolusi, atau pilih peta standar.",
+    "mapRaster": "Peta gambar (mode kompatibilitas)",
+    "mapStyleHelp": "Peta vektor disarankan. Jika tidak dapat dimuat, aplikasi akan beralih otomatis ke peta gambar mode kompatibilitas.",
+    "vectorFailed": "Peta vektor tidak dapat dimuat. Coba lagi, turunkan resolusi, atau pilih peta gambar di Setelan lanjutan.",
   hideDates: "Sembunyikan tanggal",
   hideDatesSummary: "Sembunyikan tanggal dalam video. Jarak tetap terlihat.",
   heroTitle: 'Hidupkan perjalanan Anda.',
@@ -66,6 +66,6 @@ export const flowId = {
   inAppBrowserHintIos: 'Agar pemilihan file dan penyimpanan MP4 lancar, buka halaman ini di browser dari menu. Jika opsi itu tidak tersedia, salin tautan lalu tempel di Safari. Lalu pilih file Linimasa Anda di Safari.',
   inAppBrowserHintOther: 'Agar pemilihan file dan penyimpanan MP4 berjalan lancar, buka halaman ini di Chrome atau browser bawaan Anda.',
   inAppCopyLink: 'Salin tautan',
-  vectorAutoFallback: 'Peta vektor tidak dapat dimuat. Beralih ke peta standar…',
-  vectorFallbackNotice: 'Menggunakan peta standar karena peta vektor tidak dapat dimuat.',
+  vectorAutoFallback: 'Peta vektor tidak dapat dimuat. Beralih ke peta gambar…',
+  vectorFallbackNotice: 'Menggunakan peta gambar karena peta vektor tidak dapat dimuat.',
   } as const;

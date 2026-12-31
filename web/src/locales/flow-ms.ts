@@ -2,9 +2,9 @@
 export const flowMs = {
   mapStyle: 'Gaya peta',
   mapVector: 'Peta vektor',
-  mapRaster: 'Peta standard (keserasian)',
-  mapStyleHelp: 'Peta vektor mungkin mengambil masa lebih lama untuk mencipta video. Jika peta tidak dimuatkan, cuba peta standard.',
-  vectorFailed: 'Peta vektor tidak dapat dimuatkan. Cuba lagi, turunkan resolusi, atau pilih peta standard.',
+  mapRaster: 'Peta imej (mod keserasian)',
+  mapStyleHelp: 'Peta vektor disyorkan. Jika tidak dapat dimuatkan, aplikasi akan bertukar secara automatik ke peta imej mod keserasian.',
+  vectorFailed: 'Peta vektor tidak dapat dimuatkan. Cuba lagi, turunkan resolusi, atau pilih peta imej dalam Tetapan lanjutan.',
   hideDates: 'Sembunyikan tarikh',
   hideDatesSummary: 'Sembunyikan tarikh dalam video. Jarak kekal kelihatan.',
   heroTitle: 'Hidupkan semula perjalanan anda.',
@@ -67,6 +67,6 @@ export const flowMs = {
   inAppBrowserHintIos: 'Untuk pemilihan fail dan penyimpanan MP4 yang lancar, buka halaman ini dalam pelayar melalui menu. Jika pilihan itu tiada, salin pautan dan tampal dalam Safari. Kemudian pilih fail Garis Masa anda dalam Safari.',
   inAppBrowserHintOther: 'Untuk pemilihan fail dan penyimpanan MP4 yang lancar, buka halaman ini dalam Chrome atau pelayar lalai anda.',
   inAppCopyLink: 'Salin pautan',
-  vectorAutoFallback: 'Peta vektor tidak dapat dimuatkan. Beralih ke peta standard…',
-  vectorFallbackNotice: 'Menggunakan peta standard kerana peta vektor tidak dapat dimuatkan.',
+  vectorAutoFallback: 'Peta vektor tidak dapat dimuatkan. Bertukar ke peta imej…',
+  vectorFallbackNotice: 'Menggunakan peta imej kerana peta vektor tidak dapat dimuatkan.',
 } as const;

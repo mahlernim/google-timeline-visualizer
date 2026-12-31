@@ -166,6 +166,24 @@ export function selectNoEncoderKey(ios: boolean): 'errorNoEncoderIos' | 'errorNo
   return ios ? 'errorNoEncoderIos' : 'errorNoEncoder';
 }
 
+export function resolveEffectiveMapStyle(
+  selectedStyle: string,
+  advancedEnabled: boolean,
+  usedAutoFallback: boolean,
+): 'vector' | 'raster' {
+  if (usedAutoFallback) return 'raster';
+  if (advancedEnabled && selectedStyle === 'raster') return 'raster';
+  return 'vector';
+}
+
+export function resetMapStyleForNewFile(
+  selectedStyle: string,
+  usedAutoFallback: boolean,
+): 'vector' | 'raster' {
+  if (usedAutoFallback) return 'vector';
+  return selectedStyle === 'raster' ? 'raster' : 'vector';
+}
+
 export function showVectorFallbackNotice(
   usedFallback: boolean,
   mapStyle: 'vector' | 'raster',
