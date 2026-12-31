@@ -98,6 +98,7 @@ describe('landing SEO and 12-locale static generation', () => {
       const html = renderLocalizedLandingHtml(rootWithSeo, locale);
       expect(html, locale).toContain(`<html lang="${locale}" data-static-locale="${locale}">`);
       expect(html, locale).toContain(`<link rel="canonical" href="${localeCanonicalUrl(locale)}">`);
+      expect(html, locale).toContain(`<link rel="describedby" href="${SITE_URL}llms.txt">`);
       expect(html, locale).toContain(`<meta property="og:url" content="${localeCanonicalUrl(locale)}">`);
       expect(html, locale).toContain(`<meta property="og:locale" content="${LANDING_SEO[locale].ogLocale}">`);
       expect(html, locale).toContain(`data-locale="${locale}"`);
@@ -159,6 +160,8 @@ describe('landing SEO and 12-locale static generation', () => {
 
   it('ships an accurate LLM-ready llms.txt aligned with privacy policy and parser limits', () => {
     const llms = readFileSync(new URL('../../public/llms.txt', import.meta.url), 'utf8');
+    expect(rawRootHtml).toContain(`<link rel="describedby" href="${SITE_URL}llms.txt">`);
+    expect(rawAppHtml).toContain(`<link rel="describedby" href="${SITE_URL}llms.txt" />`);
     expect(llms).toContain('# Timeline Visualizer Original');
     expect(llms).toContain(SITE_URL);
     expect(llms).toContain(APP_URL);

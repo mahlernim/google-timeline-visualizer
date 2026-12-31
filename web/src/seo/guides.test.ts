@@ -45,6 +45,7 @@ describe('static SEO guide pages', () => {
       const html = renderGuideHtml(page.slug, page.locale);
       expect(html, page.relPath).toContain(`<html lang="${page.locale}">`);
       expect(html, page.relPath).toContain(`<link rel="canonical" href="${page.canonicalUrl}">`);
+      expect(html, page.relPath).toContain(`<link rel="describedby" href="${SITE_URL}llms.txt">`);
       expect(html, page.relPath).toContain(`href="${FEEDBACK_FORM_URL}"`);
       expect(html, page.relPath).toContain(`href="${SITE_BASE_PATH}app/#lang=${page.locale}"`);
       expect(html, page.relPath).toContain('G-TWMTXZ388P');
