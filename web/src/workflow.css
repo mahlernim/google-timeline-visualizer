@@ -27,7 +27,11 @@
 canvas,video{max-width:100%}
 #journey-canvas,#result-video{display:block;width:min(100%,calc(60vh * var(--preview-aspect,1)));height:auto;aspect-ratio:var(--preview-aspect,1);margin:16px auto;border-radius:14px}
 @media(max-width:440px){.steps button{flex-direction:column;gap:2px;font-size:11px}}
-.footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 18px}.original-credit{font-size:12px}
+.app-footer{margin-top:20px;padding:18px 8px 12px;border-top:1px solid rgba(92,75,82,.14)}
+.app-footer p{margin:0 0 5px;color:#6b5860;font-size:12px;line-height:1.5}
+.app-footer .original-credit{margin:8px 0 10px;color:#806b74;font-size:12px}
+.footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font-size:12.5px}
+.footer-links a{text-underline-offset:3px}
 
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .language-control{margin:0;flex-shrink:0}.language-control select{width:auto;max-width:136px;min-height:44px;padding:8px;font-size:13px;background:transparent}
