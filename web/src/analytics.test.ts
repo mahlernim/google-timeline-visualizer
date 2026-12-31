@@ -326,8 +326,11 @@ describe('web funnel analytics', () => {
 
   it('documents workflow events accurately in docs/privacy-web.md', () => {
     const privacy = readFileSync(new URL('../../docs/privacy-web.md', import.meta.url), 'utf8').replace(/\s+/g, ' ');
-    expect(privacy).toContain('**Effective date:** December 30, 2026');
+    expect(privacy).toContain('**Effective date:** December 31, 2026');
     expect(privacy).toContain('tiles.ahn-lab.org');
+    expect(privacy).toContain('map-assets.ahn-lab.org');
+    expect(privacy).toContain('by default');
+    expect(privacy).not.toContain('requests vector map tiles from CARTO by default');
     expect(privacy).toContain('invocation logs and traces are disabled');
     expect(privacy).toContain('timeline-visualizer.vector-provider-bucket');
     expect(privacy).toContain('switches to CARTO image map tiles once automatically and displays a notice');

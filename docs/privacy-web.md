@@ -2,7 +2,7 @@
 
 [Bahasa Indonesia](privacy-web.id.md) · [Bahasa Melayu](privacy-web.ms.md)
 
-**Effective date:** December 30, 2026
+**Effective date:** December 31, 2026
 
 **Developer:** MahlerLab
 
@@ -42,36 +42,34 @@ using the
 
 ## Map requests
 
-After you accept the map privacy notice, the web app requests vector map tiles
-from CARTO by default. You can select image maps as a compatibility option. If
-the vector map fails to load during preview or export, the web app switches to
-CARTO image map tiles once automatically and displays a notice. The vector
-renderer also requests style, font, and symbol resources from CARTO. Map
-tile requests contain zoom, x, and y tile identifiers plus normal
+After you accept the map privacy notice, the web app requests self-hosted
+OpenStreetMap/Protomaps vector map tiles and static map assets (fonts and
+sprites) from the developer's Cloudflare Workers and R2 endpoints
+(`tiles.ahn-lab.org` and `map-assets.ahn-lab.org`) by default. Those requests
+contain zoom, x, and y tile identifiers (or static asset paths) plus normal
 network information such as the IP address and user agent. Tile identifiers
 correspond to geographic areas in the selected journey and may reveal those
-areas to CARTO.
-
-The web app does not send the Timeline JSON, a complete route list, titles, video
-frames, or generated videos to CARTO. You can load and inspect a Timeline file
-without accepting the notice or requesting map tiles.
-
-Under CARTO's current Basemap Terms, CARTO processes request information on the
-developer's behalf, truncates IP addresses when requests arrive, and stores the
-resulting request logs in the United States for 30 days. CARTO may also process
-this information under its privacy notice and data-processing agreement.
-
-During phased rollout or testing of self-hosted OpenStreetMap/Protomaps vector
-maps, vector map tiles and static map assets (fonts and sprites) may instead be
-requested from the developer's Cloudflare Workers and R2 endpoints
-(`tiles.ahn-lab.org` and `map-assets.ahn-lab.org`). As with CARTO, those
-requests include only tile coordinates and standard network metadata such as the
-IP address and user agent, never your Timeline file, route list, titles, or
-generated video. Worker invocation logs and traces are disabled on
+areas to those endpoints. Worker invocation logs and traces are disabled on
 `tiles.ahn-lab.org` so request URLs containing tile coordinates are not stored
 in Cloudflare Workers observability logs, and error diagnostics omit tile `x`
 and `y` coordinates. Standard Cloudflare edge routing and security protections
 still apply under Cloudflare's Privacy Policy.
+
+CARTO is used when you select image maps as a compatibility option, if the
+vector map fails to load during preview or export (the web app switches to CARTO
+image map tiles once automatically and displays a notice), or when you
+explicitly request CARTO with `?basemap=carto`. Those requests include tile
+identifiers (and, for CARTO vector mode, style, font, and symbol resources) plus
+normal network information such as the IP address and user agent, and may reveal
+geographic areas in the selected journey to CARTO. Under CARTO's current
+Basemap Terms, CARTO processes request information on the developer's behalf,
+truncates IP addresses when requests arrive, and stores the resulting request
+logs in the United States for 30 days. CARTO may also process this information
+under its privacy notice and data-processing agreement.
+
+The web app never sends the Timeline JSON, a complete route list, titles, video
+frames, or generated videos to Protomaps/Cloudflare or CARTO. You can load and
+inspect a Timeline file without accepting the notice or requesting map tiles.
 
 ## Advertising status and consent
 
@@ -115,8 +113,8 @@ reliably. It does not cache the selected Timeline JSON or generated MP4. Closing
 or reloading the page clears the active Timeline data. The web app also uses
 browser `localStorage` to remember lightweight interface preferences (such as
 selected language and distance unit) and a random 0-99 number
-(`timeline-visualizer.vector-provider-bucket`) used to keep staged map rollout
-assignments consistent across visits. Those stored values contain no Timeline
+(`timeline-visualizer.vector-provider-bucket`) used during partial or phased
+map rollouts to keep provider assignments consistent across visits. Those stored values contain no Timeline
 data or personal details. Browser site settings can be used to remove cached
 application files and local storage.
 
