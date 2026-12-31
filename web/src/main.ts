@@ -43,6 +43,7 @@ import type { Mp4ExportResult } from './mp4-sink';
 import { frameAtElapsedSeconds } from './animation';
 import { isIosDevice, isChromiumEngine, isShareBlockedByChromiumLimit, platformLayout, isInAppBrowser, isStandaloneDisplay } from './device';
 import { activeMapProvider, resolveVectorAssignment } from './vector-provider';
+import { defaultVideoTitleForRange, resolveVideoTitle } from './video-title';
 import {
   trackEvent, fileSizeBucket, classifyImportError, classifyPreviewError, classifyVectorFailReason,
   createExportAnalyticsTracker, createHelpOpenTracker,
@@ -295,11 +296,28 @@ function period(): string {
     : startMonth.value === endMonth.value ? monthLabel(startMonth.value)
       : i18n.t('periodRange', { start: monthLabel(startMonth.value), end: monthLabel(endMonth.value) });
 }
+function currentDefaultVideoTitle(): string {
+  const baseTitle = i18n.t('defaultVideoTitle');
+  if (!scan) return baseTitle;
+  const selected = range();
+  return defaultVideoTitleForRange(
+    i18n.locale,
+    baseTitle,
+    {
+      startDate: selected.start,
+      endDate: selected.end,
+    },
+    { hideDates: hideDates.checked },
+  );
+}
+function resolvedVideoTitle(): string {
+  return resolveVideoTitle(title.value, currentDefaultVideoTitle());
+}
 function overlay(): OverlayText {
   const locale = i18n;
   const unit = distanceUnit();
   return {
-    title: title.value.trim() || i18n.t('defaultVideoTitle'),
+    title: resolvedVideoTitle(),
     periodLabel: period(),
     hideDates: hideDates.checked,
     separator: i18n.strings.listSeparator,
@@ -423,6 +441,7 @@ function refresh(): void {
   el('raw-signals-row').classList.toggle('hidden', !scan?.hasRaw);
   el('raw-signals-description').classList.toggle('hidden', !raw.checked);
   el('location-filter-field').classList.toggle('hidden', raw.checked);
+  title.placeholder = currentDefaultVideoTitle();
   renderStatus();
 }
 function populateDates(reset = false): void {
@@ -449,6 +468,7 @@ function localize(): void {
   i18n = makeI18n();
   syncDocumentLang(i18n);
   applyStrings(document, i18n);
+  title.placeholder = currentDefaultVideoTitle();
   applyFlowStrings(document, i18n.locale);
   el('in-app-banner-text').textContent = f(inAppBannerHintKey(layout));
   inAppUrl.setAttribute('aria-label', SHARE_STRINGS[i18n.locale].manualInputLabel);
@@ -907,7 +927,7 @@ share.addEventListener('click', async () => {
   if (!active || typeof navigator.share !== 'function') return;
   const endShare = resultLifecycle.beginShare();
   try {
-    await navigator.share({ files: [active.result.file], title: title.value });
+    await navigator.share({ files: [active.result.file], title: resolvedVideoTitle() });
     trackEvent('export_share', { outcome: 'success', ...deviceContext });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') {

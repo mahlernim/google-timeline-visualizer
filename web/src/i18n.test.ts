@@ -536,14 +536,13 @@ describe('index.html i18n keys', () => {
     expect(checked).toBeGreaterThan(1);
   });
 
-  it('fills the video title field from the key the empty-field fallback uses', () => {
-    // main.ts renders `titleInput.value.trim() || t('defaultVideoTitle')` into the MP4, so the
-    // prefilled value has to come from the same key. A hardcoded attribute here would prefill
-    // English for every translated catalog, and clearing the field would then change the
-    // overlay text rather than restore what the field had shown.
+  it('uses a localized placeholder for the video title field instead of a prefilled value', () => {
+    // main.ts leaves the input empty until the user types and substitutes the period-aware
+    // default title (seeded from `defaultVideoTitle`) into both the placeholder and the MP4.
     const tag = /<input id="video-title"[^>]*>/.exec(html)?.[0];
     expect(tag).toBeDefined();
-    expect(tag).toContain('data-i18n-attr="value:defaultVideoTitle"');
+    expect(tag).toContain('data-i18n-attr="placeholder:defaultVideoTitle"');
+    expect(tag).not.toMatch(/\bvalue=/);
   });
 
   it('offers the supported locales in the language select, labelled in their own language', () => {
