@@ -913,6 +913,7 @@ function renderGuideShell(params: {
   <meta name="description" content="${escapeHtml(description)}">
 ${GA4_SNIPPET}
   <link rel="canonical" href="${canonical}">
+  <link rel="describedby" href="${SITE_URL}llms.txt">
 ${renderGuideHreflang(slug)}
   <meta property="og:title" content="${escapeHtml(title)}">
   <meta property="og:description" content="${escapeHtml(description)}">
