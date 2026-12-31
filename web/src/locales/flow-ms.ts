@@ -9,7 +9,7 @@ export const flowMs = {
   hideDatesSummary: 'Sembunyikan tarikh dalam video. Jarak kekal kelihatan.',
   heroEyebrow: 'oleh MahlerLab · Percuma & Tempatan',
   heroTitle: 'Timeline Visualizer Original',
-  heroBody: 'Tukarkan Garis Masa Google Maps kepada video animasi percuma. Tanpa muat naik, tanpa watermark, tanpa had saiz fail.',
+  heroBody: 'Tukarkan Garis Masa Google Maps kepada video animasi percuma. Tanpa muat naik, tanpa watermark, menyokong fail JSON besar pada peranti.',
   demoLabel: 'Perjalanan sebenar. Dihasilkan dengan Timeline Visualizer.',
   playDemo: 'Main contoh',
   pauseDemo: 'Jeda contoh',

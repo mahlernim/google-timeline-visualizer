@@ -10,7 +10,7 @@ export const flowVi = {
   heroEyebrow: "bởi MahlerLab · Miễn phí & Cục bộ",
   heroTitle: "Timeline Visualizer Original",
   heroBody:
-    "Chuyển Dòng thời gian Google Maps thành video hoạt họa miễn phí. Không tải lên, không watermark, không giới hạn dung lượng tệp.",
+    "Chuyển Dòng thời gian Google Maps thành video hoạt họa miễn phí. Không tải lên, không watermark, hỗ trợ tệp JSON lớn trên thiết bị.",
   demoLabel: "Một hành trình thật. Tạo bằng Timeline Visualizer.",
   playDemo: "Phát ví dụ",
   pauseDemo: "Tạm dừng ví dụ",

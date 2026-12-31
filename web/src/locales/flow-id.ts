@@ -8,7 +8,7 @@ export const flowId = {
   hideDatesSummary: "Sembunyikan tanggal dalam video. Jarak tetap terlihat.",
   heroEyebrow: 'oleh MahlerLab · Gratis & Lokal',
   heroTitle: 'Timeline Visualizer Original',
-  heroBody: 'Ubah Linimasa Google Maps jadi video animasi gratis. Tanpa unggah, tanpa watermark, tanpa batas ukuran file.',
+  heroBody: 'Ubah Linimasa Google Maps jadi video animasi gratis. Tanpa unggah, tanpa watermark, mendukung file JSON besar di perangkat.',
   demoLabel: 'Perjalanan nyata. Dibuat dengan Timeline Visualizer.',
   playDemo: 'Putar contoh',
   pauseDemo: 'Jeda contoh',

@@ -148,15 +148,16 @@ describe('landing SEO and 12-locale static generation', () => {
     expect(xml).toContain(`xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}"`);
   });
 
-  it('removes the legacy tagline from landing and app HTML and keeps Original branding', () => {
-    expect(rawRootHtml).not.toContain('Your places, in motion.');
-    expect(rawAppHtml).not.toContain('Your places, in motion.');
-    expect(rawRootHtml).toContain('<title>Timeline Visualizer Original - Free Google Maps Timeline to Video</title>');
+  it('uses Original (Official) branding in title and hero while keeping social-card alt accurate', () => {
+    expect(rawRootHtml).toContain('<title>Timeline Visualizer Original (Official) - Free Google Maps Video</title>');
     expect(rawRootHtml).toContain('data-flow="heroEyebrow"');
     expect(rawRootHtml).toContain('data-flow="heroTitle">Timeline Visualizer Original</h1>');
+    expect(rawRootHtml).toContain('property="og:image:alt" content="The original Timeline Visualizer. Your places, in motion.');
+    expect(rawAppHtml).toContain('property="og:image:alt" content="The original Timeline Visualizer. Your places, in motion.');
+    expect(rawRootHtml).not.toMatch(/no file size limit|any size Timeline\.json/i);
   });
 
-  it('ships an LLM-ready llms.txt with canonical URLs, 30 MB guidance, and limitations', () => {
+  it('ships an accurate LLM-ready llms.txt aligned with privacy policy and parser limits', () => {
     const llms = readFileSync(new URL('../../public/llms.txt', import.meta.url), 'utf8');
     expect(llms).toContain('# Timeline Visualizer Original');
     expect(llms).toContain(SITE_URL);
@@ -164,7 +165,17 @@ describe('landing SEO and 12-locale static generation', () => {
     expect(llms).toContain(PLAY_STORE_URL);
     expect(llms).toContain(GITHUB_URL);
     expect(llms).toContain('30 MB');
+    expect(llms).toContain('100,000');
+    expect(llms).toContain('16 MiB');
+    expect(llms).toContain('rawSignals');
+    expect(llms).toContain('Google Takeout');
+    expect(llms).toContain('Google Analytics 4');
+    expect(llms).toContain('Cloudflare Web Analytics');
+    expect(llms).toContain('Google AdSense');
     expect(llms).toContain('Apple Maps');
     expect(llms).toContain('In-app browsers');
+    expect(llms).not.toContain('The only network feature');
+    expect(llms).not.toContain('raw Google Takeout');
+    expect(llms).not.toContain('any size `Timeline.json`');
   });
 });
