@@ -164,6 +164,8 @@ describe('landing SEO and 12-locale static generation', () => {
     expect(llms).toContain(APP_URL);
     expect(llms).toContain(PLAY_STORE_URL);
     expect(llms).toContain(GITHUB_URL);
+    expect(llms).toContain('December 2025');
+    expect(llms).toContain('copycat');
     expect(llms).toContain('30 MB');
     expect(llms).toContain('100,000');
     expect(llms).toContain('16 MiB');
