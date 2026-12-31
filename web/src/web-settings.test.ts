@@ -1,9 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   showVectorFallbackNotice,
   shouldAutoFallbackToImageMap,
   inAppBannerHintKey,
   defaultSimpleQuality,
+  readDefaultQualityEnvironment,
+  simpleQualityFallbackOrder,
+  selectSupportedSimpleQuality,
   formatSimpleModeSummary,
   importErrorRecoveryMode,
   isAndroidRescueErrorCode,
@@ -12,6 +15,7 @@ import {
   showAndroidErrorRescue,
   showAndroidExportHandoff,
   syncAdvancedFieldsFromSimple,
+  syncSimpleQualityFromAdvanced,
   validateWebSettings,
 } from './web-settings';
 import { buildVideoFormat, estimatedOutputBytes, fitFormatToOutputLimit, MAX_OUTPUT_BYTES } from './video-format';
@@ -33,9 +37,30 @@ describe('web preset validation', () => {
     expect(validateWebSettings(NaN, 15, 15)).toBe(false);
   });
 
-  it('defaults iOS to 720p at 30 fps and non-iOS to 480p at 15 fps', () => {
-    expect(defaultSimpleQuality(true)).toBe('720');
-    expect(defaultSimpleQuality(false)).toBe('480');
+  it('selects default simple quality from device layout, capabilities, and save-data hints', () => {
+    // Desktop / other: default 720p (1080p stays selectable) to avoid 1080p tile bursts on shared IPs.
+    expect(defaultSimpleQuality({ layout: 'other', deviceMemoryGb: 8, hardwareConcurrency: 8 })).toBe('720');
+    expect(defaultSimpleQuality({ layout: 'other', hardwareConcurrency: 8 })).toBe('720');
+    expect(defaultSimpleQuality({ layout: 'other', deviceMemoryGb: 4, hardwareConcurrency: 8 })).toBe('480');
+    expect(defaultSimpleQuality({ layout: 'other', deviceMemoryGb: 8, hardwareConcurrency: 2 })).toBe('480');
+    expect(defaultSimpleQuality({ layout: 'other', deviceMemoryGb: 8, hardwareConcurrency: 8, saveData: true })).toBe('480');
+
+    // iOS
+    expect(defaultSimpleQuality({ layout: 'ios' })).toBe('720');
+    expect(defaultSimpleQuality({ layout: 'ios', inAppBrowser: true })).toBe('480');
+    expect(defaultSimpleQuality({ layout: 'ios', saveData: true })).toBe('480');
+
+    // Android
+    expect(defaultSimpleQuality({ layout: 'android', deviceMemoryGb: 8, hardwareConcurrency: 8 })).toBe('720');
+    expect(defaultSimpleQuality({ layout: 'android', deviceMemoryGb: 8, hardwareConcurrency: 6 })).toBe('720');
+    expect(defaultSimpleQuality({ layout: 'android', deviceMemoryGb: 4, hardwareConcurrency: 8 })).toBe('480');
+    expect(defaultSimpleQuality({ layout: 'android', hardwareConcurrency: 8 })).toBe('480');
+    expect(defaultSimpleQuality({ layout: 'android', deviceMemoryGb: 8, hardwareConcurrency: 8, inAppBrowser: true })).toBe('480');
+    expect(defaultSimpleQuality({ layout: 'android', deviceMemoryGb: 8, hardwareConcurrency: 8, saveData: true })).toBe('480');
+
+    // Non-finite or zero values fall back safely
+    expect(defaultSimpleQuality({ layout: 'other', deviceMemoryGb: Number.NaN, hardwareConcurrency: 0 })).toBe('720');
+    expect(defaultSimpleQuality({ layout: 'android', deviceMemoryGb: Number.NaN, hardwareConcurrency: 0 })).toBe('480');
 
     expect(resolveSimpleQuality('480')).toEqual({ preset: '480', resolution: 480, frameRate: 15 });
     expect(resolveSimpleQuality('720')).toEqual({ preset: '720', resolution: 720, frameRate: 30 });
@@ -43,6 +68,191 @@ describe('web preset validation', () => {
     expect(resolveSimpleQuality('invalid')).toEqual({ preset: '480', resolution: 480, frameRate: 15 });
 
     expect(formatSimpleModeSummary('Quick settings', resolveSimpleQuality('720'))).toBe('Quick settings · 720p · 30 fps');
+  });
+
+  it('reads device capability hints safely when navigator properties are missing', () => {
+    expect(readDefaultQualityEnvironment('other', false, {
+      deviceMemory: 8,
+      hardwareConcurrency: 8,
+      connection: { saveData: false },
+    })).toEqual({
+      layout: 'other',
+      inAppBrowser: false,
+      deviceMemoryGb: 8,
+      hardwareConcurrency: 8,
+      saveData: false,
+    });
+
+    // Safari / Firefox omit deviceMemory and connection.
+    expect(readDefaultQualityEnvironment('other', false, {
+      hardwareConcurrency: 8,
+    })).toEqual({
+      layout: 'other',
+      inAppBrowser: false,
+      deviceMemoryGb: undefined,
+      hardwareConcurrency: 8,
+      saveData: false,
+    });
+
+    expect(readDefaultQualityEnvironment('android', false, {
+      deviceMemory: 8,
+      hardwareConcurrency: 8,
+      connection: { saveData: true },
+    })).toEqual({
+      layout: 'android',
+      inAppBrowser: false,
+      deviceMemoryGb: 8,
+      hardwareConcurrency: 8,
+      saveData: true,
+    });
+
+    vi.stubGlobal('navigator', undefined);
+    try {
+      expect(readDefaultQualityEnvironment('ios', true)).toEqual({
+        layout: 'ios',
+        inAppBrowser: true,
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('steps down unsupported automatic defaults without downgrading explicit user selections', async () => {
+    expect(simpleQualityFallbackOrder('1080')).toEqual(['1080', '720', '480']);
+    expect(simpleQualityFallbackOrder('720')).toEqual(['720', '480']);
+    expect(simpleQualityFallbackOrder('480')).toEqual(['480']);
+
+    const steppedFrom720 = await selectSupportedSimpleQuality({
+      initialPreset: '720',
+      userSelected: false,
+      buildFormat: (preset) => ({ preset }),
+      fitsLimit: () => true,
+      probe: async (fmt) => (fmt.preset === '480' ? 'avc1.42001e' : null),
+    });
+    expect(steppedFrom720).toEqual({
+      preset: '480',
+      format: { preset: '480' },
+      codec: 'avc1.42001e',
+      steppedDown: true,
+      blockedByLimit: false,
+    });
+
+    const steppedFrom1080 = await selectSupportedSimpleQuality({
+      initialPreset: '1080',
+      userSelected: false,
+      buildFormat: (preset) => ({ preset }),
+      fitsLimit: (fmt) => fmt.preset !== '1080',
+      probe: async (fmt) => (fmt.preset === '720' ? 'avc1.42001f' : null),
+    });
+    expect(steppedFrom1080).toEqual({
+      preset: '720',
+      format: { preset: '720' },
+      codec: 'avc1.42001f',
+      steppedDown: true,
+      blockedByLimit: false,
+    });
+
+    const explicitUserChoice = await selectSupportedSimpleQuality({
+      initialPreset: '1080',
+      userSelected: true,
+      buildFormat: (preset) => ({ preset }),
+      fitsLimit: () => true,
+      probe: async () => null,
+    });
+    expect(explicitUserChoice).toEqual({
+      preset: '1080',
+      format: { preset: '1080' },
+      codec: null,
+      steppedDown: false,
+      blockedByLimit: false,
+    });
+
+    const allUnsupported = await selectSupportedSimpleQuality({
+      initialPreset: '720',
+      userSelected: false,
+      buildFormat: (preset) => ({ preset }),
+      fitsLimit: () => true,
+      probe: async () => null,
+    });
+    expect(allUnsupported).toEqual({
+      preset: '720',
+      format: { preset: '720' },
+      codec: null,
+      steppedDown: false,
+      blockedByLimit: false,
+    });
+  });
+
+  it('carries manual Advanced resolution choices back to Simple mode without turning automatic defaults into explicit selections', async () => {
+    const manualAdvanced = syncSimpleQualityFromAdvanced({
+      currentSimpleQuality: '720',
+      simpleQualityUserSelected: false,
+      advancedResolution: '1080',
+      advancedResolutionUserSelected: true,
+    });
+    expect(manualAdvanced).toEqual({
+      simpleQuality: '1080',
+      simpleQualityUserSelected: true,
+    });
+    const manualResult = await selectSupportedSimpleQuality({
+      initialPreset: manualAdvanced.simpleQuality as '480' | '720' | '1080',
+      userSelected: manualAdvanced.simpleQualityUserSelected,
+      buildFormat: (preset) => ({ preset }),
+      fitsLimit: () => true,
+      probe: async (fmt) => (fmt.preset === '720' ? 'avc1.42001f' : null),
+    });
+    expect(manualResult).toEqual({
+      preset: '1080',
+      format: { preset: '1080' },
+      codec: null,
+      steppedDown: false,
+      blockedByLimit: false,
+    });
+
+    const untouchedRoundTrip = syncSimpleQualityFromAdvanced({
+      currentSimpleQuality: '720',
+      simpleQualityUserSelected: false,
+      advancedResolution: '720',
+      advancedResolutionUserSelected: false,
+    });
+    expect(untouchedRoundTrip).toEqual({
+      simpleQuality: '720',
+      simpleQualityUserSelected: false,
+    });
+    const fallbackResult = await selectSupportedSimpleQuality({
+      initialPreset: untouchedRoundTrip.simpleQuality as '480' | '720' | '1080',
+      userSelected: untouchedRoundTrip.simpleQualityUserSelected,
+      buildFormat: (preset) => ({ preset }),
+      fitsLimit: () => true,
+      probe: async (fmt) => (fmt.preset === '480' ? 'avc1.42001e' : null),
+    });
+    expect(fallbackResult).toEqual({
+      preset: '480',
+      format: { preset: '480' },
+      codec: 'avc1.42001e',
+      steppedDown: true,
+      blockedByLimit: false,
+    });
+
+    expect(syncSimpleQualityFromAdvanced({
+      currentSimpleQuality: '720',
+      simpleQualityUserSelected: false,
+      advancedResolution: '1920',
+      advancedResolutionUserSelected: true,
+    })).toEqual({
+      simpleQuality: '720',
+      simpleQualityUserSelected: false,
+    });
+
+    expect(syncSimpleQualityFromAdvanced({
+      currentSimpleQuality: '1080',
+      simpleQualityUserSelected: true,
+      advancedResolution: '1080',
+      advancedResolutionUserSelected: false,
+    })).toEqual({
+      simpleQuality: '1080',
+      simpleQualityUserSelected: true,
+    });
   });
 
   it('keeps common HD and Full HD presets within the output limit while guarding expensive ones', () => {

@@ -17,8 +17,9 @@ import {
   DEFAULT_RAW_ACCURACY,
   validateWebSettings,
   defaultSimpleQuality,
+  readDefaultQualityEnvironment,
+  selectSupportedSimpleQuality,
   resolveSimpleQuality,
-  isSimpleQualityPreset,
   formatSimpleModeSummary,
   selectNoEncoderKey,
   showVectorFallbackNotice,
@@ -31,6 +32,7 @@ import {
   showAndroidErrorRescue,
   showAndroidExportHandoff,
   syncAdvancedFieldsFromSimple,
+  syncSimpleQualityFromAdvanced,
 } from './web-settings';
 import { guideUrlForLocale } from './guide-urls';
 import { copyUrl, SHARE_URL } from './share-app';
@@ -148,6 +150,8 @@ const workflowStatus = el('workflow-status');
 const errorFeedback = el('error-feedback');
 const vectorFallbackNotice = el('vector-fallback-notice');
 let usedImageMapFallback = false;
+let simpleQualityUserSelected = false;
+let advancedResolutionUserSelected = false;
 const layout = platformLayout(navigator.userAgent, navigator.maxTouchPoints);
 const ios = isIosDevice(navigator.userAgent, navigator.maxTouchPoints);
 const chromiumEngine = isChromiumEngine(
@@ -566,6 +570,7 @@ function syncAdvancedFromSimple(wasAdvanced: boolean): void {
   resolution.value = nextValues.resolution;
   frameRate.value = nextValues.frameRate;
   duration.value = nextValues.duration;
+  if (!wasAdvanced) advancedResolutionUserSelected = false;
 }
 async function load(fileToRead: Blob, name: string): Promise<void> {
   stop('new_file');
@@ -661,18 +666,50 @@ next.addEventListener('click', async () => {
       compatibilityText = () => '';
       const probedLimit = await opfsLimitTracker.probeForExport(signal);
       if (!current()) return;
-      const format = currentFormat();
       const durationSeconds = currentDuration();
-      const meta = formatMeta(format, durationSeconds);
-      el('export-settings').textContent = format.width + ' × ' + format.height + ' · ' + format.frameRate + ' fps · '
-        + i18n.t('durationSeconds', { count: durationSeconds });
-      if (estimatedOutputBytes(format, durationSeconds) > probedLimit) {
-        exportTracker.blocked('outputTooLarge', meta);
-        throw new Error('outputTooLarge');
-      }
+      let format = currentFormat();
+      let meta = formatMeta(format, durationSeconds);
       encoder = await import('./video');
       signal.throwIfAborted();
-      const codec = await probe(format);
+      let codec: string | null;
+      if (advanced.checked) {
+        el('export-settings').textContent = format.width + ' × ' + format.height + ' · ' + format.frameRate + ' fps · '
+          + i18n.t('durationSeconds', { count: durationSeconds });
+        if (estimatedOutputBytes(format, durationSeconds) > probedLimit) {
+          exportTracker.blocked('outputTooLarge', meta);
+          throw new Error('outputTooLarge');
+        }
+        codec = await probe(format);
+      } else {
+        const selection = await selectSupportedSimpleQuality({
+          initialPreset: currentSimpleQuality().preset,
+          userSelected: simpleQualityUserSelected,
+          buildFormat: (preset) => {
+            const cfg = resolveSimpleQuality(preset);
+            return fitFormatToOutputLimit(
+              buildVideoFormat(aspect.value as VideoAspectRatio, cfg.resolution, cfg.frameRate),
+              durationSeconds,
+              probedLimit,
+            );
+          },
+          fitsLimit: (candidate) => estimatedOutputBytes(candidate, durationSeconds) <= probedLimit,
+          probe,
+        });
+        if (!current()) return;
+        format = selection.format;
+        meta = formatMeta(format, durationSeconds);
+        if (selection.steppedDown) {
+          simpleQuality.value = selection.preset;
+          el('mode-summary').textContent = formatSimpleModeSummary(f('simpleHint'), currentSimpleQuality());
+        }
+        el('export-settings').textContent = format.width + ' × ' + format.height + ' · ' + format.frameRate + ' fps · '
+          + i18n.t('durationSeconds', { count: durationSeconds });
+        if (selection.blockedByLimit) {
+          exportTracker.blocked('outputTooLarge', meta);
+          throw new Error('outputTooLarge');
+        }
+        codec = selection.codec;
+      }
       if (!current()) return;
       supportedExport = codec ? { format: { ...format, codec }, maxOutputBytes: probedLimit } : null;
       const statusKey = compatibilityStatusKey(codec);
@@ -896,12 +933,21 @@ advanced.addEventListener('change', () => {
     syncAdvancedFromSimple(false);
   } else {
     simpleDuration.value = duration.value;
-    if (isSimpleQualityPreset(resolution.value)) simpleQuality.value = resolution.value;
+    const returned = syncSimpleQualityFromAdvanced({
+      currentSimpleQuality: simpleQuality.value,
+      simpleQualityUserSelected,
+      advancedResolution: resolution.value,
+      advancedResolutionUserSelected,
+    });
+    simpleQuality.value = returned.simpleQuality;
+    simpleQualityUserSelected = returned.simpleQualityUserSelected;
     raw.checked = !scan?.hasSemantic && !!scan?.hasRaw;
   }
   populateDates();
   refresh();
 });
+simpleQuality.addEventListener('change', () => { simpleQualityUserSelected = true; });
+resolution.addEventListener('change', () => { advancedResolutionUserSelected = true; });
 raw.addEventListener('change', () => { populateDates(); refresh(); });
 exact.addEventListener('change', refresh);
 language.addEventListener('change', () => {
@@ -983,7 +1029,9 @@ window.addEventListener('pageshow', (event) => {
   if (event.persisted) {
     step = 0;
     form.reset();
-    simpleQuality.value = defaultSimpleQuality(ios);
+    simpleQuality.value = defaultSimpleQuality(readDefaultQualityEnvironment(layout, inApp));
+    simpleQualityUserSelected = false;
+    advancedResolutionUserSelected = false;
     unitSelect.value = unitPreference;
     advanced.checked = false;
     usedImageMapFallback = false;
@@ -996,7 +1044,9 @@ window.addEventListener('pageshow', (event) => {
 });
 // Browsers may restore form values, including 4K settings. A fresh session starts with its platform default.
 form.reset();
-simpleQuality.value = defaultSimpleQuality(ios);
+simpleQuality.value = defaultSimpleQuality(readDefaultQualityEnvironment(layout, inApp));
+simpleQualityUserSelected = false;
+advancedResolutionUserSelected = false;
 advanced.checked = false;
 language.value = languagePreference;
 unitSelect.value = unitPreference;
