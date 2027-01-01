@@ -90,9 +90,9 @@
     </plurals>
     <string name="timeline_preview">所選期間的動態地圖預覽</string>
     <string name="playback_position">時間軸播放位置</string>
-    <string name="privacy_summary">不會將您的時間軸檔案傳出手機。CARTO 服務會收到產生地圖的請求，可能會知道地點資訊。不使用任何分析服務或帳號。</string>
+    <string name="privacy_summary">不會將您的時間軸檔案傳出手機。預設向量地圖會向開發者託管於 Cloudflare 的 Protomaps 伺服器請求顯示區域（選用圖片地圖使用 CARTO）。不使用任何分析服務或帳號。</string>
     <string name="map_privacy_title">載入您的時間軸之前</string>
-    <string name="map_privacy_message">不會將您的時間軸檔案傳出手機。\n\n為了繪製地圖，Timeline Visualizer 會向 CARTO 發送時間軸中所在區域的圖塊座標，以及您的 IP 地址、User Agent 字串等一般網路資訊。這可能會將您時間軸中的位置資訊揭露給 CARTO，但行程、影片標題、影片本身不會上傳給 CARTO 或本程式的開發者。</string>
+    <string name="map_privacy_message">不會將您的時間軸檔案傳出手機。\n\n為了繪製地圖，Timeline Visualizer 會將時間軸中所在區域的圖塊座標，以及您的 IP 地址、User Agent 字串等一般網路資訊傳送到開發者託管於 Cloudflare 的 Protomaps 地圖伺服器（預設向量地圖）或 CARTO（選用圖片地圖）。這可能會將您時間軸中的位置資訊揭露給該地圖服務提供者，但行程、影片標題、影片本身不會上傳給這些提供者或本程式的開發者。</string>
     <string name="continue_action">繼續</string>
     <string name="privacy_policy">隱私權政策</string>
     <string name="creations">影片</string>

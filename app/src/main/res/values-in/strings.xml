@@ -95,9 +95,9 @@
     </plurals>
     <string name="timeline_preview">Pratinjau peta beranimasi untuk periode yang dipilih</string>
     <string name="playback_position">Posisi pemutaran Linimasa</string>
-    <string name="privacy_summary">File Linimasa Anda tidak pernah diunggah. CARTO menerima permintaan untuk area peta yang ditampilkan, yang dapat mengungkap tempat. Tidak ada analitik atau akun yang digunakan.</string>
+    <string name="privacy_summary">File Linimasa Anda tidak pernah diunggah. Peta vektor mengirim permintaan area peta ke server Protomaps milik pengembang di Cloudflare (peta gambar opsional menggunakan CARTO). Tidak ada analitik atau akun yang digunakan.</string>
     <string name="map_privacy_title">Sebelum memuat Linimasa Anda</string>
-    <string name="map_privacy_message">File Linimasa Anda tidak pernah diunggah.\n\nUntuk menggambar peta, Timeline Visualizer mengirim CARTO koordinat ubin untuk area dalam Linimasa Anda, bersama informasi jaringan biasa seperti alamat IP dan agen pengguna. Ini dapat mengungkap tempat dalam Linimasa Anda kepada CARTO. Perjalanan, judul, dan video tidak diunggah ke CARTO atau pengembang.</string>
+    <string name="map_privacy_message">File Linimasa Anda tidak pernah diunggah.\n\nUntuk menggambar peta, Timeline Visualizer mengirim koordinat ubin untuk area dalam Linimasa Anda, bersama informasi jaringan biasa seperti alamat IP dan agen pengguna, ke server peta Protomaps yang di-host di Cloudflare milik pengembang (peta vektor bawaan) atau CARTO (peta gambar opsional). Ini dapat mengungkap tempat dalam Linimasa Anda kepada penyedia peta tersebut. Perjalanan, judul, dan video tidak diunggah ke penyedia tersebut atau pengembang.</string>
     <string name="continue_action">Lanjutkan</string>
     <string name="privacy_policy">Kebijakan privasi</string>
     <string name="creations">Video</string>

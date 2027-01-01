@@ -211,7 +211,6 @@ class Mp4Exporter(
                     drawMapBackground = !useVectorBasemap,
                     tiles = preparedTile,
                 )
-                vector?.drawLogo(canvas)
                 bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
                 argbToYuv420(pixels, yuv, width, height, encoder.colorFormat)
                 val input = codec.getInputBuffer(inputIndex) ?: error("Encoder input buffer is unavailable")
@@ -272,7 +271,6 @@ class Mp4Exporter(
                 drawMapBackground = !useVectorBasemap,
                 tiles = preparedTile,
             )
-            vector?.drawLogo(overviewCanvas)
             onProgress(ExportProgress(1f, ExportPhase.COMPLETE, 1, 1).withEncoder(encoder))
             overview
         } catch (error: Throwable) {

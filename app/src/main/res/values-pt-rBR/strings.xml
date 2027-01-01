@@ -95,9 +95,9 @@
     </plurals>
     <string name="timeline_preview">Visualização do mapa animado do período selecionado</string>
     <string name="playback_position">Posição de reprodução da Linha do tempo</string>
-    <string name="privacy_summary">O arquivo da sua Linha do tempo nunca é enviado. O CARTO recebe solicitações para as áreas do mapa mostradas, que podem revelar locais. Nenhuma análise ou conta é usada.</string>
+    <string name="privacy_summary">O arquivo da sua Linha do tempo nunca é enviado. Os mapas vetoriais solicitam as áreas exibidas ao servidor Protomaps do desenvolvedor na Cloudflare (os mapas de imagem opcionais usam CARTO). Nenhuma análise ou conta é usada.</string>
     <string name="map_privacy_title">Antes de carregar sua Linha do tempo</string>
-    <string name="map_privacy_message">O arquivo da sua Linha do tempo nunca é enviado.\n\nPara desenhar o mapa, o Timeline Visualizer envia ao CARTO as coordenadas dos blocos das áreas da sua Linha do tempo, junto com informações normais de rede, como seu endereço IP e agente de usuário. Isso pode revelar ao CARTO locais da sua Linha do tempo. A jornada, os títulos e os vídeos não são enviados ao CARTO nem ao desenvolvedor.</string>
+    <string name="map_privacy_message">O arquivo da sua Linha do tempo nunca é enviado.\n\nPara desenhar o mapa, o Timeline Visualizer envia as coordenadas dos blocos das áreas da sua Linha do tempo, junto com informações normais de rede, como seu endereço IP e agente de usuário, para o servidor de mapas Protomaps do desenvolvedor hospedado na Cloudflare (mapas vetoriais padrão) ou para o CARTO (mapas de imagem opcionais). Isso pode revelar locais da sua Linha do tempo ao provedor de mapa. A jornada, os títulos e os vídeos não são enviados a esses provedores nem ao desenvolvedor.</string>
     <string name="continue_action">Continuar</string>
     <string name="privacy_policy">Política de Privacidade</string>
     <string name="creations">Vídeos</string>

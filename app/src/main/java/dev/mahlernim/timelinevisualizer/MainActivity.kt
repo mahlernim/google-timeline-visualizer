@@ -3727,12 +3727,15 @@ class MainActivity : AppCompatActivity() {
 
     private fun configureTimelineDisplay() {
         val vectorPrefs = getSharedPreferences("basemap", MODE_PRIVATE)
-        vectorMapExport = vectorPrefs.getBoolean("vector", !BuildConfig.DEBUG || BuildConfig.CARTO_BASEMAP_API_KEY.isNotBlank())
+        vectorMapExport = vectorPrefs.getBoolean("vector", true)
         editor.timelineView.useVectorBasemap = vectorMapExport
+        editor.cartoLogoLink.visibility = if (vectorMapExport) View.GONE else View.VISIBLE
         settingsScreen.vectorMapExportSwitch.isChecked = vectorMapExport
         settingsScreen.vectorMapExportSwitch.setOnCheckedChangeListener { _, checked ->
             vectorMapExport = checked
             editor.timelineView.useVectorBasemap = checked
+            editor.timelineView.renderText = currentRenderText()
+            editor.cartoLogoLink.visibility = if (checked) View.GONE else View.VISIBLE
             vectorPrefs.edit().putBoolean("vector", checked).apply()
         }
         editor.cartoLogoLink.setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://carto.com/"))) }
@@ -6197,7 +6200,7 @@ class MainActivity : AppCompatActivity() {
             fallbackTitle = getString(R.string.default_title),
             datePattern = getString(R.string.render_date_pattern),
             distanceUnit = distanceUnit.symbol,
-            attribution = getString(R.string.map_attribution),
+            attribution = getString(if (vectorMapExport) R.string.map_attribution_protomaps else R.string.map_attribution),
             tripZone = tripZone,
             distanceScale = distanceUnit.kilometersMultiplier,
             hideDates = hideDates,

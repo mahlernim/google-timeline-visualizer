@@ -98,9 +98,9 @@
     </plurals>
     <string name="timeline_preview">Animated map preview of the selected period</string>
     <string name="playback_position">Timeline playback position</string>
-    <string name="privacy_summary">Your Timeline file is never uploaded. CARTO receives requests for the map areas shown, which can reveal places. No analytics or account is used.</string>
+    <string name="privacy_summary">Your Timeline file is never uploaded. Vector maps request areas shown from the developer\'s Cloudflare-hosted Protomaps server (optional image maps use CARTO). No analytics or account is used.</string>
     <string name="map_privacy_title">Before loading your Timeline</string>
-    <string name="map_privacy_message">Your Timeline file is never uploaded.\n\nTo draw the map, Timeline Visualizer sends CARTO the tile coordinates for areas in your Timeline, together with normal network information such as your IP address and user agent. This may reveal places in your Timeline to CARTO. The Journey, titles, and videos are not uploaded to CARTO or the developer.</string>
+    <string name="map_privacy_message">Your Timeline file is never uploaded.\n\nTo draw the map, Timeline Visualizer sends tile coordinates for areas in your Timeline, together with normal network information such as your IP address and user agent, to the developer\'s Cloudflare-hosted Protomaps map server (default vector maps) or CARTO (optional image maps). This may reveal places in your Timeline to the map provider. The Journey, titles, and videos are not uploaded to those providers or the developer.</string>
     <string name="continue_action">Continue</string>
     <string name="privacy_policy">Privacy policy</string>
     <string name="creations">Videos</string>
@@ -156,6 +156,7 @@
     <string name="render_date_pattern" translatable="false">MMMM yyyy</string>
     <string name="resolved_chinese_locale_tag" translatable="false"></string>
     <string name="map_attribution" translatable="false">© OpenStreetMap contributors © CARTO</string>
+    <string name="map_attribution_protomaps" translatable="false">© OpenStreetMap contributors © Protomaps</string>
     <string name="timeline_video">Timeline video</string>
     <string name="default_video_filename">Timeline video.mp4</string>
     <string name="videos">Videos</string>
