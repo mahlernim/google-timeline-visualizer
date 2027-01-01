@@ -95,9 +95,9 @@
     </plurals>
     <string name="timeline_preview">Aperçu cartographique animé de la période sélectionnée</string>
     <string name="playback_position">Position de lecture de la Timeline</string>
-    <string name="privacy_summary">Votre fichier Timeline n’est jamais envoyé. CARTO reçoit des demandes pour les zones cartographiques affichées, qui peuvent révéler des lieux. Aucune analyse ni aucun compte n’est utilisé.</string>
+    <string name="privacy_summary">Votre fichier Timeline n’est jamais envoyé. Les cartes vectorielles demandent les zones affichées au serveur Protomaps du développeur hébergé sur Cloudflare (les cartes image optionnelles utilisent CARTO). Aucune analyse ni aucun compte n’est utilisé.</string>
     <string name="map_privacy_title">Avant de charger votre Timeline</string>
-    <string name="map_privacy_message">Votre fichier Timeline n’est jamais envoyé.\n\nPour dessiner la carte, Timeline Visualizer envoie à CARTO les coordonnées des tuiles des zones de votre Timeline, ainsi que des informations réseau normales telles que votre adresse IP et votre agent utilisateur. Cela peut révéler à CARTO des lieux de votre Timeline. Le voyage, les titres et les vidéos ne sont envoyés ni à CARTO ni au développeur.</string>
+    <string name="map_privacy_message">Votre fichier Timeline n’est jamais envoyé.\n\nPour dessiner la carte, Timeline Visualizer envoie les coordonnées des tuiles des zones de votre Timeline, ainsi que des informations réseau normales telles que votre adresse IP et votre agent utilisateur, au serveur de cartes Protomaps du développeur hébergé sur Cloudflare (cartes vectorielles par défaut) ou à CARTO (cartes image optionnelles). Cela peut révéler des lieux de votre Timeline au fournisseur de cartes. Le voyage, les titres et les vidéos ne sont envoyés ni à ces fournisseurs ni au développeur.</string>
     <string name="continue_action">Continuer</string>
     <string name="privacy_policy">Politique de confidentialité</string>
     <string name="creations">Vidéos</string>

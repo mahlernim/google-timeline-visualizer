@@ -90,9 +90,9 @@
     </plurals>
     <string name="timeline_preview">所选时期的动画地图预览</string>
     <string name="playback_position">时间轴播放位置</string>
-    <string name="privacy_summary">您的时间轴文件绝不会上传。CARTO 会收到所显示地图区域的请求，这可能会暴露地点。本应用不使用任何分析工具或账号。</string>
+    <string name="privacy_summary">您的时间轴文件绝不会上传。默认矢量地图向开发者托管在 Cloudflare 上的 Protomaps 服务器请求所显示区域（可选图像地图使用 CARTO）。本应用不使用任何分析工具或账号。</string>
     <string name="map_privacy_title">加载时间轴之前</string>
-    <string name="map_privacy_message">您的时间轴文件绝不会上传。\n\n为了绘制地图，Timeline Visualizer 会将您时间轴中各区域的图块坐标，以及 IP 地址和用户代理等常规网络信息发送给 CARTO。这可能会向 CARTO 暴露您时间轴中的地点。行程、标题和视频不会上传到 CARTO 或开发者。</string>
+    <string name="map_privacy_message">您的时间轴文件绝不会上传。\n\n为了绘制地图，Timeline Visualizer 会将您时间轴中各区域的图块坐标，以及 IP 地址和用户代理等常规网络信息发送给开发者托管在 Cloudflare 上的 Protomaps 地图服务器（默认矢量地图）或 CARTO（可选图像地图）。这可能会向相应地图服务提供方暴露您时间轴中的地点。行程、标题和视频不会上传到这些服务提供方或开发者。</string>
     <string name="continue_action">继续</string>
     <string name="privacy_policy">隐私政策</string>
     <string name="creations">视频</string>

@@ -148,7 +148,7 @@ class JournalOnboardingUiTest {
     @Test
     fun openingExportGuideDoesNotCompleteOnboardingAndItsResultOpensThePicker() {
         context.getSharedPreferences("display", Context.MODE_PRIVATE)
-            .edit().putBoolean("map_privacy_accepted_v1", true).commit()
+            .edit().putBoolean("map_privacy_accepted_v2", true).commit()
         val activity = launchActivity()
         waitForOnboarding(activity)
         activity.findViewById<View>(R.id.onboardingNextButton).performClick()
@@ -224,7 +224,7 @@ class JournalOnboardingUiTest {
     @Test
     fun incomingJsonBypassesOnboardingAndIsConsumedBeforeRecreation() {
         context.getSharedPreferences("display", Context.MODE_PRIVATE)
-            .edit().putBoolean("map_privacy_accepted_v1", true).commit()
+            .edit().putBoolean("map_privacy_accepted_v2", true).commit()
         val source = rawTimeline()
         val launchIntent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(Uri.fromFile(source), "application/json")

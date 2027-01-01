@@ -95,9 +95,9 @@
     </plurals>
     <string name="timeline_preview">Vista previa del mapa animado del período seleccionado</string>
     <string name="playback_position">Posición de reproducción Timeline</string>
-    <string name="privacy_summary">Tu archivo Timeline nunca se sube. CARTO recibe solicitudes de las áreas del mapa mostradas, que pueden revelar lugares. No se usan análisis ni cuentas.</string>
+    <string name="privacy_summary">Tu archivo Timeline nunca se sube. Los mapas vectoriales solicitan las áreas mostradas al servidor Protomaps del desarrollador en Cloudflare (los mapas de imagen opcionales usan CARTO). No se usan análisis ni cuentas.</string>
     <string name="map_privacy_title">Antes de cargar tu Timeline</string>
-    <string name="map_privacy_message">Tu archivo Timeline nunca se sube.\n\nPara dibujar el mapa, Timeline Visualizer envía a CARTO las coordenadas de los mosaicos de las áreas de tu Timeline, junto con información de red normal, como tu dirección IP y tu agente de usuario. Esto puede revelar a CARTO lugares de tu Timeline. El viaje, los títulos y los vídeos no se suben a CARTO ni al desarrollador.</string>
+    <string name="map_privacy_message">Tu archivo Timeline nunca se sube.\n\nPara dibujar el mapa, Timeline Visualizer envía las coordenadas de los mosaicos de las áreas de tu Timeline, junto con información de red normal, como tu dirección IP y tu agente de usuario, al servidor de mapas Protomaps del desarrollador alojado en Cloudflare (mapas vectoriales predeterminados) o a CARTO (mapas de imagen opcionales). Esto puede revelar lugares de tu Timeline al proveedor del mapa. El viaje, los títulos y los vídeos no se suben a esos proveedores ni al desarrollador.</string>
     <string name="continue_action">Continuar</string>
     <string name="privacy_policy">Política de privacidad</string>
     <string name="creations">Vídeos</string>

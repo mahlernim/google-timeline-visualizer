@@ -95,9 +95,9 @@
     </plurals>
     <string name="timeline_preview">Pratonton peta beranimasi bagi tempoh yang dipilih</string>
     <string name="playback_position">Kedudukan main balik Garis Masa</string>
-    <string name="privacy_summary">Fail Garis Masa anda tidak pernah dimuat naik. CARTO menerima permintaan untuk kawasan peta yang dipaparkan, yang mungkin mendedahkan tempat. Tiada analitik atau akaun digunakan.</string>
+    <string name="privacy_summary">Fail Garis Masa anda tidak pernah dimuat naik. Peta vektor meminta kawasan peta daripada pelayan Protomaps milik pembangun di Cloudflare (peta imej pilihan menggunakan CARTO). Tiada analitik atau akaun digunakan.</string>
     <string name="map_privacy_title">Sebelum memuatkan Garis Masa anda</string>
-    <string name="map_privacy_message">Fail Garis Masa anda tidak pernah dimuat naik.\n\nUntuk melukis peta, Timeline Visualizer menghantar koordinat petak peta kepada CARTO bagi kawasan dalam Garis Masa anda, bersama maklumat rangkaian biasa seperti alamat IP dan ejen pengguna. Ini mungkin mendedahkan tempat dalam Garis Masa anda kepada CARTO. Perjalanan, tajuk dan video tidak dimuat naik kepada CARTO atau pembangun.</string>
+    <string name="map_privacy_message">Fail Garis Masa anda tidak pernah dimuat naik.\n\nUntuk melukis peta, Timeline Visualizer menghantar koordinat petak peta bagi kawasan dalam Garis Masa anda, bersama maklumat rangkaian biasa seperti alamat IP dan ejen pengguna, kepada pelayan peta Protomaps yang dihoskan pada Cloudflare milik pembangun (peta vektor lalai) atau CARTO (peta imej pilihan). Ini mungkin mendedahkan tempat dalam Garis Masa anda kepada penyedia peta tersebut. Perjalanan, tajuk dan video tidak dimuat naik kepada penyedia tersebut atau pembangun.</string>
     <string name="continue_action">Teruskan</string>
     <string name="privacy_policy">Dasar privasi</string>
     <string name="creations">Video</string>

@@ -95,9 +95,9 @@
     </plurals>
     <string name="timeline_preview">Xem trước bản đồ hoạt ảnh của giai đoạn đã chọn</string>
     <string name="playback_position">Vị trí phát Dòng thời gian</string>
-    <string name="privacy_summary">Tệp Dòng thời gian của bạn không bao giờ được tải lên. CARTO nhận yêu cầu cho các khu vực bản đồ được hiển thị, có thể tiết lộ địa điểm. Không dùng phân tích hoặc tài khoản.</string>
+    <string name="privacy_summary">Tệp Dòng thời gian của bạn không bao giờ được tải lên. Bản đồ vectơ gửi yêu cầu khu vực hiển thị tới máy chủ Protomaps do nhà phát triển lưu trữ trên Cloudflare (bản đồ hình ảnh tùy chọn dùng CARTO). Không dùng phân tích hoặc tài khoản.</string>
     <string name="map_privacy_title">Trước khi tải Dòng thời gian</string>
-    <string name="map_privacy_message">Tệp Dòng thời gian của bạn không bao giờ được tải lên.\n\nĐể vẽ bản đồ, Timeline Visualizer gửi cho CARTO tọa độ ô của các khu vực trong Dòng thời gian, cùng thông tin mạng thông thường như địa chỉ IP và tác nhân người dùng. Điều này có thể tiết lộ địa điểm trong Dòng thời gian của bạn cho CARTO. Hành trình, tiêu đề và video không được tải lên CARTO hoặc nhà phát triển.</string>
+    <string name="map_privacy_message">Tệp Dòng thời gian của bạn không bao giờ được tải lên.\n\nĐể vẽ bản đồ, Timeline Visualizer gửi tọa độ ô của các khu vực trong Dòng thời gian, cùng thông tin mạng thông thường như địa chỉ IP và tác nhân người dùng, tới máy chủ bản đồ Protomaps do nhà phát triển lưu trữ trên Cloudflare (bản đồ vectơ mặc định) hoặc CARTO (bản đồ hình ảnh tùy chọn). Điều này có thể tiết lộ địa điểm trong Dòng thời gian của bạn cho nhà cung cấp bản đồ. Hành trình, tiêu đề và video không được tải lên các nhà cung cấp đó hoặc nhà phát triển.</string>
     <string name="continue_action">Tiếp tục</string>
     <string name="privacy_policy">Chính sách quyền riêng tư</string>
     <string name="new_video">Video mới</string>

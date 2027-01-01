@@ -88,9 +88,9 @@
     </plurals>
     <string name="timeline_preview">選択した期間のアニメーション地図プレビュー</string>
     <string name="playback_position">タイムラインの再生位置</string>
-    <string name="privacy_summary">タイムライン ファイルはアップロードされません。CARTOには表示地域の要求が送信されるため、場所が伝わる場合があります。分析機能やアカウントは使用しません。</string>
+    <string name="privacy_summary">タイムライン ファイルはアップロードされません。標準のベクトル地図は開発者がCloudflare上で運用するProtomaps地図サーバーへ、任意の画像地図はCARTOへ表示地域を要求します。分析機能やアカウントは使用しません。</string>
     <string name="map_privacy_title">タイムラインを読み込む前に</string>
-    <string name="map_privacy_message">タイムライン ファイルはアップロードされません。\n\n地図を描画するため、タイムライン ビジュアライザーはタイムラインに含まれる地域の地図タイル座標と、IPアドレスやユーザー エージェントなど通常のネットワーク情報をCARTOへ送信します。これにより、タイムライン内の場所がCARTOに伝わる場合があります。移動経路、タイトル、動画がCARTOや開発者へアップロードされることはありません。</string>
+    <string name="map_privacy_message">タイムライン ファイルはアップロードされません。\n\n地図を描画するため、タイムライン ビジュアライザーはタイムラインに含まれる地域の地図タイル座標と、IPアドレスやユーザー エージェントなど通常のネットワーク情報を、開発者がCloudflare上で運用するProtomaps地図サーバー（標準のベクトル地図）またはCARTO（任意の画像地図）へ送信します。これにより、タイムライン内の場所が地図提供元に伝わる場合があります。移動経路、タイトル、動画がこれらの提供元や開発者へアップロードされることはありません。</string>
     <string name="continue_action">続行</string>
     <string name="privacy_policy">プライバシーポリシー</string>
     <string name="creations">動画</string>

@@ -97,8 +97,9 @@ class VectorExportDeviceTest {
         },2026)
         val exporter = Mp4Exporter(context.contentResolver,TileRepository(context),context)
         val settings = CameraSettings.DEFAULT.copy(cameraMovement=CameraMovement.CLOSE_UP,exportFormat=ExportFormatSettings(480,24))
+        val protomapsText = RenderText.ENGLISH.copy(attribution = "© OpenStreetMap contributors © Protomaps")
         try {
-            exporter.export(Uri.fromFile(File(folder,"cancelled.mp4")),journey,"Vector preview",10,RenderText.ENGLISH,settings,true) {
+            exporter.export(Uri.fromFile(File(folder,"cancelled.mp4")),journey,"Vector preview",10,protomapsText,settings,true) {
                 if (it.phase == ExportPhase.CREATING_VIDEO && it.completed >= 24) throw CancellationException("Test cancellation")
             }.recycle()
             fail("Export should have been cancelled")
@@ -107,7 +108,7 @@ class VectorExportDeviceTest {
             val selected = settings.copy(videoQuality=quality)
             val file = File(folder,"${quality.name.lowercase()}.mp4")
             val started = System.nanoTime()
-            val overview = exporter.export(Uri.fromFile(file),journey,"Vector preview",10,RenderText.ENGLISH,selected,true) { }
+            val overview = exporter.export(Uri.fromFile(file),journey,"Vector preview",10,protomapsText,selected,true) { }
             File(folder,"${quality.name.lowercase()}-overview.png").outputStream().use { overview.compress(Bitmap.CompressFormat.PNG,100,it) }
             overview.recycle()
             File(folder,"${quality.name.lowercase()}-time.txt").writeText(((System.nanoTime()-started)/1e9).toString())

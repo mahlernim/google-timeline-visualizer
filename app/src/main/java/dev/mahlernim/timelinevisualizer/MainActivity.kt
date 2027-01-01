@@ -326,6 +326,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var distributionReviewManager: DistributionReviewManager
     private var pendingAppUpdate: AvailableAppUpdate? = null
     private var updatePromptDialog: AlertDialog? = null
+    private var mapPrivacyDialog: AlertDialog? = null
+    private var pendingMapPrivacyAction: (() -> Unit)? = null
     private var updateReadyShown = false
     private var pendingImportCompletionUri: Uri? = null
     private var activePresetId: String? = null
@@ -733,7 +735,7 @@ class MainActivity : AppCompatActivity() {
         renderVideos()
         lifecycleScope.launch(Dispatchers.IO) { videoMedia.pruneOverviewCache() }
         observeVideoExport()
-        VideoExportService.resumeIfNeeded(applicationContext)
+        resumePendingVideoExportIfNeeded()
         if (!pendingExportDestination) {
             pendingExportStoreCleanupJob = lifecycleScope.launch(Dispatchers.IO) {
                 pendingVideoExportRequestStore.clear()
@@ -764,7 +766,9 @@ class MainActivity : AppCompatActivity() {
             intent?.data = null
             intent?.action = null
         } else when (savedInstanceState?.getString(STATE_SCREEN)) {
-            Screen.NEW_VIDEO.name -> showNewVideo(loadRemembered = true)
+            Screen.NEW_VIDEO.name -> showNewVideo(
+                loadRemembered = hasAcceptedMapPrivacy() || !VideoExportService.hasPendingResume(applicationContext),
+            )
             Screen.VIDEOS.name -> showVideos()
             Screen.SETTINGS.name -> when {
                 journalSetupMode -> showJournalSetup(journalSetupReturnToCreate)
@@ -931,10 +935,7 @@ class MainActivity : AppCompatActivity() {
             loadJournalIfNeeded()
             return
         }
-        if (!rememberedTimelineLoaded && timeline == null && preferences.getBoolean(MAP_PRIVACY_ACCEPTED, false)) {
-            rememberedTimelineLoaded = true
-            timelineSourceStore.load()?.let { importTimeline(it, remembered = true) }
-        }
+        maybeLoadRememberedTimeline()
     }
 
     private fun openCreateTab() {
@@ -997,11 +998,8 @@ class MainActivity : AppCompatActivity() {
             editor.statusText.setText(R.string.timeline_file_unavailable)
             Snackbar.make(binding.root, R.string.choose_timeline_again, Snackbar.LENGTH_LONG).show()
         }
-        if (loadRemembered && !rememberedTimelineLoaded && timeline == null &&
-            preferences.getBoolean(MAP_PRIVACY_ACCEPTED, false)
-        ) {
-            rememberedTimelineLoaded = true
-            timelineSourceStore.load()?.let { importTimeline(it, remembered = true) }
+        if (loadRemembered) {
+            maybeLoadRememberedTimeline()
         }
     }
 
@@ -2861,13 +2859,25 @@ class MainActivity : AppCompatActivity() {
         animation?.cancel()
         journey = selected
         selectedIgnoredCount = ignoredCount
-        editor.timelineView.journey = selected
         editor.timelineSeek.progress = 0
         showProgress(0f)
         editor.videoReadyGroup.visibility = View.GONE
         editor.periodSummaryText.text = selectedPeriodSummary(selected, ignoredCount)
-        updateDurationRecommendation()
-        updateCameraPreparationUi()
+        if (hasAcceptedMapPrivacy()) {
+            editor.timelineView.journey = selected
+            updateDurationRecommendation()
+            updateCameraPreparationUi()
+        } else {
+            editor.timelineView.journey = null
+            updateCameraPreparationUi()
+            requireMapPrivacyAcceptance {
+                if (journey == selected) {
+                    editor.timelineView.journey = selected
+                    updateDurationRecommendation()
+                    updateCameraPreparationUi()
+                }
+            }
+        }
     }
 
     private fun updateDurationRecommendation() {
@@ -3727,12 +3737,15 @@ class MainActivity : AppCompatActivity() {
 
     private fun configureTimelineDisplay() {
         val vectorPrefs = getSharedPreferences("basemap", MODE_PRIVATE)
-        vectorMapExport = vectorPrefs.getBoolean("vector", !BuildConfig.DEBUG || BuildConfig.CARTO_BASEMAP_API_KEY.isNotBlank())
+        vectorMapExport = vectorPrefs.getBoolean("vector", true)
         editor.timelineView.useVectorBasemap = vectorMapExport
+        editor.cartoLogoLink.visibility = if (vectorMapExport) View.GONE else View.VISIBLE
         settingsScreen.vectorMapExportSwitch.isChecked = vectorMapExport
         settingsScreen.vectorMapExportSwitch.setOnCheckedChangeListener { _, checked ->
             vectorMapExport = checked
             editor.timelineView.useVectorBasemap = checked
+            editor.timelineView.renderText = currentRenderText()
+            editor.cartoLogoLink.visibility = if (checked) View.GONE else View.VISIBLE
             vectorPrefs.edit().putBoolean("vector", checked).apply()
         }
         editor.cartoLogoLink.setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://carto.com/"))) }
@@ -4210,6 +4223,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun chooseExportDestination() {
+        if (!hasAcceptedMapPrivacy()) {
+            requireMapPrivacyAcceptance { chooseExportDestination() }
+            return
+        }
         val format = cameraSettings.activeVideoFormat
         if (format.width.coerceAtLeast(format.height) > 1920 || format.frameRate > FrameRate.of(30)) {
             MaterialAlertDialogBuilder(this)
@@ -4376,8 +4393,17 @@ class MainActivity : AppCompatActivity() {
         pendingVideoExportRequestStore.clear()
     }
 
+    private fun resumePendingVideoExportIfNeeded() {
+        if (!VideoExportService.hasPendingResume(applicationContext)) return
+        if (hasAcceptedMapPrivacy()) {
+            VideoExportService.resumeIfNeeded(applicationContext)
+        } else {
+            requireMapPrivacyAcceptance { VideoExportService.resumeIfNeeded(applicationContext) }
+        }
+    }
+
     private fun startVideoExport(uri: Uri, request: VideoExportRequest) {
-        val completeRequest = request.copy(outputUri = uri.toString())
+        val completeRequest = normalizeExportRequest(applicationContext, request).copy(outputUri = uri.toString())
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || uri.authority != android.provider.MediaStore.AUTHORITY) {
             persistUriAccess(uri, includeWrite = true)
         }
@@ -4606,7 +4632,7 @@ class MainActivity : AppCompatActivity() {
     private fun handleRetryVideoIntent(intent: Intent) {
         intent.action = null
         VideoExportService.clearNotification(applicationContext)
-        showNewVideo(loadRemembered = true)
+        showNewVideo(loadRemembered = hasAcceptedMapPrivacy())
         retryVideoExport()
     }
 
@@ -4618,7 +4644,12 @@ class MainActivity : AppCompatActivity() {
             return
         }
         binding.exportTrayRetryButton.isEnabled = true
-        pendingExport = request.copy(outputUri = "")
+        if (!hasAcceptedMapPrivacy()) {
+            requireMapPrivacyAcceptance { retryVideoExport(request) }
+            return
+        }
+        val normalized = normalizeExportRequest(applicationContext, request).copy(outputUri = "")
+        pendingExport = normalized
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val retryRequest = pendingExport ?: return
             pendingExport = null
@@ -4635,7 +4666,7 @@ class MainActivity : AppCompatActivity() {
                     )
                 }
         } else {
-            launchPendingVideoDestination("${generatedMedia.fileBaseName(request.title, request.journey.period)}.mp4")
+            launchPendingVideoDestination("${generatedMedia.fileBaseName(normalized.title, normalized.journey.period)}.mp4")
         }
     }
 
@@ -5915,6 +5946,50 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun hasAcceptedMapPrivacy(): Boolean = preferences.getBoolean(MAP_PRIVACY_ACCEPTED, false)
+
+    private fun maybeLoadRememberedTimeline() {
+        if (rememberedTimelineLoaded || timeline != null) return
+        val remembered = timelineSourceStore.load() ?: return
+        requireMapPrivacyAcceptance {
+            if (!rememberedTimelineLoaded && timeline == null) {
+                rememberedTimelineLoaded = true
+                importTimeline(remembered, remembered = true)
+            }
+        }
+    }
+
+    private fun requireMapPrivacyAcceptance(onAccepted: () -> Unit) {
+        if (hasAcceptedMapPrivacy()) {
+            onAccepted()
+            return
+        }
+        pendingMapPrivacyAction = onAccepted
+        if (mapPrivacyDialog?.isShowing == true) return
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.map_privacy_title)
+            .setMessage(R.string.map_privacy_message)
+            .setNegativeButton(android.R.string.cancel) { _, _ ->
+                pendingMapPrivacyAction = null
+            }
+            .setNeutralButton(R.string.privacy_policy) { _, _ ->
+                pendingMapPrivacyAction = null
+                openPrivacyPolicy()
+            }
+            .setPositiveButton(R.string.continue_action) { _, _ ->
+                preferences.edit { putBoolean(MAP_PRIVACY_ACCEPTED, true) }
+                val action = pendingMapPrivacyAction
+                pendingMapPrivacyAction = null
+                action?.invoke()
+            }
+            .setOnDismissListener {
+                mapPrivacyDialog = null
+            }
+            .create()
+        mapPrivacyDialog = dialog
+        dialog.show()
+    }
+
     private fun requestTimelineImport(uri: Uri? = null) {
         if (BuildConfig.IS_JOURNAL_LAB && currentScreen != Screen.SETTINGS) {
             showJournalSetup(returnToCreate = true)
@@ -5926,20 +6001,7 @@ class MainActivity : AppCompatActivity() {
                 openTimeline.launch(arrayOf("application/json", "text/json", "text/plain"))
             }
         }
-        if (preferences.getBoolean(MAP_PRIVACY_ACCEPTED, false)) {
-            continueImport()
-            return
-        }
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.map_privacy_title)
-            .setMessage(R.string.map_privacy_message)
-            .setNegativeButton(android.R.string.cancel, null)
-            .setNeutralButton(R.string.privacy_policy) { _, _ -> openPrivacyPolicy() }
-            .setPositiveButton(R.string.continue_action) { _, _ ->
-                preferences.edit { putBoolean(MAP_PRIVACY_ACCEPTED, true) }
-                continueImport()
-            }
-            .show()
+        requireMapPrivacyAcceptance(continueImport)
     }
 
     private fun openUpdates() {
@@ -6197,7 +6259,7 @@ class MainActivity : AppCompatActivity() {
             fallbackTitle = getString(R.string.default_title),
             datePattern = getString(R.string.render_date_pattern),
             distanceUnit = distanceUnit.symbol,
-            attribution = getString(R.string.map_attribution),
+            attribution = getString(if (vectorMapExport) R.string.map_attribution_protomaps else R.string.map_attribution),
             tripZone = tripZone,
             distanceScale = distanceUnit.kilometersMultiplier,
             hideDates = hideDates,
@@ -6339,7 +6401,7 @@ class MainActivity : AppCompatActivity() {
             "https://support.google.com/maps/answer/6258979?co=GENIE.Platform%3DAndroid"
         private const val TITLE_UPDATE_DELAY_MS = 450L
         private const val COLLAPSED_CREATION_COUNT = 3
-        private const val MAP_PRIVACY_ACCEPTED = "map_privacy_accepted_v1"
+        private const val MAP_PRIVACY_ACCEPTED = "map_privacy_accepted_v2"
         private const val NOTIFICATION_PROMPTED = "notification_prompted_v1"
         private const val STATE_SCREEN = "screen_v1"
         private const val STATE_PLAYER_URI = "player_uri_v1"
@@ -6418,6 +6480,19 @@ class MainActivity : AppCompatActivity() {
         private const val TAG = "TimelineVisualizer"
         private const val JOURNAL_PROGRESS_MAX = 1_000
         private const val JOURNAL_ROUTE_PROGRESS_DELAY_MILLIS = 2_000L
+
+        internal fun hasAcceptedMapPrivacy(context: Context): Boolean =
+            context.getSharedPreferences("display", Context.MODE_PRIVATE).getBoolean(MAP_PRIVACY_ACCEPTED, false)
+
+        internal fun mapAttribution(context: Context, useVectorBasemap: Boolean): String =
+            context.getString(if (useVectorBasemap) R.string.map_attribution_protomaps else R.string.map_attribution)
+
+        internal fun normalizeExportRequest(context: Context, request: VideoExportRequest): VideoExportRequest =
+            request.copy(
+                renderText = request.renderText.copy(
+                    attribution = mapAttribution(context, request.useVectorBasemap),
+                ),
+            )
 
         internal fun playbackIntent(context: Context, uri: Uri): Intent =
             Intent(context, MainActivity::class.java).apply {

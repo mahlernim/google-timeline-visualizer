@@ -173,4 +173,95 @@ class VideoExportServiceTest {
         assertEquals(Notification.CATEGORY_ERROR, notification.category)
         assertTrue(notification.actions.isNullOrEmpty())
     }
+
+    @Test
+    fun resumeAndServiceRestartDoNotRunWithoutV2MapConsent() {
+        val prefs = context.getSharedPreferences("display", Context.MODE_PRIVATE)
+        prefs.edit()
+            .putBoolean("map_privacy_accepted_v1", true)
+            .remove("map_privacy_accepted_v2")
+            .commit()
+        val request = VideoExportRequest(
+            outputUri = "content://example/video/running-v321",
+            journey = dev.mahlernim.timelinevisualizer.model.Journey.from(
+                listOf(
+                    dev.mahlernim.timelinevisualizer.model.GeoPoint(java.time.Instant.parse("2026-01-01T00:00:00Z"), 37.5, 127.0),
+                    dev.mahlernim.timelinevisualizer.model.GeoPoint(java.time.Instant.parse("2026-01-01T01:00:00Z"), 37.6, 127.1),
+                ),
+                dev.mahlernim.timelinevisualizer.model.TimelinePeriod.sameYear(2026),
+            ),
+            title = "Running v3.2.1",
+            durationSeconds = 30,
+            useVectorBasemap = true,
+            renderText = dev.mahlernim.timelinevisualizer.render.RenderText.ENGLISH.copy(
+                attribution = "© OpenStreetMap contributors © CARTO",
+            ),
+        )
+        VideoExportRequestStore(context).save(request)
+        VideoExportStateStore(context).save(
+            VideoExportSnapshot(
+                status = VideoExportStatus.RUNNING,
+                outputUri = request.outputUri,
+                title = request.title,
+            ),
+        )
+        val shadowApp = shadowOf(context as android.app.Application)
+        shadowApp.clearStartedServices()
+
+        assertTrue(VideoExportService.hasPendingResume(context))
+        VideoExportService.resumeIfNeeded(context)
+        assertEquals(null, shadowApp.nextStartedService)
+
+        val service = controller.get()
+        val shadowService = shadowOf(service)
+        controller.startCommand(0, 77)
+        repeat(100) {
+            shadowOf(Looper.getMainLooper()).idle()
+            if (shadowService.stopSelfResultId == 77) {
+                assertEquals(VideoExportStatus.RUNNING, VideoExportStateStore(context).load().status)
+                assertEquals(request.outputUri, VideoExportRequestStore(context).load()?.outputUri)
+                return
+            }
+            Thread.sleep(10)
+        }
+        fail("Service did not stop cleanly when v2 map consent was missing")
+    }
+
+    @Test
+    fun normalizeExportRequestDerivesAttributionFromMapMode() {
+        val base = VideoExportRequest(
+            outputUri = "content://example/video/attr",
+            journey = dev.mahlernim.timelinevisualizer.model.Journey.from(
+                listOf(
+                    dev.mahlernim.timelinevisualizer.model.GeoPoint(java.time.Instant.parse("2026-01-01T00:00:00Z"), 37.5, 127.0),
+                    dev.mahlernim.timelinevisualizer.model.GeoPoint(java.time.Instant.parse("2026-01-01T01:00:00Z"), 37.6, 127.1),
+                ),
+                dev.mahlernim.timelinevisualizer.model.TimelinePeriod.sameYear(2026),
+            ),
+            title = "Attribution check",
+            durationSeconds = 35,
+            useVectorBasemap = true,
+            renderText = dev.mahlernim.timelinevisualizer.render.RenderText.ENGLISH.copy(
+                attribution = "© OpenStreetMap contributors © CARTO",
+            ),
+        )
+
+        val vectorNormalized = MainActivity.normalizeExportRequest(context, base)
+        assertEquals(
+            context.getString(dev.mahlernim.timelinevisualizer.R.string.map_attribution_protomaps),
+            vectorNormalized.renderText.attribution,
+        )
+        assertEquals(base.title, vectorNormalized.title)
+        assertEquals(base.durationSeconds, vectorNormalized.durationSeconds)
+        assertEquals(base.cameraSettings, vectorNormalized.cameraSettings)
+
+        val imageNormalized = MainActivity.normalizeExportRequest(context, base.copy(useVectorBasemap = false))
+        assertEquals(
+            context.getString(dev.mahlernim.timelinevisualizer.R.string.map_attribution),
+            imageNormalized.renderText.attribution,
+        )
+        assertEquals(base.title, imageNormalized.title)
+        assertEquals(base.durationSeconds, imageNormalized.durationSeconds)
+        assertEquals(base.cameraSettings, imageNormalized.cameraSettings)
+    }
 }

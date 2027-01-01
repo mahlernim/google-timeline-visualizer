@@ -2,7 +2,7 @@
 
 [English](privacy.md) · [한국어](privacy.ko.md) · [日本語](privacy.ja.md) · [Bahasa Indonesia](privacy.id.md)
 
-**Tarikh kuat kuasa:** 5 Oktober 2026
+**Tarikh kuat kuasa:** 1 Januari 2027
 
 **Pembangun:** MahlerLab
 
@@ -32,13 +32,15 @@ Peraturan sandaran Android dan pemindahan peranti mengecualikan indeks Video dan
 
 ## Penggunaan rangkaian
 
-Aplikasi meminta petak peta vektor, gaya, fon dan sprite daripada CARTO. Pilihan sandaran peta imej meminta petak raster. Permintaan merangkumi nama pakej aplikasi dan cap jari sijil tandatangan untuk mengesahkan kunci Android. Permintaan petak peta mengandungi pengecam petak zoom/x/y standard dan metadata rangkaian biasa seperti alamat IP dan ejen pengguna. Pengecam petak peta sepadan dengan kawasan geografi dalam Garis Masa yang dipilih dan mungkin mendedahkan kawasan tersebut kepada CARTO. Sebelum Garis Masa pertama dimuatkan, aplikasi menerangkan pemindahan ini dan membenarkan pengguna membatalkan. Aplikasi tidak menghantar JSON Garis Masa, senarai koordinat laluan, bingkai video, tajuk atau video yang dijana kepada CARTO atau kepada pembangun.
+Secara lalai, aplikasi meminta petak peta vektor, fon dan sprite daripada pelayan peta Protomaps milik pembangun yang dihoskan pada Cloudflare (`tiles.ahn-lab.org` dan `map-assets.ahn-lab.org`). Versi aplikasi sehingga 3.2.1 meminta peta vektor daripada CARTO. Jika anda mematikan Peta vektor untuk menggunakan peta imej pilihan, aplikasi meminta petak raster daripada CARTO dan merangkumi nama pakej aplikasi serta cap jari sijil tandatangan untuk mengesahkan kunci Android. Permintaan petak peta mengandungi pengecam petak zoom/x/y standard dan metadata rangkaian biasa seperti alamat IP dan ejen pengguna. Pengecam petak peta sepadan dengan kawasan geografi dalam Garis Masa yang dipilih dan mungkin mendedahkan kawasan tersebut kepada penyedia peta. Sebelum Garis Masa pertama dimuatkan, aplikasi menerangkan pemindahan ini dan membenarkan pengguna membatalkan. Aplikasi tidak menghantar JSON Garis Masa, senarai koordinat laluan, bingkai video, tajuk atau video yang dijana kepada Protomaps/Cloudflare, CARTO atau pembangun.
 
-Aplikasi ini tidak mempunyai analitik, iklan, pelaporan ranap, log masuk atau pelayan kendalian pembangun.
+Bagi pelayan peta Protomaps milik pembangun, URL permintaan yang mengandungi koordinat petak tidak disimpan dalam log kebolehcerapan Cloudflare Workers, dan diagnostik ralat tidak menyertakan koordinat `x` dan `y` petak. Perlindungan penghalaan dan keselamatan pinggir standard Cloudflare tetap terpakai di bawah Dasar Privasi Cloudflare.
+
+Aplikasi ini tidak mempunyai analitik, iklan, pelaporan ranap atau log masuk.
 
 Pratetap video, medan tajuk automatik dan projek perjalanan yang disimpan hanya disimpan dalam storan peribadi aplikasi. Ia tidak pernah dikongsi keluar daripada peranti dan dikecualikan daripada sandaran Android dan pemindahan peranti.
 
-Semua permintaan rangkaian yang dibuat oleh aplikasi menggunakan sambungan HTTPS yang disulitkan. Di bawah Terma Peta Asas CARTO semasa, CARTO memproses maklumat permintaan bagi pihak pembangun, memotong alamat IP apabila permintaan tiba dan menyimpan log permintaan yang terhasil di Amerika Syarikat selama 30 hari. CARTO juga boleh memproses maklumat ini di bawah notis privasi dan perjanjian pemprosesan datanya.
+Semua permintaan rangkaian yang dibuat oleh aplikasi menggunakan sambungan HTTPS yang disulitkan. Apabila peta imej pilihan digunakan, CARTO memproses maklumat permintaan bagi pihak pembangun di bawah Terma Peta Asas CARTO semasa, memotong alamat IP apabila permintaan tiba dan menyimpan log permintaan yang terhasil di Amerika Syarikat selama 30 hari. CARTO juga boleh memproses maklumat ini di bawah notis privasi dan perjanjian pemprosesan datanya.
 
 ## Memadamkan data
 
@@ -46,8 +48,9 @@ Gunakan **Tetapan → Aplikasi → Timeline Visualizer → Storan & cache → Ko
 
 ## Sumber peta pihak ketiga
 
-Petak peta disediakan oleh CARTO dan menggunakan data OpenStreetMap. Terma dan amalan privasi mereka terpakai kepada permintaan petak peta:
+Petak peta disajikan oleh pelayan Protomaps milik pembangun yang dihoskan pada Cloudflare (peta vektor lalai) atau CARTO (peta imej pilihan) dan menggunakan data OpenStreetMap. Terma dan amalan privasi mereka terpakai kepada permintaan petak peta:
 
+- [Dasar privasi Cloudflare](https://www.cloudflare.com/privacypolicy/)
 - [Notis privasi CARTO](https://carto.com/privacy/)
 - [Terma Peta Asas CARTO](https://carto.com/legal/basemap-terms/)
 - [Dasar privasi OpenStreetMap](https://osmfoundation.org/wiki/Privacy_Policy)

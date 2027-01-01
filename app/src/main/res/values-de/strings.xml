@@ -92,9 +92,9 @@
     </plurals>
     <string name="timeline_preview">Animierte Kartenvorschau des ausgewählten Zeitraums</string>
     <string name="playback_position">Wiedergabeposition der Timeline</string>
-    <string name="privacy_summary">Deine Timeline-Datei wird nie hochgeladen. CARTO erhält Anfragen für die angezeigten Kartenbereiche, die Orte verraten können. Es werden keine Analysen und keine Konten verwendet.</string>
+    <string name="privacy_summary">Deine Timeline-Datei wird nie hochgeladen. Vektorkarten fragen angezeigte Kartenbereiche vom Cloudflare-gehosteten Protomaps-Server des Entwicklers an (optionale Bildkarten nutzen CARTO). Es werden keine Analysen und keine Konten verwendet.</string>
     <string name="map_privacy_title">Vor dem Laden deiner Timeline</string>
-    <string name="map_privacy_message">Deine Timeline-Datei wird niemals hochgeladen.\n\nZum Zeichnen der Karte sendet Timeline Visualizer die Kachelkoordinaten der Bereiche in deiner Timeline an CARTO, zusammen mit normalen Netzwerkinformationen wie deiner IP-Adresse und deinem User-Agent. Dadurch können CARTO Orte aus deiner Timeline bekannt werden. Die Reise, die Titel und die Videos werden weder an CARTO noch an den Entwickler hochgeladen.</string>
+    <string name="map_privacy_message">Deine Timeline-Datei wird niemals hochgeladen.\n\nZum Zeichnen der Karte sendet Timeline Visualizer die Kachelkoordinaten der Bereiche in deiner Timeline, zusammen mit normalen Netzwerkinformationen wie deiner IP-Adresse und deinem User-Agent, an den Cloudflare-gehosteten Protomaps-Kartenserver des Entwicklers (Standard-Vektorkarten) oder an CARTO (optionale Bildkarten). Dadurch können dem jeweiligen Kartenanbieter Orte aus deiner Timeline bekannt werden. Die Reise, die Titel und die Videos werden weder an diese Anbieter noch an den Entwickler hochgeladen.</string>
     <string name="continue_action">Weiter</string>
     <string name="privacy_policy">Datenschutzerklärung</string>
     <string name="creations">Videos</string>

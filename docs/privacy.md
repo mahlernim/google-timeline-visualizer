@@ -2,7 +2,7 @@
 
 [한국어](privacy.ko.md) · [日本語](privacy.ja.md) · [Bahasa Indonesia](privacy.id.md) · [Bahasa Melayu](privacy.ms.md)
 
-**Effective date:** October 5, 2026
+**Effective date:** January 1, 2027
 
 **Developer:** MahlerLab
 
@@ -68,28 +68,37 @@ so video references and preview images are not copied to another device.
 
 ## Network use
 
-The app requests vector map tiles, styles, fonts, and sprites from CARTO. The optional
-image-map fallback requests raster tiles. Requests include the app package name
-and signing certificate fingerprint to authenticate the Android key. Tile requests contain standard
-zoom/x/y tile identifiers and normal network metadata such as an IP address and
-user agent. Tile identifiers correspond to geographic areas in the selected
-Timeline and may reveal those areas to CARTO. Before the first Timeline is loaded,
-the app explains this transfer and lets the user cancel. The app does not send the
-Timeline JSON, a list of route coordinates, video frames, titles, or generated
-videos to CARTO or to the developer.
+By default, the app requests vector map tiles, fonts, and sprites from the
+developer's Protomaps map server hosted on Cloudflare (`tiles.ahn-lab.org` and
+`map-assets.ahn-lab.org`). App versions up to 3.2.1 request vector maps from
+CARTO. If you turn off Vector map to use image maps, the app
+requests raster tiles from CARTO and includes the app package name and signing
+certificate fingerprint to authenticate the Android key. Tile requests contain
+standard zoom/x/y tile identifiers and normal network metadata such as an IP
+address and user agent. Tile identifiers correspond to geographic areas in the
+selected Timeline and may reveal those areas to the map provider. Before the
+first Timeline is loaded, the app explains this transfer and lets the user
+cancel. The app does not send the Timeline JSON, a list of route coordinates,
+video frames, titles, or generated videos to Protomaps/Cloudflare, CARTO, or the
+developer.
 
-The application has no analytics, advertising, crash-reporting, login, or
-developer-operated server.
+For the developer-hosted Protomaps map server, request URLs containing tile
+coordinates are not stored in Cloudflare Workers observability logs, and error
+diagnostics omit tile `x` and `y` coordinates. Standard Cloudflare edge routing
+and security protections still apply under Cloudflare's Privacy Policy.
+
+The application has no analytics, advertising, crash-reporting, or login.
 
 Video presets, automatic-title fields, and saved trip projects are stored only in
 private app storage. They are never shared off the device and are excluded from
 Android backup and device transfer.
 
-All network requests made by the app use encrypted HTTPS connections. Under
-CARTO's current Basemap Terms, CARTO processes request information on the
-developer's behalf, truncates IP addresses when requests arrive, and stores the
-resulting request logs in the United States for 30 days. CARTO may also process
-this information under its privacy notice and data-processing agreement.
+All network requests made by the app use encrypted HTTPS connections. When
+optional image maps are enabled, CARTO processes request information on the
+developer's behalf under CARTO's current Basemap Terms, truncates IP addresses
+when requests arrive, and stores the resulting request logs in the United States
+for 30 days. CARTO may also process this information under its privacy notice and
+data-processing agreement.
 
 ## Deleting data
 
@@ -105,9 +114,9 @@ actual video.
 
 ## Third-party map sources
 
-Map tiles are provided by CARTO and use OpenStreetMap data. Their terms and
-privacy practices apply to tile requests:
+Map tiles are served by the developer's Cloudflare-hosted Protomaps server (default vector maps) or CARTO (optional image maps) and use OpenStreetMap data. Their terms and privacy practices apply to tile requests:
 
+- [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/)
 - [CARTO privacy notice](https://carto.com/privacy/)
 - [CARTO Basemap Terms](https://carto.com/legal/basemap-terms/)
 - [OpenStreetMap privacy policy](https://osmfoundation.org/wiki/Privacy_Policy)

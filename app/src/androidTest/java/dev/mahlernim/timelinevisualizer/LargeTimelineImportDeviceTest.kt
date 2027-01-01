@@ -26,7 +26,7 @@ class LargeTimelineImportDeviceTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         setAppLocales("pt-BR")
         context.getSharedPreferences("display", Context.MODE_PRIVATE).edit()
-            .putBoolean("map_privacy_accepted_v1", true)
+            .putBoolean("map_privacy_accepted_v2", true)
             .commit()
         LocationFilterPreferences(context).save(LocationFilterMode.CONSERVATIVE)
         prepareTravelJournal(context)
@@ -55,7 +55,7 @@ class LargeTimelineImportDeviceTest {
     fun importsFortyFiveMegabyteTimelineWithoutTerminatingTheApp() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         context.getSharedPreferences("display", Context.MODE_PRIVATE).edit()
-            .putBoolean("map_privacy_accepted_v1", true)
+            .putBoolean("map_privacy_accepted_v2", true)
             .commit()
         prepareTravelJournal(context)
         val source = File(context.cacheDir, "large-timeline.json")

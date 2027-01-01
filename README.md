@@ -187,10 +187,7 @@ phone's Timeline history through Sign-In. Requiring it would add account access
 without removing the export step, so the app uses your editable phone name for
 the default title.
 
-Your Timeline file is never uploaded. The basemap is the only network feature. CARTO receives requests for the map areas
-shown and serves tiles based on OpenStreetMap data. This can reveal viewed areas to
-the tile provider, but the Timeline JSON is not uploaded. Before the first Timeline
-is loaded, the app explains this transfer and lets you cancel. See the full
+Your Timeline file is never uploaded. The basemap is the only network feature. By default, vector maps request map areas from the developer's Cloudflare-hosted Protomaps server (and optional image maps use CARTO), based on OpenStreetMap data. This can reveal viewed areas to the map provider, but the Timeline JSON is not uploaded. Before a map is loaded, the app explains this transfer and lets you cancel. See the full
 [privacy explanation](docs/privacy.md).
 
 ## Desktop Python version
@@ -210,27 +207,25 @@ python visualizer.py --input Timeline.json --year 2025 --camera-movement steady 
 ## Build and test
 
 Android development requires JDK 17, Android SDK Platform 36, and Build Tools 36.0.0.
-Set `CARTO_ANDROID_BASEMAP_API_KEY` for Android builds. Official Android and web
-releases use separate restricted keys from GitHub Actions. Android requests send
-the installed package name and signing certificate SHA-1. Configure the key with
-the certificates used by your distribution, including your debug certificate for
-local development. The web build uses `VITE_CARTO_BASEMAP_API_KEY` and a website
-restriction. Python runs continue to read `CARTO_BASEMAP_API_KEY`.
-
-Android previews and exports use CARTO Positron vector maps through MapLibre Native.
-Turn off **Vector map** in Settings to use image maps on devices that cannot load
-vectors. Both paths retain attribution and use the Android key.
+Default Android vector maps load the bundled Protomaps style through MapLibre Native
+from `tiles.ahn-lab.org` and `map-assets.ahn-lab.org`, so no CARTO key is required
+for default vector previews and exports. Turn off **Vector map** in Settings to use
+optional CARTO image maps on devices that cannot load vectors. Set
+`CARTO_ANDROID_BASEMAP_API_KEY` only when building with that CARTO image-map option
+(official releases use restricted keys from GitHub Actions, sending package name and
+signing certificate SHA-1). The web build uses `VITE_CARTO_BASEMAP_API_KEY` for its
+image-map fallback/override, and Python runs continue to read `CARTO_BASEMAP_API_KEY`.
 
 ```bash
-export CARTO_ANDROID_BASEMAP_API_KEY="your-android-key"
 ./gradlew test lint assembleGithubDebug assemblePlayDebug
 python -m pip install -r requirements-dev.txt
 python -m pytest
 ```
 
 Basemap attribution is displayed in every preview and exported video:
-© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and
-© [CARTO](https://carto.com/attributions).
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+© [Protomaps](https://protomaps.com/) (default vector maps), and
+© [CARTO](https://carto.com/attributions) (optional image maps).
 
 ## Support
 
