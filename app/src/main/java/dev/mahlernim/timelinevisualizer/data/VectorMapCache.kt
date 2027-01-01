@@ -20,7 +20,6 @@ internal object VectorMapCache {
     suspend fun prepare(context: Context) = lock.withLock {
         val manager = OfflineManager.getInstance(context)
         if (!pathConfigured) {
-            runCatching { File(context.cacheDir, "carto-vector").deleteRecursively() }
             val directory = File(context.cacheDir, "protomaps-vector").apply { mkdirs() }
             if (FileSource.getResourcesCachePath(context) != directory.absolutePath) {
                 // Also clears resources left in the SDK's default files directory by preview builds.
@@ -38,6 +37,7 @@ internal object VectorMapCache {
                 }
             }
             pathConfigured = true
+            runCatching { File(context.cacheDir, "carto-vector").deleteRecursively() }
         }
         if (!sizeConfigured) {
             awaitOperation { manager.setMaximumAmbientCacheSize(128L * 1024 * 1024, it) }
