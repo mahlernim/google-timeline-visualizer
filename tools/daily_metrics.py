@@ -193,6 +193,15 @@ def _github_assets_from_snapshot(snapshot: dict[str, Any] | None) -> dict[str, A
     return snapshot.get("sources", {}).get("github", {}).get("metrics", {}).get("assets", {})
 
 
+def _is_usable_github_snapshot(snapshot: dict[str, Any] | None) -> bool:
+    if not snapshot:
+        return False
+    github = snapshot.get("sources", {}).get("github", {})
+    if github.get("status") == "unavailable":
+        return False
+    return bool(_github_assets_from_snapshot(snapshot))
+
+
 def build_github_source(
     releases: Iterable[dict[str, Any]],
     *,
@@ -201,15 +210,16 @@ def build_github_source(
     previous_snapshots: list[dict[str, Any]],
 ) -> dict[str, Any]:
     current = normalize_github_assets(releases)
-    previous = _github_assets_from_snapshot(previous_snapshots[-1] if previous_snapshots else None)
+    previous_snapshot = previous_snapshots[-1] if previous_snapshots else None
+    has_previous_snapshot = _is_usable_github_snapshot(previous_snapshot)
+    previous = _github_assets_from_snapshot(previous_snapshot) if has_previous_snapshot else {}
     week_target = report_date - timedelta(days=7)
     week_snapshot = next(
         (item for item in reversed(previous_snapshots) if item.get("report_date") <= week_target.isoformat()),
         None,
     )
-    week_assets = _github_assets_from_snapshot(week_snapshot)
-    has_previous_snapshot = bool(previous_snapshots)
-    has_week_snapshot = week_snapshot is not None
+    has_week_snapshot = _is_usable_github_snapshot(week_snapshot)
+    week_assets = _github_assets_from_snapshot(week_snapshot) if has_week_snapshot else {}
     anomalies: list[dict[str, str]] = []
     enriched: dict[str, dict[str, Any]] = {}
     for tag, asset in current.items():
