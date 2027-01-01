@@ -1533,6 +1533,7 @@ class MainActivityTest {
 
     @Test
     fun coldRetryIntentCreatesFreshOutputDestination() {
+        acceptPrivacyDisclosure()
         val original = retryRequest()
         VideoExportRequestStore(context).save(original)
 
@@ -1546,6 +1547,7 @@ class MainActivityTest {
 
     @Test
     fun warmRetryIntentCreatesFreshOutputDestination() {
+        acceptPrivacyDisclosure()
         launchActivity()
         val original = retryRequest()
         VideoExportRequestStore(context).save(original)
@@ -2539,6 +2541,7 @@ class MainActivityTest {
 
     @Test
     fun retryOfImageMapRequestKeepsCartoAttribution() {
+        acceptPrivacyDisclosure()
         val original = retryRequest().copy(
             title = "Image map retry",
             durationSeconds = 27,
