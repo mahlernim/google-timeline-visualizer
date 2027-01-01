@@ -36,6 +36,6 @@ Beralih antara Koleksi, Cipta dan Tetapan daripada bar navigasi bawah. Paparan p
 Direka bentuk untuk privasi
 Fail Garis Masa dan Jurnal Perjalanan anda tidak pernah dimuat naik, dan Jurnal dikecualikan daripada sandaran Android serta pemindahan peranti. Laluan, tajuk dan video yang dijana diproses pada peranti anda. Tiada log masuk Google, analitik, iklan atau kebenaran lokasi digunakan.
 
-Untuk melukis peta, aplikasi meminta petak peta daripada CARTO. Permintaan tersebut merangkumi koordinat petak peta kawasan dan maklumat rangkaian biasa, yang mungkin mendedahkan tempat dalam Garis Masa anda kepada CARTO. Aplikasi menerangkan perkara ini sebelum Garis Masa pertama dimuatkan dan membenarkan anda membatalkan.
+Secara lalai, aplikasi meminta petak vektor daripada pelayan Protomaps milik pembangun di Cloudflare, atau petak imej daripada CARTO jika peta vektor dimatikan. Permintaan tersebut merangkumi koordinat petak kawasan dan maklumat rangkaian biasa, yang mungkin mendedahkan tempat dalam Garis Masa anda kepada penyedia peta. Aplikasi menerangkan perkara ini sebelum Garis Masa pertama dimuatkan dan membenarkan anda membatalkan.
 
 Timeline Visualizer ialah aplikasi sumber terbuka bebas. Ia tidak bersekutu dengan atau disokong oleh Google. Google Maps ialah tanda dagangan Google LLC.

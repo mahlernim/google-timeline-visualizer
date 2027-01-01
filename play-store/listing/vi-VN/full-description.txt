@@ -36,6 +36,6 @@ Di chuyển giữa Thư viện, Tạo và Cài đặt bằng thanh điều hư�
 Thiết kế vì quyền riêng tư
 Tệp Dòng thời gian và Nhật ký Du lịch của bạn không bao giờ được tải lên, và Nhật ký bị loại trừ khỏi sao lưu Android cũng như chuyển thiết bị. Tuyến đường, tiêu đề và video tạo ra được xử lý trên thiết bị. Không dùng đăng nhập Google, phân tích, quảng cáo hay quyền vị trí.
 
-Để vẽ bản đồ, ứng dụng yêu cầu các ô bản đồ từ CARTO. Các yêu cầu này gồm tọa độ ô của khu vực bản đồ và thông tin mạng thông thường, có thể tiết lộ những nơi trong Dòng thời gian của bạn cho CARTO. Ứng dụng giải thích điều này trước khi tải Dòng thời gian lần đầu và cho phép bạn hủy.
+Theo mặc định, ứng dụng yêu cầu ô bản đồ vector từ máy chủ Protomaps của nhà phát triển được lưu trữ trên Cloudflare, hoặc ô bản đồ dạng ảnh từ CARTO nếu bạn tắt bản đồ vector. Các yêu cầu này gồm tọa độ ô khu vực và thông tin mạng thông thường, có thể tiết lộ những nơi trong Dòng thời gian của bạn cho nhà cung cấp bản đồ. Ứng dụng giải thích điều này trước khi tải Dòng thời gian lần đầu và cho phép bạn hủy.
 
 Timeline Visualizer là ứng dụng mã nguồn mở độc lập. Ứng dụng không liên kết với hoặc được Google xác nhận. Google Maps là nhãn hiệu của Google LLC.

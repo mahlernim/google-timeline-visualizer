@@ -36,6 +36,6 @@ Move between Library, Create, and Settings from the bottom navigation bar. Map v
 Designed for privacy
 Your Timeline file and Travel Journal are never uploaded, and the Journal is excluded from Android backup and device transfer. Routes, titles, and generated videos are processed on your device. No Google sign-in, analytics, advertising, or location permission is used.
 
-To draw the map, the app requests map tiles from CARTO. Those requests include map-area tile coordinates and normal network information, which may reveal places in your Timeline to CARTO. The app explains this before the first Timeline is loaded and lets you cancel.
+To draw the map, the app requests vector map tiles by default from the developer's Protomaps map server hosted on Cloudflare, or raster tiles from CARTO if you turn off Vector map to use image maps. Those requests include map-area tile coordinates and normal network information, which may reveal places in your Timeline to the map provider. The app explains this before the first Timeline is loaded and lets you cancel.
 
 Timeline Visualizer is an independent open-source app. It is not affiliated with or endorsed by Google. Google Maps is a trademark of Google LLC.

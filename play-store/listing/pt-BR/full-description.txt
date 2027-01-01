@@ -36,6 +36,6 @@ Mova-se entre Biblioteca, Criar e Configurações na barra de navegação inferi
 Projetado para privacidade
 Seu arquivo Timeline e seu diário de viagem nunca são enviados, e o diário fica fora do backup e da transferência do Android. As rotas, os títulos e os vídeos gerados são processados no seu aparelho. Nenhum login, análise, publicidade ou permissão de localização do Google é usado.
 
-Para desenhar o mapa, o aplicativo solicita blocos de mapa do CARTO. Essas solicitações incluem coordenadas de blocos da área do mapa e informações normais de rede, que podem revelar à CARTO locais em seu Timeline. O aplicativo explica isso antes de carregar o primeiro Timeline e permite cancelar.
+Por padrão, o aplicativo solicita blocos vetoriais ao servidor Protomaps do desenvolvedor hospedado na Cloudflare, ou blocos de imagem à CARTO se o mapa vetorial for desativado. Essas solicitações incluem coordenadas dos blocos da área e dados normais de rede, que podem revelar locais do seu Timeline ao provedor do mapa. O aplicativo explica isso antes de carregar o primeiro Timeline e permite cancelar.
 
 Timeline Visualizer é um aplicativo independente de código aberto. Não é afiliado ou endossado por Google. Google Maps é uma marca registrada da Google LLC.
