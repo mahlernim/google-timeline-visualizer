@@ -59,6 +59,30 @@ def test_github_filters_production_apks_and_calculates_changes():
     assert source["metrics"]["assets"]["v3.0.6"]["daily_change"] == 3
 
 
+def test_github_counts_new_release_downloads_when_prior_snapshot_exists():
+    source = daily_metrics.build_github_source(
+        [release("v3.2.0", 20, 120), release("v3.2.1", 21, 45)],
+        observed_at=datetime(2026, 12, 31, tzinfo=timezone.utc),
+        report_date=date(2026, 12, 30),
+        previous_snapshots=[snapshot("2026-12-29", {"v3.2.0": {"asset_id": 20, "download_count": 100}})],
+    )
+    assert source["metrics"]["assets"]["v3.2.1"]["daily_change"] == 45
+    assert source["metrics"]["assets"]["v3.2.1"]["comparison_status"] == "new_release"
+    assert source["metrics"]["daily_downloads"] == 65
+    assert source["status"] == "available"
+
+
+def test_github_counts_new_release_in_seven_day_downloads_when_week_snapshot_exists():
+    source = daily_metrics.build_github_source(
+        [release("v3.2.0", 20, 120), release("v3.2.1", 21, 45)],
+        observed_at=datetime(2026, 12, 31, tzinfo=timezone.utc),
+        report_date=date(2026, 12, 30),
+        previous_snapshots=[snapshot("2026-12-23", {"v3.2.0": {"asset_id": 20, "download_count": 50}})],
+    )
+    assert source["metrics"]["assets"]["v3.2.1"]["seven_day_change"] == 45
+    assert source["metrics"]["seven_day_downloads"] == 115
+
+
 @pytest.mark.parametrize(
     ("asset_id", "count", "expected"),
     [(11, 8, "asset_replaced"), (10, 4, "count_regressed")],

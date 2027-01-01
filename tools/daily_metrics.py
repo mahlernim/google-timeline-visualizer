@@ -208,6 +208,8 @@ def build_github_source(
         None,
     )
     week_assets = _github_assets_from_snapshot(week_snapshot)
+    has_previous_snapshot = bool(previous_snapshots)
+    has_week_snapshot = week_snapshot is not None
     anomalies: list[dict[str, str]] = []
     enriched: dict[str, dict[str, Any]] = {}
     for tag, asset in current.items():
@@ -225,9 +227,14 @@ def build_github_source(
                 anomalies.append({"tag": tag, "kind": state})
             else:
                 daily_change = asset["download_count"] - prior["download_count"]
+        elif has_previous_snapshot:
+            daily_change = asset["download_count"]
+            state = "new_release"
         if week_prior and week_prior.get("asset_id") == asset["asset_id"]:
             if asset["download_count"] >= week_prior.get("download_count", 0):
                 seven_day_change = asset["download_count"] - week_prior["download_count"]
+        elif not week_prior and has_week_snapshot:
+            seven_day_change = asset["download_count"]
         enriched[tag] = {
             **asset,
             "daily_change": daily_change,
