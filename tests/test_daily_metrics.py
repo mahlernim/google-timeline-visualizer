@@ -83,6 +83,67 @@ def test_github_counts_new_release_in_seven_day_downloads_when_week_snapshot_exi
     assert source["metrics"]["seven_day_downloads"] == 115
 
 
+def test_github_keeps_deltas_unknown_when_reference_snapshots_are_unavailable():
+    observed = datetime(2026, 12, 31, tzinfo=timezone.utc)
+    failed_week = {
+        "schema_version": 1,
+        "report_date": "2026-12-23",
+        "sources": {"github": daily_metrics.unavailable_source("GitHub", observed, "2026-12-23", "timeout")},
+    }
+    failed_prev = {
+        "schema_version": 1,
+        "report_date": "2026-12-29",
+        "sources": {"github": daily_metrics.unavailable_source("GitHub", observed, "2026-12-29", "timeout")},
+    }
+    source = daily_metrics.build_github_source(
+        [release("v3.2.0", 20, 120)],
+        observed_at=observed,
+        report_date=date(2026, 12, 30),
+        previous_snapshots=[failed_week, failed_prev],
+    )
+    asset = source["metrics"]["assets"]["v3.2.0"]
+    assert asset["daily_change"] is None
+    assert asset["seven_day_change"] is None
+    assert asset["comparison_status"] == "observed"
+    assert source["metrics"]["daily_downloads"] is None
+    assert source["metrics"]["seven_day_downloads"] is None
+
+
+def test_github_computes_valid_period_when_only_one_reference_failed():
+    observed = datetime(2026, 12, 31, tzinfo=timezone.utc)
+    valid_week = snapshot("2026-12-23", {"v3.2.0": {"asset_id": 20, "download_count": 50}})
+    failed_prev = {
+        "schema_version": 1,
+        "report_date": "2026-12-29",
+        "sources": {"github": daily_metrics.unavailable_source("GitHub", observed, "2026-12-29", "timeout")},
+    }
+    case_a = daily_metrics.build_github_source(
+        [release("v3.2.0", 20, 120), release("v3.2.1", 21, 45)],
+        observed_at=observed,
+        report_date=date(2026, 12, 30),
+        previous_snapshots=[valid_week, failed_prev],
+    )
+    assert case_a["metrics"]["daily_downloads"] is None
+    assert case_a["metrics"]["assets"]["v3.2.0"]["comparison_status"] == "observed"
+    assert case_a["metrics"]["seven_day_downloads"] == 115
+
+    failed_week = {
+        "schema_version": 1,
+        "report_date": "2026-12-23",
+        "sources": {"github": daily_metrics.unavailable_source("GitHub", observed, "2026-12-23", "timeout")},
+    }
+    valid_prev = snapshot("2026-12-29", {"v3.2.0": {"asset_id": 20, "download_count": 100}})
+    case_b = daily_metrics.build_github_source(
+        [release("v3.2.0", 20, 120), release("v3.2.1", 21, 45)],
+        observed_at=observed,
+        report_date=date(2026, 12, 30),
+        previous_snapshots=[failed_week, valid_prev],
+    )
+    assert case_b["metrics"]["daily_downloads"] == 65
+    assert case_b["metrics"]["assets"]["v3.2.1"]["comparison_status"] == "new_release"
+    assert case_b["metrics"]["seven_day_downloads"] is None
+
+
 @pytest.mark.parametrize(
     ("asset_id", "count", "expected"),
     [(11, 8, "asset_replaced"), (10, 4, "count_regressed")],
