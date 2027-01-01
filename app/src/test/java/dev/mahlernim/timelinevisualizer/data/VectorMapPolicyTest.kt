@@ -1,8 +1,8 @@
 package dev.mahlernim.timelinevisualizer.data
 
+import com.google.gson.JsonParser
 import dev.mahlernim.timelinevisualizer.render.VectorBasemapRenderer
 import dev.mahlernim.timelinevisualizer.render.Viewport
-import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
@@ -13,22 +13,22 @@ class VectorMapPolicyTest {
         assertTrue("Missing bundled style asset at ${asset.absolutePath}", asset.isFile)
         val raw = asset.readText(Charsets.UTF_8)
         assertFalse("Style must not reference cartocdn", raw.contains("cartocdn", ignoreCase = true))
-        val json = JSONObject(raw)
-        assertEquals(8, json.getInt("version"))
+        val json = JsonParser.parseString(raw).asJsonObject
+        assertEquals(8, json.get("version").asInt)
         assertEquals(
             "https://map-assets.ahn-lab.org/fonts/{fontstack}/{range}.pbf",
-            json.getString("glyphs"),
+            json.get("glyphs").asString,
         )
         assertEquals(
             "https://map-assets.ahn-lab.org/sprites/v4/light",
-            json.getString("sprite"),
+            json.get("sprite").asString,
         )
-        val source = json.getJSONObject("sources").getJSONObject("protomaps")
-        assertEquals("vector", source.getString("type"))
-        assertEquals("https://tiles.ahn-lab.org/planet-z13.json", source.getString("url"))
-        assertEquals("© OpenStreetMap contributors © Protomaps", source.getString("attribution"))
-        val layers = json.getJSONArray("layers")
-        val layerIds = (0 until layers.length()).map { layers.getJSONObject(it).getString("id") }.toSet()
+        val source = json.getAsJsonObject("sources").getAsJsonObject("protomaps")
+        assertEquals("vector", source.get("type").asString)
+        assertEquals("https://tiles.ahn-lab.org/planet-z13.json", source.get("url").asString)
+        assertEquals("© OpenStreetMap contributors © Protomaps", source.get("attribution").asString)
+        val layers = json.getAsJsonArray("layers")
+        val layerIds = layers.map { it.asJsonObject.get("id").asString }.toSet()
         assertFalse(layerIds.contains("roads_shields"))
         assertFalse(layerIds.contains("roads_oneway"))
         assertFalse(layerIds.contains("water_label_ocean"))
