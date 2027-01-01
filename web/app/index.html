@@ -250,14 +250,6 @@
           <select id="frame-rate" aria-describedby="format-warning"><option value="15">15 fps</option><option value="30">30 fps</option><option value="60">60 fps</option></select>
           <span class="field-help" data-i18n="frameRateHelp">Higher frame rates look smoother but take longer and create larger files.</span>
         </label>
-        <label>
-          <span data-flow="mapStyle">Map style</span>
-          <select id="map-style" aria-describedby="map-style-help">
-            <option value="vector" selected data-flow="mapVector">Vector map</option>
-            <option value="raster" data-flow="mapRaster">Image map (compatibility)</option>
-          </select>
-          <span id="map-style-help" class="field-help" data-flow="mapStyleHelp">Vector map is recommended. If it cannot load, the app switches to the compatibility image map automatically.</span>
-        </label>
         </div>
         <p id="size-estimate" class="status" aria-live="polite"></p>
         <p id="format-warning" class="size-warning" hidden>Above the export limit. Reduce duration, resolution, or frame rate. You can still preview.</p>

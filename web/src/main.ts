@@ -22,8 +22,8 @@ import {
   resolveSimpleQuality,
   formatSimpleModeSummary,
   selectNoEncoderKey,
+  parseMapStyleOverride,
   resolveEffectiveMapStyle,
-  resetMapStyleForNewFile,
   showVectorFallbackNotice,
   shouldAutoFallbackToImageMap,
   inAppBannerHintKey,
@@ -71,7 +71,6 @@ const startDate = el<HTMLInputElement>('start-date');
 const endDate = el<HTMLInputElement>('end-date');
 const exact = el<HTMLInputElement>('exact-date-toggle');
 const advanced = el<HTMLInputElement>('advanced-toggle');
-const mapStyle = el<HTMLSelectElement>('map-style');
 const hideDates = el<HTMLInputElement>('hide-dates');
 const raw = el<HTMLInputElement>('raw-signals-toggle');
 const filter = el<HTMLSelectElement>('location-filter');
@@ -167,9 +166,10 @@ const deviceContext = { platform_layout: layout, is_in_app_browser: inApp } as c
 const helpPanel = el<HTMLDetailsElement>('export-help');
 const exportTracker = createExportAnalyticsTracker(trackEvent, deviceContext);
 const { provider: vectorProvider, assignment: mapAssignment } = resolveVectorAssignment();
+const mapStyleOverride = parseMapStyleOverride(window.location.search);
 let helpPlatform: 'android' | 'ios' = 'android';
 function currentMapStyle(): MapStyleValue {
-  return resolveEffectiveMapStyle(mapStyle.value, advanced.checked, usedImageMapFallback);
+  return resolveEffectiveMapStyle(usedImageMapFallback, mapStyleOverride);
 }
 function currentMapTelemetry(style: MapStyleValue = currentMapStyle()) {
   return {
@@ -577,7 +577,6 @@ function syncAdvancedFromSimple(wasAdvanced: boolean): void {
 async function load(fileToRead: Blob, name: string): Promise<void> {
   stop('new_file');
   releaseResult();
-  mapStyle.value = resetMapStyleForNewFile(mapStyle.value, usedImageMapFallback);
   usedImageMapFallback = false;
   scan = null;
   points = [];
@@ -778,7 +777,6 @@ async function runPreview(): Promise<void> {
           });
           retriedWithRaster = true;
           activeStyle = 'raster';
-          mapStyle.value = 'raster';
           usedImageMapFallback = true;
           progress.value = 0;
           statusText = () => f('vectorAutoFallback');
@@ -882,7 +880,6 @@ async function runExport(): Promise<void> {
       if (retryWithRaster && current()) {
         retriedWithRaster = true;
         activeStyle = 'raster';
-        mapStyle.value = 'raster';
         usedImageMapFallback = true;
         progress.value = 0;
         statusText = () => f('vectorAutoFallback');
@@ -903,15 +900,6 @@ sourceInput.addEventListener('change', () => { const selected = sourceInput.file
 el('continue-raw-data').addEventListener('click', () => { rawDialog.close(); showStep(1); });
 el('open-google-maps').addEventListener('click', () => { window.open('https://maps.google.com/', '_blank', 'noopener,noreferrer'); });
 rawDialog.addEventListener('cancel', () => { stop('raw_dialog_cancel'); resetSource(); refresh(); });
-mapStyle.addEventListener('change', () => {
-  stop('map_style_change');
-  releaseResult();
-  usedImageMapFallback = false;
-  statusText = () => '';
-  errorText = null;
-  lastErrorCode = null;
-  refresh();
-});
 consent.addEventListener('change', () => {
   if (consent.checked) trackEvent('map_consent_accept', { ...currentMapTelemetry(), ...deviceContext });
 });

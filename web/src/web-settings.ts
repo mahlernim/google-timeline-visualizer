@@ -166,22 +166,21 @@ export function selectNoEncoderKey(ios: boolean): 'errorNoEncoderIos' | 'errorNo
   return ios ? 'errorNoEncoderIos' : 'errorNoEncoder';
 }
 
-export function resolveEffectiveMapStyle(
-  selectedStyle: string,
-  advancedEnabled: boolean,
-  usedAutoFallback: boolean,
-): 'vector' | 'raster' {
-  if (usedAutoFallback) return 'raster';
-  if (advancedEnabled && selectedStyle === 'raster') return 'raster';
-  return 'vector';
+export function parseMapStyleOverride(search: string): 'raster' | null {
+  if (!search) return null;
+  try {
+    const value = new URLSearchParams(search).get('map')?.trim().toLowerCase();
+    return value === 'raster' ? 'raster' : null;
+  } catch {
+    return null;
+  }
 }
 
-export function resetMapStyleForNewFile(
-  selectedStyle: string,
+export function resolveEffectiveMapStyle(
   usedAutoFallback: boolean,
+  styleOverride: 'raster' | null = null,
 ): 'vector' | 'raster' {
-  if (usedAutoFallback) return 'vector';
-  return selectedStyle === 'raster' ? 'raster' : 'vector';
+  return usedAutoFallback || styleOverride === 'raster' ? 'raster' : 'vector';
 }
 
 export function showVectorFallbackNotice(
