@@ -2393,7 +2393,7 @@ class MainActivityTest {
         shadowOf(Looper.getMainLooper()).idle()
 
         val timelineView = activity.findViewById<dev.mahlernim.timelinevisualizer.ui.TimelineView>(R.id.timelineView)
-        assertNull(timelineView.journey)
+        assertEquals(null, timelineView.journey)
         val dialog = ShadowDialog.getLatestDialog() as? AlertDialog
         assertNotNull("Expected updated map privacy dialog before preview", dialog)
         assertTrue(dialog!!.isShowing)
