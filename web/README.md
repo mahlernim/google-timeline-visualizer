@@ -66,9 +66,10 @@ compatibility image maps directly. Image maps keep the two simultaneous tile
 loads and 32 MiB decoded-image cache. When vector map loading fails after map
 consent, preview and export display a fallback notice and retry once
 automatically with compatibility image maps while reporting the vector error to
-analytics. Subsequent failures stop and show recovery guidance; stepping back
-retries vector maps after transient `network`, `timeout`, or `rateLimited`
-failures while keeping `webgl` fallbacks sticky for the current file.
+analytics. Subsequent failures stop and show recovery guidance; stepping back or retrying
+after a failed fallback returns to vector maps when the original failure was
+transient (`network`, `timeout`, or `rateLimited`), while keeping `webgl`
+fallbacks sticky for the current file.
 Cancellation and completion release the map, background, and listeners. Every
 export retains OpenStreetMap/CARTO attribution, and vector videos include the CARTO
 logo. The application footer links the provider logo to CARTO.

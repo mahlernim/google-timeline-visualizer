@@ -201,7 +201,7 @@ export function shouldAutoFallbackToImageMap(
   return isVectorError && mapStyle === 'vector' && !alreadyRetried && !aborted;
 }
 
-export function shouldResetImageMapFallbackOnStepBack(
+export function shouldResetTransientImageMapFallback(
   reason: VectorMapFailureReason | null,
 ): boolean {
   return reason === 'network' || reason === 'timeout' || reason === 'rateLimited';

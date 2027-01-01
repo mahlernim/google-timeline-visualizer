@@ -27,7 +27,7 @@ import {
   resolveEffectiveMapStyle,
   showVectorFallbackNotice,
   shouldAutoFallbackToImageMap,
-  shouldResetImageMapFallbackOnStepBack,
+  shouldResetTransientImageMapFallback,
   inAppBannerHintKey,
   importErrorRecoveryMode,
   revealExportHelpForRecovery,
@@ -548,15 +548,18 @@ async function job(
     if (controller === ownController) { busy = false; controller = null; refresh(); }
   }
 }
+function clearTransientImageMapFallback(): void {
+  if (usedImageMapFallback && shouldResetTransientImageMapFallback(imageMapFallbackReason)) {
+    usedImageMapFallback = false;
+    imageMapFallbackReason = null;
+  }
+}
 function showStep(target: number, stopReason: StopReason = 'step_nav'): void {
   if (target < step) {
     stop(stopReason);
     releaseResult();
     supportedExport = null;
-    if (usedImageMapFallback && shouldResetImageMapFallbackOnStepBack(imageMapFallbackReason)) {
-      usedImageMapFallback = false;
-      imageMapFallbackReason = null;
-    }
+    clearTransientImageMapFallback();
     if (target <= 1) { points = []; distance = 0; }
   }
   step = target;
@@ -804,6 +807,7 @@ async function runPreview(): Promise<void> {
       ...(vectorFailReason ? { vector_fail_reason: vectorFailReason } : {}),
       ...deviceContext,
     });
+    clearTransientImageMapFallback();
   });
 }
 async function runExport(): Promise<void> {
@@ -904,6 +908,7 @@ async function runExport(): Promise<void> {
     }
   }, (error) => {
     exportTracker.fail(error);
+    clearTransientImageMapFallback();
   }, 'errorExportFailed');
 }
 previewButton.addEventListener('click', () => { void runPreview(); });
