@@ -55,10 +55,10 @@ in Cloudflare Workers observability logs, and error diagnostics omit tile `x`
 and `y` coordinates. Standard Cloudflare edge routing and security protections
 still apply under Cloudflare's Privacy Policy.
 
-CARTO is used when you select image maps as a compatibility option, if the
-vector map fails to load during preview or export (the web app switches to CARTO
-image map tiles once automatically and displays a notice), or when you
-explicitly request CARTO with `?basemap=carto`. Those requests include tile
+CARTO is used if the vector map fails to load during preview or export (the web
+app switches to CARTO image map tiles once automatically and displays a notice),
+or when you explicitly request CARTO with `?map=raster` or `?basemap=carto`.
+Those requests include tile
 identifiers (and, for CARTO vector mode, style, font, and symbol resources) plus
 normal network information such as the IP address and user agent, and may reveal
 geographic areas in the selected journey to CARTO. Under CARTO's current

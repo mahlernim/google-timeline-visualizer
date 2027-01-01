@@ -112,3 +112,10 @@ export function activeMapProvider(
 ): VectorMapProvider {
   return mapStyle === 'raster' ? 'carto' : vectorProvider;
 }
+
+export function activeMapAssignment(
+  assignment: MapAssignment,
+  styleOverride: 'raster' | null = null,
+): MapAssignment {
+  return styleOverride === 'raster' ? 'override' : assignment;
+}

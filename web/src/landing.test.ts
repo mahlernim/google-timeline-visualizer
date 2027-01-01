@@ -131,15 +131,9 @@ describe('landing priorities', () => {
     expect(appHtml).toContain('id="share-limit-hint"');
     expect(appHtml).not.toContain('data-flow="sizeLimitHint"');
     expect(appHtml).toContain('<option value="1080">1080p</option>');
-    const advancedIndex = appHtml.indexOf('id="advanced-fields"');
-    const previewCardIndex = appHtml.indexOf('id="preview-card"');
-    const privacyNoticeIndex = appHtml.indexOf('class="privacy-notice"');
-    const mapStyleIndex = appHtml.indexOf('id="map-style"');
-    expect(advancedIndex).toBeGreaterThan(-1);
-    expect(mapStyleIndex).toBeGreaterThan(advancedIndex);
-    expect(mapStyleIndex).toBeLessThan(previewCardIndex);
-    expect(privacyNoticeIndex).toBeGreaterThan(previewCardIndex);
-    expect(appHtml.slice(privacyNoticeIndex)).not.toContain('id="map-style"');
+    expect(appHtml).not.toContain('id="map-style"');
+    expect(appHtml).not.toContain('data-flow="mapStyle"');
+    expect(appHtml).not.toContain('data-flow="mapRaster"');
   });
   it('detects Chromium engine while excluding Safari and all iOS WebKit browsers', () => {
     expect(isChromiumEngine('Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36', 5)).toBe(true);
@@ -175,13 +169,10 @@ describe('landing priorities', () => {
       expect(FLOW_STRINGS[locale].simpleHint, locale).not.toMatch(/480p|15\s*fps/i);
     }
   });
-  it('describes compatibility image maps accurately without steering users away from vector maps', () => {
-    expect(FLOW_STRINGS.en.mapStyleHelp).not.toMatch(/take longer/i);
-    expect(FLOW_STRINGS.en.mapStyleHelp).toContain('automatically');
+  it('keeps vector failure and automatic fallback copy accurate without manual image-map selection instructions', () => {
+    expect(FLOW_STRINGS.en.vectorFailed).not.toMatch(/select the image map/i);
     for (const locale of ['id', 'ms'] as const) {
-      expect(FLOW_STRINGS[locale].mapRaster, locale).not.toMatch(/standar/i);
-      expect(FLOW_STRINGS[locale].mapStyleHelp, locale).not.toMatch(/standar/i);
-      expect(FLOW_STRINGS[locale].vectorFailed, locale).not.toMatch(/standar/i);
+      expect(FLOW_STRINGS[locale].vectorFailed, locale).not.toMatch(/standar|setelan lanjutan|tetapan lanjutan/i);
       expect(FLOW_STRINGS[locale].vectorAutoFallback, locale).not.toMatch(/standar/i);
       expect(FLOW_STRINGS[locale].vectorFallbackNotice, locale).not.toMatch(/standar/i);
     }

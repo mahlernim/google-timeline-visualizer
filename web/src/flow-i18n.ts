@@ -4,11 +4,7 @@ import { flowMs } from './locales/flow-ms';
 import { flowVi } from './locales/flow-vi';
 export const FLOW_STRINGS = {
   "en": {
-    "mapStyle": "Map style",
-    "mapVector": "Vector map",
-    "mapRaster": "Image map (compatibility)",
-    "mapStyleHelp": "Vector map is recommended. If it cannot load, the app switches to the compatibility image map automatically.",
-    "vectorFailed": "The vector map could not load. Try again, lower the resolution, or select the image map.",
+    "vectorFailed": "The vector map could not load. Try again or lower the resolution.",
     "hideDates": "Hide dates",
     "hideDatesSummary": "Hide dates in the video. Distance stays visible.",
     "heroEyebrow": "by MahlerLab · Free & Local",
@@ -76,11 +72,7 @@ export const FLOW_STRINGS = {
     "vectorFallbackNotice": "Using image map because the vector map could not load."
   },
   "ko": {
-    "mapStyle": "지도 스타일",
-    "mapVector": "벡터 지도",
-    "mapRaster": "이미지 지도 (호환 모드)",
-    "mapStyleHelp": "벡터 지도를 권장합니다. 불러오지 못하면 자동으로 호환 이미지 지도로 전환됩니다.",
-    "vectorFailed": "벡터 지도를 불러오지 못했습니다. 다시 시도하거나 해상도를 낮추거나 이미지 지도를 선택하세요.",
+    "vectorFailed": "벡터 지도를 불러오지 못했습니다. 다시 시도하거나 해상도를 낮춰 주세요.",
     "hideDates": "날짜 숨기기",
     "hideDatesSummary": "영상에서 날짜를 숨깁니다. 거리는 계속 표시됩니다.",
     "heroEyebrow": "MahlerLab 제작 · 무료 · 로컬 처리",
@@ -148,11 +140,7 @@ export const FLOW_STRINGS = {
     "vectorFallbackNotice": "벡터 지도를 불러오지 못해 이미지 지도를 사용하고 있습니다."
   },
   "ja": {
-    "mapStyle": "地図の種類",
-    "mapVector": "ベクター地図",
-    "mapRaster": "画像地図（互換モード）",
-    "mapStyleHelp": "ベクター地図を推奨します。読み込めない場合は互換画像地図へ自動的に切り替わります。",
-    "vectorFailed": "ベクター地図を読み込めませんでした。再試行するか、解像度を下げるか、画像地図を選択してください。",
+    "vectorFailed": "ベクター地図を読み込めませんでした。再試行するか、解像度を下げてください。",
     "hideDates": "日付を隠す",
     "hideDatesSummary": "動画の日付を非表示にします。距離は引き続き表示されます。",
     "heroEyebrow": "MahlerLab 制作 · 無料・端末内処理",
@@ -220,11 +208,7 @@ export const FLOW_STRINGS = {
     "vectorFallbackNotice": "ベクター地図を読み込めないため、画像地図を使用しています。"
   },
   "zh-CN": {
-    "mapStyle": "地图样式",
-    "mapVector": "矢量地图",
-    "mapRaster": "图像地图（兼容模式）",
-    "mapStyleHelp": "建议使用矢量地图。如果无法加载，应用会自动切换为兼容图像地图。",
-    "vectorFailed": "无法加载矢量地图。请重试、降低分辨率或选择图像地图。",
+    "vectorFailed": "无法加载矢量地图。请重试或降低分辨率。",
     "hideDates": "隐藏日期",
     "hideDatesSummary": "隐藏视频中的日期，距离仍会显示。",
     "heroEyebrow": "MahlerLab 出品 · 免费 · 本地处理",
@@ -292,11 +276,7 @@ export const FLOW_STRINGS = {
     "vectorFallbackNotice": "无法加载矢量地图，正在使用图像地图。"
   },
   "zh-TW": {
-    "mapStyle": "地圖樣式",
-    "mapVector": "向量地圖",
-    "mapRaster": "圖像地圖（相容模式）",
-    "mapStyleHelp": "建議使用向量地圖。如果無法載入，系統會自動切換為相容圖像地圖。",
-    "vectorFailed": "無法載入向量地圖。請重試、降低解析度或選擇圖像地圖。",
+    "vectorFailed": "無法載入向量地圖。請重試或降低解析度。",
     "hideDates": "隱藏日期",
     "hideDatesSummary": "隱藏影片中的日期，距離仍會顯示。",
     "heroEyebrow": "MahlerLab 製作 · 免費 · 本機處理",
@@ -364,11 +344,7 @@ export const FLOW_STRINGS = {
     "vectorFallbackNotice": "無法載入向量地圖，正在使用圖像地圖。"
   },
   "es": {
-    "mapStyle": "Estilo de mapa",
-    "mapVector": "Mapa vectorial",
-    "mapRaster": "Mapa de imágenes (compatibilidad)",
-    "mapStyleHelp": "Se recomienda el mapa vectorial. Si no se puede cargar, la aplicación cambia automáticamente al mapa de imágenes de compatibilidad.",
-    "vectorFailed": "No se pudo cargar el mapa vectorial. Inténtalo de nuevo, reduce la resolución o elige el mapa de imágenes.",
+    "vectorFailed": "No se pudo cargar el mapa vectorial. Inténtalo de nuevo o reduce la resolución.",
     "hideDates": "Ocultar fechas",
     "hideDatesSummary": "Oculta las fechas en el vídeo. La distancia sigue visible.",
     "heroEyebrow": "por MahlerLab · Gratis y local",
@@ -436,11 +412,7 @@ export const FLOW_STRINGS = {
     "vectorFallbackNotice": "Usando el mapa de imágenes porque no se pudo cargar el mapa vectorial."
   },
   "fr": {
-    "mapStyle": "Style de carte",
-    "mapVector": "Carte vectorielle",
-    "mapRaster": "Carte en images (compatibilité)",
-    "mapStyleHelp": "La carte vectorielle est recommandée. Si elle ne charge pas, l’application passe automatiquement à la carte en images de compatibilité.",
-    "vectorFailed": "Impossible de charger la carte vectorielle. Réessayez, réduisez la résolution ou choisissez la carte en images.",
+    "vectorFailed": "Impossible de charger la carte vectorielle. Réessayez ou réduisez la résolution.",
     "hideDates": "Masquer les dates",
     "hideDatesSummary": "Masque les dates dans la vidéo. La distance reste visible.",
     "heroEyebrow": "par MahlerLab · Gratuit et local",
@@ -508,11 +480,7 @@ export const FLOW_STRINGS = {
     "vectorFallbackNotice": "Utilisation de la carte en images car la carte vectorielle n’a pas pu se charger."
   },
   "de": {
-    "mapStyle": "Kartenstil",
-    "mapVector": "Vektorkarte",
-    "mapRaster": "Bildkarte (Kompatibilität)",
-    "mapStyleHelp": "Die Vektorkarte wird empfohlen. Wenn sie nicht geladen werden kann, wechselt die App automatisch zur kompatiblen Bildkarte.",
-    "vectorFailed": "Die Vektorkarte konnte nicht geladen werden. Versuche es erneut, verringere die Auflösung oder wähle die Bildkarte.",
+    "vectorFailed": "Die Vektorkarte konnte nicht geladen werden. Versuche es erneut oder verringere die Auflösung.",
     "hideDates": "Datumsangaben ausblenden",
     "hideDatesSummary": "Blendet Datumsangaben im Video aus. Die Entfernung bleibt sichtbar.",
     "heroEyebrow": "von MahlerLab · Kostenlos & lokal",
@@ -580,11 +548,7 @@ export const FLOW_STRINGS = {
     "vectorFallbackNotice": "Bildkarte wird verwendet, da die Vektorkarte nicht geladen werden konnte."
   },
   "pt-BR": {
-    "mapStyle": "Estilo do mapa",
-    "mapVector": "Mapa vetorial",
-    "mapRaster": "Mapa de imagens (compatibilidade)",
-    "mapStyleHelp": "O mapa vetorial é recomendado. Se ele não carregar, o aplicativo muda automaticamente para o mapa de imagens de compatibilidade.",
-    "vectorFailed": "Não foi possível carregar o mapa vetorial. Tente novamente, reduza a resolução ou escolha o mapa de imagens.",
+    "vectorFailed": "Não foi possível carregar o mapa vetorial. Tente novamente ou reduza a resolução.",
     "hideDates": "Ocultar datas",
     "hideDatesSummary": "Oculta as datas no vídeo. A distância continua visível.",
     "heroEyebrow": "por MahlerLab · Grátis e local",

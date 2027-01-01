@@ -1,10 +1,6 @@
 /** Vietnamese landing and guided-flow strings. Mirrors FLOW_STRINGS.en exactly. */
 export const flowVi = {
-    "mapStyle": "Kiểu bản đồ",
-    "mapVector": "Bản đồ vectơ",
-    "mapRaster": "Bản đồ ảnh (tương thích)",
-    "mapStyleHelp": "Khuyên dùng bản đồ vectơ. Nếu không thể tải, ứng dụng sẽ tự động chuyển sang bản đồ ảnh tương thích.",
-    "vectorFailed": "Không tải được bản đồ vectơ. Hãy thử lại, giảm độ phân giải hoặc chọn bản đồ ảnh.",
+    "vectorFailed": "Không tải được bản đồ vectơ. Hãy thử lại hoặc giảm độ phân giải.",
   hideDates: "Ẩn ngày tháng",
   hideDatesSummary: "Ẩn ngày tháng trong video. Khoảng cách vẫn hiển thị.",
   heroEyebrow: "bởi MahlerLab · Miễn phí & Cục bộ",

@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  parseMapStyleOverride,
   resolveEffectiveMapStyle,
-  resetMapStyleForNewFile,
   showVectorFallbackNotice,
   shouldAutoFallbackToImageMap,
+  shouldResetTransientImageMapFallback,
   inAppBannerHintKey,
   defaultSimpleQuality,
   readDefaultQualityEnvironment,
@@ -311,16 +312,17 @@ describe('web preset validation', () => {
     });
   });
 
-  it('scopes manual image map selection to Advanced mode and resets automatic fallback on new file load', () => {
-    expect(resolveEffectiveMapStyle('vector', false, false)).toBe('vector');
-    expect(resolveEffectiveMapStyle('raster', true, false)).toBe('raster');
-    expect(resolveEffectiveMapStyle('raster', false, false)).toBe('vector');
-    expect(resolveEffectiveMapStyle('raster', false, true)).toBe('raster');
-    expect(resolveEffectiveMapStyle('vector', false, true)).toBe('raster');
+  it('defaults to vector mode and uses raster only on automatic fallback or explicit URL override', () => {
+    expect(parseMapStyleOverride('')).toBeNull();
+    expect(parseMapStyleOverride('?map=vector')).toBeNull();
+    expect(parseMapStyleOverride('?map=raster')).toBe('raster');
+    expect(parseMapStyleOverride('?foo=1&map=RASTER')).toBe('raster');
 
-    expect(resetMapStyleForNewFile('raster', true)).toBe('vector');
-    expect(resetMapStyleForNewFile('raster', false)).toBe('raster');
-    expect(resetMapStyleForNewFile('vector', false)).toBe('vector');
+    expect(resolveEffectiveMapStyle(false)).toBe('vector');
+    expect(resolveEffectiveMapStyle(false, null)).toBe('vector');
+    expect(resolveEffectiveMapStyle(true, null)).toBe('raster');
+    expect(resolveEffectiveMapStyle(false, 'raster')).toBe('raster');
+    expect(resolveEffectiveMapStyle(true, 'raster')).toBe('raster');
   });
 
   it('shows the persistent fallback notice only after automatic fallback in image-map mode on preview or export', () => {
@@ -340,6 +342,15 @@ describe('web preset validation', () => {
     expect(shouldAutoFallbackToImageMap(true, 'vector', false, true)).toBe(false);
     expect(shouldAutoFallbackToImageMap(true, 'raster', false, false)).toBe(false);
     expect(shouldAutoFallbackToImageMap(false, 'vector', false, false)).toBe(false);
+  });
+
+  it('resets automatic image-map fallback only for transient vector failures', () => {
+    expect(shouldResetTransientImageMapFallback('network')).toBe(true);
+    expect(shouldResetTransientImageMapFallback('timeout')).toBe(true);
+    expect(shouldResetTransientImageMapFallback('rateLimited')).toBe(true);
+    expect(shouldResetTransientImageMapFallback('webgl')).toBe(false);
+    expect(shouldResetTransientImageMapFallback('unknown')).toBe(false);
+    expect(shouldResetTransientImageMapFallback(null)).toBe(false);
   });
 
   it('selects iOS Safari or default browser copy for the in-app browser banner', () => {

@@ -1,10 +1,6 @@
 /** Malay landing and guided-flow strings. Mirrors FLOW_STRINGS.en exactly. */
 export const flowMs = {
-  mapStyle: 'Gaya peta',
-  mapVector: 'Peta vektor',
-  mapRaster: 'Peta imej (mod keserasian)',
-  mapStyleHelp: 'Peta vektor disyorkan. Jika tidak dapat dimuatkan, aplikasi akan bertukar secara automatik ke peta imej mod keserasian.',
-  vectorFailed: 'Peta vektor tidak dapat dimuatkan. Cuba lagi, turunkan resolusi, atau pilih peta imej dalam Tetapan lanjutan.',
+  vectorFailed: 'Peta vektor tidak dapat dimuatkan. Cuba lagi atau turunkan resolusi.',
   hideDates: 'Sembunyikan tarikh',
   hideDatesSummary: 'Sembunyikan tarikh dalam video. Jarak kekal kelihatan.',
   heroEyebrow: 'oleh MahlerLab · Percuma & Tempatan',

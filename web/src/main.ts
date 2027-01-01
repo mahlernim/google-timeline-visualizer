@@ -11,6 +11,7 @@ import type { VideoAspectRatio, ResolvedVideoFormat } from './video-format';
 import { ImportError } from './import-types';
 import type { TimelineScan, RangeRequest } from './import-types';
 import { AppError, fallbackErrorTextKey, VectorMapError } from './errors';
+import type { VectorMapFailureReason } from './errors';
 import { cumulativeDistances } from './geo';
 import { populateLanguageSelect } from './language-select';
 import {
@@ -22,10 +23,11 @@ import {
   resolveSimpleQuality,
   formatSimpleModeSummary,
   selectNoEncoderKey,
+  parseMapStyleOverride,
   resolveEffectiveMapStyle,
-  resetMapStyleForNewFile,
   showVectorFallbackNotice,
   shouldAutoFallbackToImageMap,
+  shouldResetTransientImageMapFallback,
   inAppBannerHintKey,
   importErrorRecoveryMode,
   revealExportHelpForRecovery,
@@ -46,7 +48,7 @@ import { createOpfsLimitTracker } from './mp4-sink';
 import type { Mp4ExportResult } from './mp4-sink';
 import { frameAtElapsedSeconds } from './animation';
 import { isIosDevice, isChromiumEngine, isShareBlockedByChromiumLimit, platformLayout, isInAppBrowser, isStandaloneDisplay } from './device';
-import { activeMapProvider, resolveVectorAssignment } from './vector-provider';
+import { activeMapAssignment, activeMapProvider, resolveVectorAssignment } from './vector-provider';
 import { defaultVideoTitleForRange, resolveVideoTitle } from './video-title';
 import {
   trackEvent, fileSizeBucket, classifyImportError, classifyPreviewError, classifyVectorFailReason,
@@ -71,7 +73,6 @@ const startDate = el<HTMLInputElement>('start-date');
 const endDate = el<HTMLInputElement>('end-date');
 const exact = el<HTMLInputElement>('exact-date-toggle');
 const advanced = el<HTMLInputElement>('advanced-toggle');
-const mapStyle = el<HTMLSelectElement>('map-style');
 const hideDates = el<HTMLInputElement>('hide-dates');
 const raw = el<HTMLInputElement>('raw-signals-toggle');
 const filter = el<HTMLSelectElement>('location-filter');
@@ -152,6 +153,7 @@ const workflowStatus = el('workflow-status');
 const errorFeedback = el('error-feedback');
 const vectorFallbackNotice = el('vector-fallback-notice');
 let usedImageMapFallback = false;
+let imageMapFallbackReason: VectorMapFailureReason | null = null;
 let simpleQualityUserSelected = false;
 let advancedResolutionUserSelected = false;
 const layout = platformLayout(navigator.userAgent, navigator.maxTouchPoints);
@@ -167,15 +169,16 @@ const deviceContext = { platform_layout: layout, is_in_app_browser: inApp } as c
 const helpPanel = el<HTMLDetailsElement>('export-help');
 const exportTracker = createExportAnalyticsTracker(trackEvent, deviceContext);
 const { provider: vectorProvider, assignment: mapAssignment } = resolveVectorAssignment();
+const mapStyleOverride = parseMapStyleOverride(window.location.search);
 let helpPlatform: 'android' | 'ios' = 'android';
 function currentMapStyle(): MapStyleValue {
-  return resolveEffectiveMapStyle(mapStyle.value, advanced.checked, usedImageMapFallback);
+  return resolveEffectiveMapStyle(usedImageMapFallback, mapStyleOverride);
 }
 function currentMapTelemetry(style: MapStyleValue = currentMapStyle()) {
   return {
     map_style: style,
     map_provider: activeMapProvider(style, vectorProvider),
-    map_assignment: mapAssignment,
+    map_assignment: activeMapAssignment(mapAssignment, mapStyleOverride),
   };
 }
 function formatMeta(format: { aspectRatio: VideoAspectRatio; shortEdge: number; frameRate: number }, durationSeconds: number): ExportFormatMeta {
@@ -545,11 +548,18 @@ async function job(
     if (controller === ownController) { busy = false; controller = null; refresh(); }
   }
 }
+function clearTransientImageMapFallback(): void {
+  if (usedImageMapFallback && shouldResetTransientImageMapFallback(imageMapFallbackReason)) {
+    usedImageMapFallback = false;
+    imageMapFallbackReason = null;
+  }
+}
 function showStep(target: number, stopReason: StopReason = 'step_nav'): void {
   if (target < step) {
     stop(stopReason);
     releaseResult();
     supportedExport = null;
+    clearTransientImageMapFallback();
     if (target <= 1) { points = []; distance = 0; }
   }
   step = target;
@@ -577,8 +587,8 @@ function syncAdvancedFromSimple(wasAdvanced: boolean): void {
 async function load(fileToRead: Blob, name: string): Promise<void> {
   stop('new_file');
   releaseResult();
-  mapStyle.value = resetMapStyleForNewFile(mapStyle.value, usedImageMapFallback);
   usedImageMapFallback = false;
+  imageMapFallbackReason = null;
   scan = null;
   points = [];
   file = fileToRead;
@@ -778,8 +788,8 @@ async function runPreview(): Promise<void> {
           });
           retriedWithRaster = true;
           activeStyle = 'raster';
-          mapStyle.value = 'raster';
           usedImageMapFallback = true;
+          imageMapFallbackReason = vectorFailReason ?? 'unknown';
           progress.value = 0;
           statusText = () => f('vectorAutoFallback');
           renderStatus();
@@ -797,6 +807,7 @@ async function runPreview(): Promise<void> {
       ...(vectorFailReason ? { vector_fail_reason: vectorFailReason } : {}),
       ...deviceContext,
     });
+    clearTransientImageMapFallback();
   });
 }
 async function runExport(): Promise<void> {
@@ -822,6 +833,7 @@ async function runExport(): Promise<void> {
       let exportResult: Mp4ExportResult | null = null;
       let handedOff = false;
       let retryWithRaster = false;
+      let fallbackReason: VectorMapFailureReason | null = null;
       const wakeLock = createBrowserExportWakeLock();
       try {
         await wakeLock.acquire();
@@ -866,6 +878,7 @@ async function runExport(): Promise<void> {
       } catch (error) {
         if (current() && shouldAutoFallbackToImageMap(error instanceof VectorMapError, activeStyle, retriedWithRaster, signal.aborted)) {
           retryWithRaster = true;
+          fallbackReason = classifyVectorFailReason(error) ?? 'unknown';
           exportTracker.fail(error);
         } else {
           throw error;
@@ -882,8 +895,8 @@ async function runExport(): Promise<void> {
       if (retryWithRaster && current()) {
         retriedWithRaster = true;
         activeStyle = 'raster';
-        mapStyle.value = 'raster';
         usedImageMapFallback = true;
+        imageMapFallbackReason = fallbackReason;
         progress.value = 0;
         statusText = () => f('vectorAutoFallback');
         renderStatus();
@@ -895,6 +908,7 @@ async function runExport(): Promise<void> {
     }
   }, (error) => {
     exportTracker.fail(error);
+    clearTransientImageMapFallback();
   }, 'errorExportFailed');
 }
 previewButton.addEventListener('click', () => { void runPreview(); });
@@ -903,15 +917,6 @@ sourceInput.addEventListener('change', () => { const selected = sourceInput.file
 el('continue-raw-data').addEventListener('click', () => { rawDialog.close(); showStep(1); });
 el('open-google-maps').addEventListener('click', () => { window.open('https://maps.google.com/', '_blank', 'noopener,noreferrer'); });
 rawDialog.addEventListener('cancel', () => { stop('raw_dialog_cancel'); resetSource(); refresh(); });
-mapStyle.addEventListener('change', () => {
-  stop('map_style_change');
-  releaseResult();
-  usedImageMapFallback = false;
-  statusText = () => '';
-  errorText = null;
-  lastErrorCode = null;
-  refresh();
-});
 consent.addEventListener('change', () => {
   if (consent.checked) trackEvent('map_consent_accept', { ...currentMapTelemetry(), ...deviceContext });
 });
@@ -1038,6 +1043,7 @@ window.addEventListener('pageshow', (event) => {
     unitSelect.value = unitPreference;
     advanced.checked = false;
     usedImageMapFallback = false;
+    imageMapFallbackReason = null;
     errorText = null;
     lastErrorCode = null;
     androidHandoffDismissed = readAndroidHandoffDismissed();

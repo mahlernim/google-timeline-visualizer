@@ -67,7 +67,6 @@ export type ExportCancelReason =
   | 'cancel_button'
   | 'back'
   | 'step_nav'
-  | 'map_style_change'
   | 'new_file';
 
 export type StopReason =
@@ -206,7 +205,6 @@ const EXPORT_CANCEL_REASONS = new Set<ExportCancelReason>([
   'cancel_button',
   'back',
   'step_nav',
-  'map_style_change',
   'new_file',
 ]);
 

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  activeMapAssignment,
   activeMapProvider,
   parseBasemapOverride,
   PROTOMAPS_ROLLOUT_PERCENT,
@@ -78,9 +79,13 @@ describe('vector provider canary rollout', () => {
     expect(resolveVectorProvider({ search: '', rolloutPercent: 10, storage: null, random: () => 0.99 })).toBe('protomaps');
   });
 
-  it('always reports carto for raster fallback mode', () => {
+  it('always reports carto for raster fallback mode and marks raster URL overrides as override assignment', () => {
     expect(activeMapProvider('vector', 'protomaps')).toBe('protomaps');
     expect(activeMapProvider('vector', 'carto')).toBe('carto');
     expect(activeMapProvider('raster', 'protomaps')).toBe('carto');
+
+    expect(activeMapAssignment('protomaps', null)).toBe('protomaps');
+    expect(activeMapAssignment('protomaps', 'raster')).toBe('override');
+    expect(activeMapAssignment('carto', 'raster')).toBe('override');
   });
 });

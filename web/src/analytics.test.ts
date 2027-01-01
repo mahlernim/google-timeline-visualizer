@@ -288,7 +288,7 @@ describe('web funnel analytics', () => {
       return true;
     });
 
-    for (const reason of ['cancel_button', 'back', 'step_nav', 'map_style_change', 'new_file'] as const) {
+    for (const reason of ['cancel_button', 'back', 'step_nav', 'new_file'] as const) {
       tracker.start({ ...LOWER_META, map_style: 'vector' });
       tracker.stop(reason);
     }
@@ -298,7 +298,6 @@ describe('web funnel analytics', () => {
       'cancel_button',
       'back',
       'step_nav',
-      'map_style_change',
       'new_file',
     ]);
 
