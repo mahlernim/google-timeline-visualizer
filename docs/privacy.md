@@ -70,7 +70,8 @@ so video references and preview images are not copied to another device.
 
 By default, the app requests vector map tiles, fonts, and sprites from the
 developer's Protomaps map server hosted on Cloudflare (`tiles.ahn-lab.org` and
-`map-assets.ahn-lab.org`). If you turn off Vector map to use image maps, the app
+`map-assets.ahn-lab.org`). App versions up to 3.2.1 request vector maps from
+CARTO. If you turn off Vector map to use image maps, the app
 requests raster tiles from CARTO and includes the app package name and signing
 certificate fingerprint to authenticate the Android key. Tile requests contain
 standard zoom/x/y tile identifiers and normal network metadata such as an IP

@@ -23,7 +23,7 @@
 
 ## 지도 타일 요청
 
-기본 벡터 지도를 표시하기 위해 개발자가 Cloudflare에서 운영하는 Protomaps 지도 서버(`tiles.ahn-lab.org`, `map-assets.ahn-lab.org`)에서 OpenStreetMap 기반 벡터 지도 타일, 글꼴, 스프라이트를 받습니다.
+기본 벡터 지도를 표시하기 위해 개발자가 Cloudflare에서 운영하는 Protomaps 지도 서버(`tiles.ahn-lab.org`, `map-assets.ahn-lab.org`)에서 OpenStreetMap 기반 벡터 지도 타일, 글꼴, 스프라이트를 받습니다. 3.2.1 이하 버전은 CARTO에서 벡터 지도를 요청합니다.
 벡터 지도를 끄고 선택형 이미지 지도를 사용하면 CARTO에서 래스터 타일을 요청하며, 이때 Android 키 인증을 위해 앱 패키지 이름과 서명 인증서 지문도 전송합니다.
 이 요청에는 선택한 타임라인 지역을 나타내는 타일 번호와 IP 주소, 사용자 에이전트 같은 일반적인 네트워크 정보가 포함됩니다. 따라서 타임라인에 포함된 지역이 해당 지도 제공자에 알려질 수 있습니다. 앱은 첫 타임라인을 불러오기 전에 이 전송을 설명하고 사용자가 취소할 수 있도록 합니다. 전체 Timeline JSON, 전체 이동 경로, 제목, 영상 프레임, 완성된 영상은 Protomaps/Cloudflare, CARTO, 개발자에게 전송되지 않습니다.
 

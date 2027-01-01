@@ -88,9 +88,9 @@
     </plurals>
     <string name="timeline_preview">선택한 기간의 움직이는 지도 미리보기</string>
     <string name="playback_position">타임라인 재생 위치</string>
-    <string name="privacy_summary">타임라인 파일은 업로드되지 않습니다. 기본 벡터 지도는 Cloudflare 기반 자체 호스팅 Protomaps 서버에, 선택형 이미지 지도는 CARTO에 표시된 지도 영역을 요청합니다. 분석 도구나 계정은 사용하지 않습니다.</string>
+    <string name="privacy_summary">타임라인 파일은 업로드되지 않습니다. 기본 벡터 지도는 개발자가 Cloudflare에서 운영하는 Protomaps 지도 서버에, 선택형 이미지 지도는 CARTO에 표시된 지도 영역을 요청합니다. 분석 도구나 계정은 사용하지 않습니다.</string>
     <string name="map_privacy_title">타임라인을 불러오기 전에</string>
-    <string name="map_privacy_message">타임라인 파일은 업로드되지 않습니다.\n\n지도를 그리기 위해 타임라인 비주얼라이저는 타임라인에 포함된 지역의 지도 타일 좌표와 IP 주소, 사용자 에이전트 같은 일반적인 네트워크 정보를 Cloudflare 기반 자체 호스팅 Protomaps 지도 서버(기본 벡터 지도) 또는 CARTO(선택형 이미지 지도)로 전송합니다. 이 정보로 타임라인에 포함된 장소가 해당 지도 제공자에 알려질 수 있습니다. 이동 경로, 제목, 동영상은 해당 제공자나 개발자에게 업로드되지 않습니다.</string>
+    <string name="map_privacy_message">타임라인 파일은 업로드되지 않습니다.\n\n지도를 그리기 위해 타임라인 비주얼라이저는 타임라인에 포함된 지역의 지도 타일 좌표와 IP 주소, 사용자 에이전트 같은 일반적인 네트워크 정보를 개발자가 Cloudflare에서 운영하는 Protomaps 지도 서버(기본 벡터 지도) 또는 CARTO(선택형 이미지 지도)로 전송합니다. 이 정보로 타임라인에 포함된 장소가 해당 지도 제공자에 알려질 수 있습니다. 이동 경로, 제목, 동영상은 해당 제공자나 개발자에게 업로드되지 않습니다.</string>
     <string name="continue_action">계속</string>
     <string name="privacy_policy">개인정보 처리방침</string>
     <string name="creations">동영상</string>

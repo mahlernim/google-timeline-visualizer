@@ -103,6 +103,10 @@ class VideoExportService : Service() {
                     )
                     return@launchTrackedOperation
                 }
+                if (!MainActivity.hasAcceptedMapPrivacy(applicationContext)) {
+                    finishForeground()
+                    return@launchTrackedOperation
+                }
                 val startedAt = System.currentTimeMillis()
                 startedAtMillis = startedAt
                 runExport(request, startedAt)
@@ -116,15 +120,16 @@ class VideoExportService : Service() {
     }
 
     private suspend fun runExport(request: VideoExportRequest, startedAtMillis: Long) {
-        val uri = request.outputUri.toUri()
+        val normalized = MainActivity.normalizeExportRequest(applicationContext, request)
+        val uri = normalized.outputUri.toUri()
         etaEstimator.reset()
         publish(
             VideoExportSnapshot(
                 status = VideoExportStatus.RUNNING,
                 progress = ExportProgress(0f, ExportPhase.PREPARING_MAP, 0, 0),
                 startedAtMillis = startedAtMillis,
-                outputUri = request.outputUri,
-                title = request.title,
+                outputUri = normalized.outputUri,
+                title = normalized.title,
             ),
         )
         try {
@@ -132,12 +137,12 @@ class VideoExportService : Service() {
             var requestedBitrate: Int? = null
             val overview = Mp4Exporter(contentResolver, TileRepository(applicationContext), applicationContext).export(
                 uri,
-                request.journey,
-                request.title,
-                request.durationSeconds,
-                request.renderText,
-                request.cameraSettings,
-                useVectorBasemap = request.useVectorBasemap,
+                normalized.journey,
+                normalized.title,
+                normalized.durationSeconds,
+                normalized.renderText,
+                normalized.cameraSettings,
+                useVectorBasemap = normalized.useVectorBasemap,
             ) { progress ->
                 if (progress.effectiveBitrate != null) {
                     effectiveBitrate = progress.effectiveBitrate
@@ -147,8 +152,8 @@ class VideoExportService : Service() {
                     status = VideoExportStatus.RUNNING,
                     progress = progress,
                     startedAtMillis = startedAtMillis,
-                    outputUri = request.outputUri,
-                    title = request.title,
+                    outputUri = normalized.outputUri,
+                    title = normalized.title,
                     effectiveBitrate = effectiveBitrate,
                     requestedBitrate = requestedBitrate,
                 )
@@ -512,9 +517,13 @@ class VideoExportService : Service() {
             context.startService(Intent(context, VideoExportService::class.java).setAction(ACTION_CANCEL))
         }
 
-        fun resumeIfNeeded(context: Context) {
+        fun hasPendingResume(context: Context): Boolean {
             val snapshot = VideoExportStateStore(context).load()
-            if (snapshot.status == VideoExportStatus.RUNNING && VideoExportRequestStore(context).load() != null) {
+            return snapshot.status == VideoExportStatus.RUNNING && VideoExportRequestStore(context).load() != null
+        }
+
+        fun resumeIfNeeded(context: Context) {
+            if (hasPendingResume(context) && MainActivity.hasAcceptedMapPrivacy(context)) {
                 start(context)
             }
         }

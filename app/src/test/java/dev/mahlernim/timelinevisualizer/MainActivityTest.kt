@@ -2408,6 +2408,158 @@ class MainActivityTest {
         assertEquals(selected, timelineView.journey)
     }
 
+    @Test
+    fun retryOfV321VectorRequestWithOnlyV1ConsentRequiresV2AndRewritesAttribution() {
+        val prefs = context.getSharedPreferences("display", Context.MODE_PRIVATE)
+        prefs.edit()
+            .putBoolean("map_privacy_accepted_v1", true)
+            .remove("map_privacy_accepted_v2")
+            .commit()
+        val legacyCartoAttribution = "© OpenStreetMap contributors © CARTO"
+        val original = retryRequest().copy(
+            title = "Seoul v3.2.1 vector",
+            durationSeconds = 42,
+            useVectorBasemap = true,
+            renderText = dev.mahlernim.timelinevisualizer.render.RenderText.ENGLISH.copy(
+                attribution = legacyCartoAttribution,
+            ),
+        )
+        VideoExportRequestStore(context).save(original)
+        VideoExportStateStore(context).save(
+            VideoExportSnapshot(
+                status = VideoExportStatus.FAILED,
+                outputUri = original.outputUri,
+                title = original.title,
+                errorMessage = "Network failed",
+                failureKind = dev.mahlernim.timelinevisualizer.export.VideoExportFailureKind.MAP_UNAVAILABLE,
+            ),
+        )
+        val shadowApp = shadowOf(context as android.app.Application)
+        shadowApp.clearStartedServices()
+
+        val activity = launchActivity(MainActivity.retryVideoIntent(context))
+        waitUntil { (ShadowDialog.getLatestDialog() as? AlertDialog)?.isShowing == true }
+
+        val dialog = ShadowDialog.getLatestDialog() as? AlertDialog
+        assertNotNull("Expected v2 map privacy dialog on retry", dialog)
+        assertTrue(dialog!!.isShowing)
+        assertEquals(null, shadowApp.nextStartedService)
+        assertEquals(original.outputUri, VideoExportRequestStore(context).load()?.outputUri)
+
+        dialog.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(prefs.getBoolean("map_privacy_accepted_v2", false))
+        assertEquals(null, shadowApp.nextStartedService)
+        assertEquals(original.outputUri, VideoExportRequestStore(context).load()?.outputUri)
+
+        controller.newIntent(MainActivity.retryVideoIntent(context))
+        waitUntil { (ShadowDialog.getLatestDialog() as? AlertDialog)?.isShowing == true }
+        val retryDialog = ShadowDialog.getLatestDialog() as? AlertDialog
+        assertNotNull("Expected v2 map privacy dialog on second retry", retryDialog)
+        assertTrue(retryDialog!!.isShowing)
+        retryDialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+
+        waitUntil { VideoExportRequestStore(context).load()?.outputUri != original.outputUri }
+        assertTrue(prefs.getBoolean("map_privacy_accepted_v2", false))
+        val started = mutableListOf<Intent>()
+        while (true) {
+            val next = shadowApp.nextStartedService ?: break
+            started += next
+        }
+        assertEquals(
+            1,
+            started.count { it.component?.className == VideoExportService::class.java.name },
+        )
+        val saved = VideoExportRequestStore(context).load()!!
+        assertEquals(activity.getString(R.string.map_attribution_protomaps), saved.renderText.attribution)
+        assertEquals(original.title, saved.title)
+        assertEquals(original.durationSeconds, saved.durationSeconds)
+        assertEquals(original.cameraSettings, saved.cameraSettings)
+        assertTrue(saved.useVectorBasemap)
+    }
+
+    @Test
+    fun resumeOfV321RunningVectorRequestWithOnlyV1ConsentWaitsForV2Acceptance() {
+        val prefs = context.getSharedPreferences("display", Context.MODE_PRIVATE)
+        prefs.edit()
+            .putBoolean("map_privacy_accepted_v1", true)
+            .remove("map_privacy_accepted_v2")
+            .commit()
+        val original = retryRequest().copy(
+            title = "Running v3.2.1 vector",
+            useVectorBasemap = true,
+            renderText = dev.mahlernim.timelinevisualizer.render.RenderText.ENGLISH.copy(
+                attribution = "© OpenStreetMap contributors © CARTO",
+            ),
+        )
+        VideoExportRequestStore(context).save(original)
+        VideoExportStateStore(context).save(
+            VideoExportSnapshot(
+                status = VideoExportStatus.RUNNING,
+                outputUri = original.outputUri,
+                title = original.title,
+            ),
+        )
+        val shadowApp = shadowOf(context as android.app.Application)
+        shadowApp.clearStartedServices()
+
+        launchActivity()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val dialog = ShadowDialog.getLatestDialog() as? AlertDialog
+        assertNotNull("Expected v2 map privacy dialog before resuming export", dialog)
+        assertTrue(dialog!!.isShowing)
+        assertEquals(null, shadowApp.nextStartedService)
+
+        dialog.getButton(android.content.DialogInterface.BUTTON_NEGATIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(prefs.getBoolean("map_privacy_accepted_v2", false))
+        assertEquals(null, shadowApp.nextStartedService)
+
+        val resumeMethod = MainActivity::class.java.getDeclaredMethod("resumePendingVideoExportIfNeeded")
+            .apply { isAccessible = true }
+        resumeMethod.invoke(controller.get())
+        shadowOf(Looper.getMainLooper()).idle()
+        val resumedDialog = ShadowDialog.getLatestDialog() as? AlertDialog
+        assertNotNull(resumedDialog)
+        resumedDialog!!.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertTrue(prefs.getBoolean("map_privacy_accepted_v2", false))
+        val started = mutableListOf<Intent>()
+        while (true) {
+            val next = shadowApp.nextStartedService ?: break
+            started += next
+        }
+        assertEquals(
+            1,
+            started.count { it.component?.className == VideoExportService::class.java.name },
+        )
+    }
+
+    @Test
+    fun retryOfImageMapRequestKeepsCartoAttribution() {
+        val original = retryRequest().copy(
+            title = "Image map retry",
+            durationSeconds = 27,
+            useVectorBasemap = false,
+            renderText = dev.mahlernim.timelinevisualizer.render.RenderText.ENGLISH.copy(
+                attribution = "© OpenStreetMap contributors © Protomaps",
+            ),
+        )
+        VideoExportRequestStore(context).save(original)
+
+        val activity = launchActivity(MainActivity.retryVideoIntent(context))
+        waitUntil { VideoExportRequestStore(context).load()?.outputUri != original.outputUri }
+
+        val saved = VideoExportRequestStore(context).load()!!
+        assertEquals(activity.getString(R.string.map_attribution), saved.renderText.attribution)
+        assertFalse(saved.useVectorBasemap)
+        assertEquals(original.title, saved.title)
+        assertEquals(original.durationSeconds, saved.durationSeconds)
+        assertEquals(original.cameraSettings, saved.cameraSettings)
+    }
+
     private fun postCompletionNotification() {
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(

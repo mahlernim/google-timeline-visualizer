@@ -735,7 +735,7 @@ class MainActivity : AppCompatActivity() {
         renderVideos()
         lifecycleScope.launch(Dispatchers.IO) { videoMedia.pruneOverviewCache() }
         observeVideoExport()
-        VideoExportService.resumeIfNeeded(applicationContext)
+        resumePendingVideoExportIfNeeded()
         if (!pendingExportDestination) {
             pendingExportStoreCleanupJob = lifecycleScope.launch(Dispatchers.IO) {
                 pendingVideoExportRequestStore.clear()
@@ -766,7 +766,9 @@ class MainActivity : AppCompatActivity() {
             intent?.data = null
             intent?.action = null
         } else when (savedInstanceState?.getString(STATE_SCREEN)) {
-            Screen.NEW_VIDEO.name -> showNewVideo(loadRemembered = true)
+            Screen.NEW_VIDEO.name -> showNewVideo(
+                loadRemembered = hasAcceptedMapPrivacy() || !VideoExportService.hasPendingResume(applicationContext),
+            )
             Screen.VIDEOS.name -> showVideos()
             Screen.SETTINGS.name -> when {
                 journalSetupMode -> showJournalSetup(journalSetupReturnToCreate)
@@ -4391,8 +4393,17 @@ class MainActivity : AppCompatActivity() {
         pendingVideoExportRequestStore.clear()
     }
 
+    private fun resumePendingVideoExportIfNeeded() {
+        if (!VideoExportService.hasPendingResume(applicationContext)) return
+        if (hasAcceptedMapPrivacy()) {
+            VideoExportService.resumeIfNeeded(applicationContext)
+        } else {
+            requireMapPrivacyAcceptance { VideoExportService.resumeIfNeeded(applicationContext) }
+        }
+    }
+
     private fun startVideoExport(uri: Uri, request: VideoExportRequest) {
-        val completeRequest = request.copy(outputUri = uri.toString())
+        val completeRequest = normalizeExportRequest(applicationContext, request).copy(outputUri = uri.toString())
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || uri.authority != android.provider.MediaStore.AUTHORITY) {
             persistUriAccess(uri, includeWrite = true)
         }
@@ -4621,7 +4632,7 @@ class MainActivity : AppCompatActivity() {
     private fun handleRetryVideoIntent(intent: Intent) {
         intent.action = null
         VideoExportService.clearNotification(applicationContext)
-        showNewVideo(loadRemembered = true)
+        showNewVideo(loadRemembered = hasAcceptedMapPrivacy())
         retryVideoExport()
     }
 
@@ -4633,7 +4644,12 @@ class MainActivity : AppCompatActivity() {
             return
         }
         binding.exportTrayRetryButton.isEnabled = true
-        pendingExport = request.copy(outputUri = "")
+        if (!hasAcceptedMapPrivacy()) {
+            requireMapPrivacyAcceptance { retryVideoExport(request) }
+            return
+        }
+        val normalized = normalizeExportRequest(applicationContext, request).copy(outputUri = "")
+        pendingExport = normalized
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val retryRequest = pendingExport ?: return
             pendingExport = null
@@ -4650,7 +4666,7 @@ class MainActivity : AppCompatActivity() {
                     )
                 }
         } else {
-            launchPendingVideoDestination("${generatedMedia.fileBaseName(request.title, request.journey.period)}.mp4")
+            launchPendingVideoDestination("${generatedMedia.fileBaseName(normalized.title, normalized.journey.period)}.mp4")
         }
     }
 
@@ -6464,6 +6480,19 @@ class MainActivity : AppCompatActivity() {
         private const val TAG = "TimelineVisualizer"
         private const val JOURNAL_PROGRESS_MAX = 1_000
         private const val JOURNAL_ROUTE_PROGRESS_DELAY_MILLIS = 2_000L
+
+        internal fun hasAcceptedMapPrivacy(context: Context): Boolean =
+            context.getSharedPreferences("display", Context.MODE_PRIVATE).getBoolean(MAP_PRIVACY_ACCEPTED, false)
+
+        internal fun mapAttribution(context: Context, useVectorBasemap: Boolean): String =
+            context.getString(if (useVectorBasemap) R.string.map_attribution_protomaps else R.string.map_attribution)
+
+        internal fun normalizeExportRequest(context: Context, request: VideoExportRequest): VideoExportRequest =
+            request.copy(
+                renderText = request.renderText.copy(
+                    attribution = mapAttribution(context, request.useVectorBasemap),
+                ),
+            )
 
         internal fun playbackIntent(context: Context, uri: Uri): Intent =
             Intent(context, MainActivity::class.java).apply {
