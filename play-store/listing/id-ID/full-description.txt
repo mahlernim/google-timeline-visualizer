@@ -36,6 +36,6 @@ Berpindah antara Koleksi, Buat, dan Setelan dari panel navigasi bawah. Tampilan 
 Dirancang untuk privasi
 File Linimasa dan Jurnal Perjalanan Anda tidak pernah diunggah. Jurnal dikecualikan dari pencadangan Android dan transfer perangkat. Rute, judul, dan video yang dibuat diproses di perangkat Anda. Tidak ada login Google, analitik, iklan, atau izin lokasi yang digunakan.
 
-Untuk menggambar peta, aplikasi meminta petak peta dari CARTO. Permintaan tersebut mencakup koordinat petak peta area dan informasi jaringan biasa, yang dapat mengungkapkan tempat dalam Linimasa Anda kepada CARTO. Aplikasi menjelaskan hal ini sebelum Linimasa pertama dimuat dan memungkinkan Anda membatalkan.
+Secara bawaan, aplikasi meminta petak vektor dari server Protomaps milik pengembang di Cloudflare, atau petak gambar dari CARTO jika peta vektor dimatikan. Permintaan tersebut mencakup koordinat petak area dan informasi jaringan biasa, yang dapat mengungkapkan tempat dalam Linimasa Anda kepada penyedia peta. Aplikasi menjelaskan hal ini sebelum Linimasa pertama dimuat dan memungkinkan Anda membatalkan.
 
 Timeline Visualizer adalah aplikasi open source independen. Aplikasi ini tidak berafiliasi dengan atau didukung oleh Google. Google Maps adalah merek dagang Google LLC.

@@ -77,15 +77,17 @@ certificate fingerprint to authenticate the Android key. Tile requests contain
 standard zoom/x/y tile identifiers and normal network metadata such as an IP
 address and user agent. Tile identifiers correspond to geographic areas in the
 selected Timeline and may reveal those areas to the map provider. Before the
-first Timeline is loaded, the app explains this transfer and lets the user
-cancel. The app does not send the Timeline JSON, a list of route coordinates,
-video frames, titles, or generated videos to Protomaps/Cloudflare, CARTO, or the
-developer.
+first Timeline is loaded (and once for existing users upgrading from earlier
+versions), the app explains this transfer and lets the user cancel. The app does
+not send the Timeline JSON, a list of route coordinates, video frames, titles,
+or generated videos to the developer's Cloudflare-hosted map server, CARTO, or
+the developer.
 
 For the developer-hosted Protomaps map server, request URLs containing tile
 coordinates are not stored in Cloudflare Workers observability logs, and error
-diagnostics omit tile `x` and `y` coordinates. Standard Cloudflare edge routing
-and security protections still apply under Cloudflare's Privacy Policy.
+diagnostics omit tile `x` and `y` coordinates. Limited request metadata may be
+processed by Cloudflare for routing, analytics, and security under Cloudflare's
+Privacy Policy.
 
 The application has no analytics, advertising, crash-reporting, or login.
 

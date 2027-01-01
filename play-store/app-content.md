@@ -21,19 +21,32 @@ The Timeline file, Journey, user-entered name and title, Videos index,
 thumbnails, and MP4 videos are processed only on the device. Do not declare those
 items as collected solely because the app accesses them locally.
 
-For a conservative declaration, include the following CARTO map-tile traffic:
+For a conservative declaration, include the following map-tile traffic:
+
+- **Default vector maps:** served by the developer's Protomaps map server hosted
+  on Cloudflare (`tiles.ahn-lab.org` and `map-assets.ahn-lab.org`). Request URLs
+  containing tile coordinates are not stored in Cloudflare Workers observability
+  logs, and error diagnostics omit tile `x` and `y` coordinates. Standard
+  Cloudflare edge routing and security protections still apply under
+  Cloudflare's Privacy Policy.
+- **Optional image maps (when Vector map is turned off):** raster tiles are
+  requested from CARTO and include the app package name and signing certificate
+  fingerprint to authenticate the Android key. Under CARTO's current Basemap
+  Terms, CARTO truncates IP addresses when requests arrive and stores request
+  logs in the United States for 30 days.
 
 | Data type | Handling | Purpose | Required? | Notes |
 | --- | --- | --- | --- | --- |
-| Precise location | Collected and shared | App functionality | Optional | Tile coordinates can identify areas smaller than 3 km². The user can cancel before loading. |
-| Device or other identifiers | Collected and shared | App functionality, fraud prevention/security | Optional | Standard HTTPS requests expose an IP address and user agent to CARTO. |
+| Precise location | Collected and shared | App functionality | Required | Tile coordinates can identify areas smaller than 3 km². Default vector tiles go to the developer's Cloudflare-hosted map server; optional image-map tiles go to CARTO. The app asks before loading maps, and cancelling stops the Timeline from loading. "Shared" is declared conservatively because optional image maps send requests to CARTO. |
+| Device or other identifiers | Collected and shared | App functionality, fraud prevention/security | Required | Standard HTTPS requests expose an IP address and user agent to the developer's Cloudflare-hosted map server (default vector maps) or CARTO (optional image maps). |
 
 - Data is encrypted in transit: **Yes**
-- Users can request deletion from the developer: **No developer-operated server stores user data**
-- Data is processed ephemerally: **Do not claim this unless CARTO confirms that the relevant request data is not retained beyond the real-time request**
+- Users can request deletion from the developer: **No** (no user accounts or server-side user profiles are created). The developer does not store Timeline files or route lists, and tile coordinates are excluded from Workers observability logs. Limited request metadata may be processed by Cloudflare for routing, analytics, and security. Local app data (Travel Journal, presets, cache) can be deleted in Android app settings or by uninstalling the app. For optional image maps, CARTO's 30-day truncated-IP request logs are governed by CARTO's privacy notice and Basemap Terms.
+- Data is processed ephemerally: **No** for both data types, while optional image maps remain enabled and CARTO retains truncated-IP request logs for 30 days (and standard Cloudflare routing, analytics, and security processing applies to default vector map requests).
 
-The final answers must remain consistent with `docs/privacy.md`, the first-load
-disclosure, and CARTO's current privacy practices.
+The final answers must remain consistent with `docs/privacy.md`, the v2
+first-load/upgrade disclosure, the 12 store listings, and current Cloudflare
+and CARTO privacy practices.
 
 ## Content rating
 
@@ -61,6 +74,7 @@ the phone's Location settings through explicit buttons.
 ## Reviewer instructions
 
 Timeline Visualizer does not require login. To test it, open **New video**, select **Choose file**,
-accept or cancel the map privacy disclosure, and choose a compatible Timeline JSON.
-The repository includes `test-fixtures/seoul-bohol-sample.json` as a synthetic test
-file containing no real user's location history.
+**accept** the map privacy disclosure (cancelling stops the Timeline from loading), and choose a compatible Timeline JSON.
+To test the optional CARTO image-map fallback, open **Settings** and turn off **Vector map**.
+The repository includes a synthetic sample file with no real user's location history:
+`https://raw.githubusercontent.com/mahlernim/google-timeline-visualizer/main/test-fixtures/seoul-bohol-sample.json`
