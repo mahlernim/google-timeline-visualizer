@@ -232,7 +232,7 @@ class PlayStoreScreenshotTest {
 
     private fun acceptPrivacy(context: Context) {
         context.getSharedPreferences("display", Context.MODE_PRIVATE).edit()
-            .putBoolean("map_privacy_accepted_v1", true)
+            .putBoolean("map_privacy_accepted_v2", true)
             .commit()
     }
 

@@ -2329,8 +2329,83 @@ class MainActivityTest {
 
     private fun acceptPrivacyDisclosure() {
         context.getSharedPreferences("display", Context.MODE_PRIVATE).edit()
-            .putBoolean("map_privacy_accepted_v1", true)
+            .putBoolean("map_privacy_accepted_v2", true)
             .commit()
+    }
+
+    @Test
+    fun upgradedUserWithOnlyV1ConsentMustAcceptUpdatedMapNoticeBeforeRememberedLoad() {
+        assumeFalse(BuildConfig.IS_JOURNAL_LAB)
+        val missing = Uri.fromFile(File(context.cacheDir, "v1-remembered-timeline.json"))
+        assertTrue(timelineSourceStore.replace(missing))
+        context.getSharedPreferences("display", Context.MODE_PRIVATE).edit()
+            .putBoolean("map_privacy_accepted_v1", true)
+            .remove("map_privacy_accepted_v2")
+            .commit()
+
+        val activity = launchActivity()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val dialog = ShadowDialog.getLatestDialog() as? AlertDialog
+        assertNotNull("Expected updated map privacy dialog for v1-only user", dialog)
+        assertTrue(dialog!!.isShowing)
+        assertEquals(
+            activity.getString(R.string.map_privacy_message),
+            dialog.findViewById<android.widget.TextView>(android.R.id.message)?.text?.toString(),
+        )
+        assertFalse(
+            context.getSharedPreferences("display", Context.MODE_PRIVATE)
+                .getBoolean("map_privacy_accepted_v2", false),
+        )
+        assertNotNull(timelineSourceStore.load())
+
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertTrue(
+            context.getSharedPreferences("display", Context.MODE_PRIVATE)
+                .getBoolean("map_privacy_accepted_v2", false),
+        )
+        waitUntil { timelineSourceStore.load() == null }
+    }
+
+    @Test
+    fun upgradedUserWithOnlyV1ConsentMustAcceptUpdatedMapNoticeBeforeMapPreview() {
+        context.getSharedPreferences("display", Context.MODE_PRIVATE).edit()
+            .putBoolean("map_privacy_accepted_v1", true)
+            .remove("map_privacy_accepted_v2")
+            .commit()
+
+        val activity = launchActivity()
+        val selected = dev.mahlernim.timelinevisualizer.model.Journey.from(
+            listOf(
+                dev.mahlernim.timelinevisualizer.model.GeoPoint(java.time.Instant.EPOCH, 37.55, 126.92),
+                dev.mahlernim.timelinevisualizer.model.GeoPoint(java.time.Instant.EPOCH.plusSeconds(3600), 37.58, 127.02),
+            ),
+            1970,
+        )
+        val method = MainActivity::class.java.getDeclaredMethod(
+            "applySelectedJourney",
+            dev.mahlernim.timelinevisualizer.model.Journey::class.java,
+            Int::class.javaPrimitiveType,
+        ).apply { isAccessible = true }
+        method.invoke(activity, selected, 0)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val timelineView = activity.findViewById<dev.mahlernim.timelinevisualizer.ui.TimelineView>(R.id.timelineView)
+        assertNull(timelineView.journey)
+        val dialog = ShadowDialog.getLatestDialog() as? AlertDialog
+        assertNotNull("Expected updated map privacy dialog before preview", dialog)
+        assertTrue(dialog!!.isShowing)
+
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertTrue(
+            context.getSharedPreferences("display", Context.MODE_PRIVATE)
+                .getBoolean("map_privacy_accepted_v2", false),
+        )
+        assertEquals(selected, timelineView.journey)
     }
 
     private fun postCompletionNotification() {
