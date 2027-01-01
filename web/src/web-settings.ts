@@ -1,4 +1,5 @@
 import type { PlatformLayout } from './device';
+import type { VectorMapFailureReason } from './errors';
 
 export const WEB_RESOLUTIONS = [480, 720, 1024, 1080, 1920] as const;
 export const WEB_FRAME_RATES = [15, 30, 60] as const;
@@ -198,6 +199,12 @@ export function shouldAutoFallbackToImageMap(
   aborted: boolean,
 ): boolean {
   return isVectorError && mapStyle === 'vector' && !alreadyRetried && !aborted;
+}
+
+export function shouldResetImageMapFallbackOnStepBack(
+  reason: VectorMapFailureReason | null,
+): boolean {
+  return reason === 'network' || reason === 'timeout' || reason === 'rateLimited';
 }
 
 export function inAppBannerHintKey(

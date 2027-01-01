@@ -11,6 +11,7 @@ import type { VideoAspectRatio, ResolvedVideoFormat } from './video-format';
 import { ImportError } from './import-types';
 import type { TimelineScan, RangeRequest } from './import-types';
 import { AppError, fallbackErrorTextKey, VectorMapError } from './errors';
+import type { VectorMapFailureReason } from './errors';
 import { cumulativeDistances } from './geo';
 import { populateLanguageSelect } from './language-select';
 import {
@@ -26,6 +27,7 @@ import {
   resolveEffectiveMapStyle,
   showVectorFallbackNotice,
   shouldAutoFallbackToImageMap,
+  shouldResetImageMapFallbackOnStepBack,
   inAppBannerHintKey,
   importErrorRecoveryMode,
   revealExportHelpForRecovery,
@@ -46,7 +48,7 @@ import { createOpfsLimitTracker } from './mp4-sink';
 import type { Mp4ExportResult } from './mp4-sink';
 import { frameAtElapsedSeconds } from './animation';
 import { isIosDevice, isChromiumEngine, isShareBlockedByChromiumLimit, platformLayout, isInAppBrowser, isStandaloneDisplay } from './device';
-import { activeMapProvider, resolveVectorAssignment } from './vector-provider';
+import { activeMapAssignment, activeMapProvider, resolveVectorAssignment } from './vector-provider';
 import { defaultVideoTitleForRange, resolveVideoTitle } from './video-title';
 import {
   trackEvent, fileSizeBucket, classifyImportError, classifyPreviewError, classifyVectorFailReason,
@@ -151,6 +153,7 @@ const workflowStatus = el('workflow-status');
 const errorFeedback = el('error-feedback');
 const vectorFallbackNotice = el('vector-fallback-notice');
 let usedImageMapFallback = false;
+let imageMapFallbackReason: VectorMapFailureReason | null = null;
 let simpleQualityUserSelected = false;
 let advancedResolutionUserSelected = false;
 const layout = platformLayout(navigator.userAgent, navigator.maxTouchPoints);
@@ -175,7 +178,7 @@ function currentMapTelemetry(style: MapStyleValue = currentMapStyle()) {
   return {
     map_style: style,
     map_provider: activeMapProvider(style, vectorProvider),
-    map_assignment: mapAssignment,
+    map_assignment: activeMapAssignment(mapAssignment, mapStyleOverride),
   };
 }
 function formatMeta(format: { aspectRatio: VideoAspectRatio; shortEdge: number; frameRate: number }, durationSeconds: number): ExportFormatMeta {
@@ -550,6 +553,10 @@ function showStep(target: number, stopReason: StopReason = 'step_nav'): void {
     stop(stopReason);
     releaseResult();
     supportedExport = null;
+    if (usedImageMapFallback && shouldResetImageMapFallbackOnStepBack(imageMapFallbackReason)) {
+      usedImageMapFallback = false;
+      imageMapFallbackReason = null;
+    }
     if (target <= 1) { points = []; distance = 0; }
   }
   step = target;
@@ -578,6 +585,7 @@ async function load(fileToRead: Blob, name: string): Promise<void> {
   stop('new_file');
   releaseResult();
   usedImageMapFallback = false;
+  imageMapFallbackReason = null;
   scan = null;
   points = [];
   file = fileToRead;
@@ -778,6 +786,7 @@ async function runPreview(): Promise<void> {
           retriedWithRaster = true;
           activeStyle = 'raster';
           usedImageMapFallback = true;
+          imageMapFallbackReason = vectorFailReason ?? 'unknown';
           progress.value = 0;
           statusText = () => f('vectorAutoFallback');
           renderStatus();
@@ -820,6 +829,7 @@ async function runExport(): Promise<void> {
       let exportResult: Mp4ExportResult | null = null;
       let handedOff = false;
       let retryWithRaster = false;
+      let fallbackReason: VectorMapFailureReason | null = null;
       const wakeLock = createBrowserExportWakeLock();
       try {
         await wakeLock.acquire();
@@ -864,6 +874,7 @@ async function runExport(): Promise<void> {
       } catch (error) {
         if (current() && shouldAutoFallbackToImageMap(error instanceof VectorMapError, activeStyle, retriedWithRaster, signal.aborted)) {
           retryWithRaster = true;
+          fallbackReason = classifyVectorFailReason(error) ?? 'unknown';
           exportTracker.fail(error);
         } else {
           throw error;
@@ -881,6 +892,7 @@ async function runExport(): Promise<void> {
         retriedWithRaster = true;
         activeStyle = 'raster';
         usedImageMapFallback = true;
+        imageMapFallbackReason = fallbackReason;
         progress.value = 0;
         statusText = () => f('vectorAutoFallback');
         renderStatus();
@@ -1026,6 +1038,7 @@ window.addEventListener('pageshow', (event) => {
     unitSelect.value = unitPreference;
     advanced.checked = false;
     usedImageMapFallback = false;
+    imageMapFallbackReason = null;
     errorText = null;
     lastErrorCode = null;
     androidHandoffDismissed = readAndroidHandoffDismissed();

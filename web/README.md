@@ -61,12 +61,14 @@ so its bitmap uses at most 64 MiB, excluding SDK, GPU, and encoder memory. This 
 soften labels at large output sizes. Vector rendering can take longer than image
 maps despite reducing tile requests in the tested journeys.
 
-The map style selector offers image maps for browsers without working WebGL or
-for users who prefer the previous renderer. It keeps the two simultaneous tile
+For browsers without working WebGL or troubleshooting, `?map=raster` forces
+compatibility image maps directly. Image maps keep the two simultaneous tile
 loads and 32 MiB decoded-image cache. When vector map loading fails after map
-consent, preview and export visibly switch the selector to image maps and retry
-once automatically while reporting the vector error to analytics. Subsequent
-failures stop and show recovery guidance.
+consent, preview and export display a fallback notice and retry once
+automatically with compatibility image maps while reporting the vector error to
+analytics. Subsequent failures stop and show recovery guidance; stepping back
+retries vector maps after transient `network`, `timeout`, or `rateLimited`
+failures while keeping `webgl` fallbacks sticky for the current file.
 Cancellation and completion release the map, background, and listeners. Every
 export retains OpenStreetMap/CARTO attribution, and vector videos include the CARTO
 logo. The application footer links the provider logo to CARTO.

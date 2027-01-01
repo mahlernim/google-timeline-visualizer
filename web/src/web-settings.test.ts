@@ -4,6 +4,7 @@ import {
   resolveEffectiveMapStyle,
   showVectorFallbackNotice,
   shouldAutoFallbackToImageMap,
+  shouldResetImageMapFallbackOnStepBack,
   inAppBannerHintKey,
   defaultSimpleQuality,
   readDefaultQualityEnvironment,
@@ -341,6 +342,15 @@ describe('web preset validation', () => {
     expect(shouldAutoFallbackToImageMap(true, 'vector', false, true)).toBe(false);
     expect(shouldAutoFallbackToImageMap(true, 'raster', false, false)).toBe(false);
     expect(shouldAutoFallbackToImageMap(false, 'vector', false, false)).toBe(false);
+  });
+
+  it('resets automatic image-map fallback on step-back only for transient vector failures', () => {
+    expect(shouldResetImageMapFallbackOnStepBack('network')).toBe(true);
+    expect(shouldResetImageMapFallbackOnStepBack('timeout')).toBe(true);
+    expect(shouldResetImageMapFallbackOnStepBack('rateLimited')).toBe(true);
+    expect(shouldResetImageMapFallbackOnStepBack('webgl')).toBe(false);
+    expect(shouldResetImageMapFallbackOnStepBack('unknown')).toBe(false);
+    expect(shouldResetImageMapFallbackOnStepBack(null)).toBe(false);
   });
 
   it('selects iOS Safari or default browser copy for the in-app browser banner', () => {
